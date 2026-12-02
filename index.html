@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1339</title>
+<title>工作E · v20260902-r1347</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -912,8 +912,8 @@ form[data-form="plan-add"] input:not([type=hidden]):not([type=checkbox]):not(.bk
 /* 导入成绩弹窗：bk-range 弹层 + 名称/学期/班级/科目 高 38 + 圆角 99（与教学任务安排-学期同款） */
 form[data-form="imp-grade"] .bk-range-trigger{height:38px;border-radius:99px}
 form[data-form="imp-plan"] .bk-range-trigger,form[data-form="plan-new"] .bk-range-trigger{height:38px;border-radius:99px}
-form[data-form="plan-new"] input:not([type=hidden]):not([type=checkbox]):not(.bk-trigger-input){height:38px;box-sizing:border-box;border-radius:99px;padding:0 12px;font-size:13px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:inherit}
-form[data-form="plan-new"] input:not([type=hidden]):not([type=checkbox]):not(.bk-trigger-input):focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)} /* r1338：与 .bk-range-trigger:focus 同款 */
+:is(form[data-form="plan-new"],form[data-form="plan-add"]) input:not([type=hidden]):not([type=checkbox]):not(.bk-trigger-input){height:38px;box-sizing:border-box;border-radius:99px;padding:0 12px;font-size:13px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:inherit}
+:is(form[data-form="plan-new"],form[data-form="plan-add"]) input:not([type=hidden]):not([type=checkbox]):not(.bk-trigger-input):focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)} /* r1338：与 .bk-range-trigger:focus 同款 */
 /* r1260：编辑学生弹窗-班级 bk-range 弹层与「教学任务安排-学期」同款（38/99）；需关注胶囊沿用学生页 .stu-cap（高14） */
 form[data-form="stu"] .bk-range-trigger{height:38px;border-radius:99px}
 /* r1260：编辑学生弹窗-姓名/当前积分输入框圆角 99（与班级弹层、教学任务安排同款） */
@@ -1105,7 +1105,7 @@ form[data-form="rec"] .field.row input[type="text"]{width:100%;min-width:0}
   form[data-form="course"] input[name="name"],
   form[data-form="tt"] input[name="time"],
   form[data-form="semester"] input:not([type=hidden]),
-  form[data-form="plan-add"] input[name="ptitle"],
+  :is(form[data-form="plan-add"],form[data-form="plan-new"]) input[name="ptitle"], /* r1341：编辑/新增同款防缩放补偿 */
   form[data-form="stu"] input:not([type=hidden]):not([type=checkbox]):not(.bk-trigger-input), /* r1260：编辑学生姓名/积分视觉 13px */
   form[data-form="imp-grade"] input[name="gname"]{
     font-size:16px!important;transform:scale(0.8125);transform-origin:left top;
@@ -1660,10 +1660,6 @@ function shortClass(name){const m=(name||'').match(/[（(](.+?)[)）]/);return m
 function autoSemName(start,end){if(!start)return '未命名学期';const y=start.slice(0,4);const m=parseInt(start.slice(5,7));
   return y+'年'+(m<8?'上学期':'下学期');}
 function semRangeOpts(sel){return S.semesters.map(s=>`<option value="sem:${s.id}" ${(sel==='sem:'+s.id)?'selected':''}>${esc(s.name)}（${esc(s.start)}~${esc(s.end)}）${s.archived?' · 已归档':''}</option>`).join('');}
-function gradeStageChange(){const el=document.getElementById('cls_grade');if(!el)return;const st=document.getElementById('cls_stage').value;
-  const arr=st==='小学'?['一','二','三','四','五','六']:['一','二','三'];
-  el.innerHTML=arr.map(g=>`<option value="${g}">${g}年级</option>`).join('');}
-
 /* ============ seed ============ */
 /* r117x→r117y：示例（演示）数据识别与防污染。
    首次打开网页会自动 seed 出示例数据；若用户随后连接云端且云端已有真实数据，
@@ -1941,7 +1937,8 @@ function comboHTML(name,value,opts,ph){
   return `<div class="bk-range-wrap" id="${id}_wrap"><div class="bk-range-trigger rec-type-combo" onclick="bkSelOpen('${id}_pop',event)"><input name="${name}" class="bk-trigger-input" autocomplete="off" placeholder="${esc(ph||'')}" value="${esc(v)}" onclick="event.stopPropagation()" onfocus="comboFocus('${id}_pop')"></div><div class="bk-range-pop" id="${id}_pop" style="display:none">${optHtml}</div></div>`;
 }
 function comboFocus(pid){const p=document.getElementById(pid);if(p&&p.style.display!=='block'){bkSelOpen(pid,{stopPropagation:function(){},target:null});}}
-function comboPick(id,v){const wrap=document.getElementById(id+'_wrap');if(!wrap)return;const inp=wrap.querySelector('input[name="'+id+'"]');if(inp)inp.value=v;closeAllBkPops();const inModal=wrap.closest('.modal');}
+function comboPick(id,v){const wrap=document.getElementById(id+'_wrap');if(!wrap)return;const inp=wrap.querySelector('input[name="'+id+'"]');if(inp)inp.value=v;closeAllBkPops();const inModal=wrap.closest('.modal');
+  if(id==='planedit_subj'&&typeof planAddRenderTags==='function')planAddRenderTags(v); /* r1344：科目改了，班级标签跟着换 */}
 
 /* ============ 首页-重点关注学生（四条件生成） ============ */
 function hexA(h,a){h=(h||'#000').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return `rgba(${r},${g},${b},${a})`;}
@@ -2736,11 +2733,12 @@ function stuClsSummary(){const v=(S._stuCls&&(S._stuCls==='all'||S.classes.some(
 /* 新建/编辑班级弹窗：学期/学段/年级 三个 bk-range 选择器的 summary + pick */
 function clsSemSel(v){const inp=document.querySelector('[data-form="class"] input[name="sem"]');if(inp)inp.value=v;const t=document.querySelector('#cls_sem_wrap .bk-trigger-text');if(t){const s=S.semesters.find(x=>x.id===v);t.textContent=s?s.name:'全部学期';}closeAllBkPops();/* r1185：选完关弹层（r116l 铁律：pick 必须回填+关层） */}
 function clsStageSummary(){const v=S._newClsStage||'小学';return v;}
-function clsStageGradeOpts(st){const arr=st==='小学'?['一','二','三','四','五','六']:['一','二','三'];return arr.map(g=>({k:g,l:g+'年级',pick:'clsGradeSel'}));}
-function clsStageSel(v){S._newClsStage=v;const inp=document.querySelector('[data-form="class"] input[name="stage"]');if(inp)inp.value=v;const slot=document.getElementById('cls_grade_slot');if(slot){const gv=clsGradeFromStage(v);slot.innerHTML=clsGradeBkHtml(gv);const gi=document.querySelector('[data-form="class"] input[name="grade"]');if(gi)gi.value=gv;}const t=document.querySelector('#cls_stage_wrap .bk-trigger-text');if(t)t.textContent=v;closeAllBkPops();/* r1185 */}
-function clsGradeFromStage(st){const arr=st==='小学'?['一','二','三','四','五','六']:['一','二','三'];return arr[0];}
-function clsGradeBkHtml(gv){const st=S._newClsStage||'小学';return selHtml('cls_grade_bk',gv+'年级',bkOpts(clsStageGradeOpts(st),gv));}
-function clsGradeSel(v){const inp=document.querySelector('[data-form="class"] input[name="grade"]');if(inp)inp.value=v;const t=document.querySelector('#cls_grade_bk_wrap .bk-trigger-text');if(t)t.textContent=v+'年级';closeAllBkPops();/* r1185 */}
+function clsStageGradeOpts(st){const arr=st==='小学'?['一年级','二年级','三年级','四年级','五年级','六年级']:(st==='初中'?['初一','初二','初三']:['高一','高二','高三']);return arr.map(g=>({k:g,l:g,pick:'clsGradeSel'}));}
+function clsGradeLabel(st,gv){const g=(gv||'').trim();if(!g)return '';const opts=clsStageGradeOpts(st).map(o=>o.k);if(opts.indexOf(g)>=0)return g;if(/^[一二三四五六]$/.test(g))return g+'年级';return g;}
+function clsStageSel(v){S._newClsStage=v;const inp=document.querySelector('[data-form="class"] input[name="stage"]');if(inp)inp.value=v;const slot=document.getElementById('cls_grade_slot');if(slot){const gv=clsGradeFromStage(v);slot.innerHTML=clsGradeBkHtml(gv,v);const gi=document.querySelector('[data-form="class"] input[name="grade"]');if(gi)gi.value=gv;}const t=document.querySelector('#cls_stage_wrap .bk-trigger-text');if(t)t.textContent=v;closeAllBkPops();/* r1185 */}
+function clsGradeFromStage(st){return st==='小学'?'一年级':(st==='初中'?'初一':'高一');}
+function clsGradeBkHtml(gv,st){const stage=st||S._newClsStage||'小学';const val=(gv||'').trim()||clsGradeFromStage(stage);const label=clsGradeLabel(stage,val);let opts=clsStageGradeOpts(stage);if(!opts.some(o=>o.k===val))opts=[{k:val,l:label,pick:'clsGradeSel'}].concat(opts);return selHtml('cls_grade_bk',label,bkOpts(opts,val));}
+function clsGradeSel(v){const inp=document.querySelector('[data-form="class"] input[name="grade"]');if(inp)inp.value=v;const t=document.querySelector('#cls_grade_bk_wrap .bk-trigger-text');if(t)t.textContent=clsGradeLabel(S._newClsStage||'',v);closeAllBkPops();/* r1185 */}
 
 /* ============ r1320 班级详情页（点击班级头像/名称进入，#clview/<cid>） ============
    B 方案：顶部四项概览固定 + 进度/成绩/记录/学生四个胶囊 tab；切 tab 原地刷新 #clBody，
@@ -2766,6 +2764,12 @@ function clTabTo(t){
   document.querySelectorAll('.cl-tab').forEach(b=>b.classList.toggle('active',b.dataset.t===t));
   const b=document.getElementById('clBody');if(b)b.innerHTML=clBodyHtml(S._clId,t);
 }
+/* r1340：班级详情进度 tab 原地刷新（编辑保存/删除回退后），保留外层滚动位置 */
+function clProgRefresh(){
+  const sc=document.querySelector('.cl-view-page .prog-edit-body'),y=sc?sc.scrollTop:0;
+  if(document.getElementById('clBody'))clTabTo(S._clTab||'prog');
+  if(sc)requestAnimationFrame(()=>{sc.scrollTop=y;});
+}
 /* r1330 班级详情页「查看成绩分析」→ 成绩-趋势，筛选：全部学期/全部考试/该班级/全部科目 */
 function clGradeAnalyze(){
   const cid=S._clId;if(!cid||!cls(cid))return;
@@ -2781,7 +2785,41 @@ function gradeAnalyzeBack(){
   else location.hash='students';
 }
 function clStudentsOf(cid){return S.students.filter(s=>s.classId===cid);}
-function clPlanStat(cid){const items=classPlan(cid),done=items.filter(p=>p.done).length;
+/* r1346：班级详情进度数据源 = 该班课程的进度确认记录（课程已绑定 学期+科目+班级）。
+   未进入课程 progressLog 的全局任务不再按 ALL_CLASS 全量投射到每个班。
+   doneTasks/extraDone → 已完成（取最早确认日期）；nextTask → 待进行。
+   返回的条目形状与 plan 任务一致，clProgHtml 的 DOM/CSS/按键原样保留。 */
+function clCourseProgressItems(cid){
+  const cidOf=c=>{const n=String(c.cls||'').trim();const f=(S.classes||[]).find(x=>x.name===n);return f?f.id:'';};
+  const courses=(S.courses||[]).filter(c=>!c.archived&&cidOf(c)===cid);
+  if(!courses.length)return [];
+  const doneMap={},upMap={},meta={},ordMap={};let seq=0;
+  courses.forEach(c=>{
+    (c.progressLog||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).forEach(r=>{
+      const d=String(r.date||'');
+      const add=(t,isDone)=>{
+        const k=String(t||'').trim();if(!k)return;
+        if(isDone){if(doneMap[k]==null||d<doneMap[k])doneMap[k]=d;}
+        else if(!upMap[k])upMap[k]=1;
+        if(!meta[k])meta[k]=c;
+        if(ordMap[k]==null)ordMap[k]=++seq;
+      };
+      (r.doneTasks||[]).forEach(t=>add(t,true));
+      (r.extraDone||[]).forEach(t=>add(t,true));
+      (r.nextTask||[]).forEach(t=>add(t,false));
+    });
+  });
+  const titles=[...Object.keys(doneMap),...Object.keys(upMap).filter(t=>doneMap[t]==null)];
+  return titles.map(t=>{
+    const c=meta[t]||{};
+    const p=(S.plan||[]).find(x=>x.title===t)||null;
+    const done=doneMap[t]!=null;
+    return Object.assign({},p||{},{id:p?p.id:('log:'+cid+':'+encodeURIComponent(t)),title:t,
+      subject:(p&&p.subject)||c.subject||'',done,doneDate:done?doneMap[t]:'',
+      order:p?(p.order||ordMap[t]||0):(ordMap[t]||0),note:p?(p.note||''):''});
+  }).sort((a,b)=>(a.order-b.order)||String(a.title).localeCompare(String(b.title)));
+}
+function clPlanStat(cid){const items=clCourseProgressItems(cid),done=items.filter(p=>p.done).length;
   return {total:items.length,done:done,pct:items.length?Math.round(done/items.length*100):0};}
 function clExamStat(cid){
   const names=new Set(clStudentsOf(cid).map(s=>s.name));
@@ -2819,12 +2857,14 @@ function clBodyHtml(cid,tab){
   return clProgHtml(cid);
 }
 function clProgHtml(cid){
-  const items=classPlan(cid);
+  const items=clCourseProgressItems(cid);
   const done=items.filter(p=>p.done).slice().sort((a,b)=>(b.doneDate||'').localeCompare(a.doneDate||''));
   const up=items.filter(p=>!p.done);
   const pct=items.length?Math.round(done.length/items.length*100):0;
-  const doneIcon='<span style="flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--ok)">'+iconSvg('\u5df2\u5b8c\u6210',18)+'</span>';
-  const row=p=>`<div class="rec" style="align-items:center;border-bottom:none">${p.done?doneIcon:'<div class="ic" style="background:var(--border);color:var(--text-2);border-radius:50%">\u2022</div>'}<div class="rc-body"><div class="rc-title">${esc(p.title)}</div><div class="rc-sub">${p.done?('\u5b8c\u6210\u4e8e '+esc(p.doneDate||'\u2014')):esc(p.subject||'')}</div></div></div>`;
+  const doneIcon='<span style="flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--ok)">'+iconSvg('已完成',18)+'</span>';
+  /* r1340：每条进度右侧接教学进度全屏页(cpview)同款删除/修改键，样式与 data-action 完全一致 */
+  const rowActions=p=>`<span style="display:flex;gap:12px;flex:none;align-items:center;flex-wrap:wrap"><button class="ic-btn-del" type="button" data-action="cp-del" data-pid="${p.id}" title="删除（回到未记录状态，本次新增全部取消）" aria-label="删除">${iconSvg('x',12)}</button><button class="ic-btn" type="button" data-action="cp-edit" data-pid="${p.id}" title="修改" aria-label="修改">${iconSvg('edit',12)}</button></span>`;
+  const row=p=>`<div class="rec" style="align-items:flex-start;gap:8px;border-bottom:none">${p.done?doneIcon:'<div class="ic" style="background:var(--border);color:var(--text-2);border-radius:50%">\u2022</div>'}<div class="rc-body" style="flex:1;min-width:0"><div class="rc-title">${esc(p.title)}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:0;flex-wrap:wrap"><div class="rc-sub" style="margin:0">${p.done?('\u5b8c\u6210\u4e8e '+esc(p.doneDate||'\u2014')):esc(p.subject||'')}</div>${rowActions(p)}</div></div></div>`;
   return `<div class="card" style="padding:12px 14px">
     <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span>\u5b8c\u6210\u8fdb\u5ea6</span><span>${done.length}/${items.length}</span></div>
     <div style="height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--primary);border-radius:99px"></div></div>
@@ -2883,7 +2923,7 @@ function viewClassDetail(cid){
     </div>
     <div class="prog-edit-body">
       <div style="font-size:15px;font-weight:600">${esc(c.name)}</div>
-      ${(c.stage||c.grade)?`<div class="sub" style="margin:2px 0 12px">${esc((c.stage||'')+(c.grade||'')+'\u5e74\u7ea7')}</div>`:''}
+      ${(c.stage||c.grade)?`<div class="sub" style="margin:2px 0 12px">${esc((c.stage||'')+clsGradeLabel(c.stage,c.grade))}</div>`:''}
       <div class="cl-overview">
         <div class="cl-metric"><div class="cl-metric-n">${stus.length}</div><div class="cl-metric-l">\u73ed\u7ea7\u4eba\u6570</div></div>
         <div class="cl-metric"><div class="cl-metric-n">${ps.pct}<span style="font-size:12px">%</span></div><div class="cl-metric-l">\u6559\u5b66\u8fdb\u5ea6</div></div>
@@ -2945,14 +2985,14 @@ function stuClassView(){
   });
   const archived=S.classes.filter(c=>c.archived);
   const cards=active.length?active.map(c=>{const n=S.students.filter(s=>s.classId===c.id).length;
-  const gradeText=(c.stage||'')+(c.grade||'');
+  const gradeText=(c.stage||'')+clsGradeLabel(c.stage,c.grade);
   return `
   <div class="card" data-cls="${c.id}" data-id="${c.id}" style="padding:0;overflow:hidden">
     <div style="height:4px;background:var(--primary)"></div>
     <div style="padding:14px;text-align:center">
         <span class="avatar" style="background:${classAvatarColor(c)};margin:0 auto 8px;overflow:hidden;cursor:pointer" data-action="cl-view" data-id="${c.id}">${classAvatarSvg(c.id,classIconOf(c))}</span>
         <p style="margin:0;font-weight:500;font-size:15px;line-height:1.3;cursor:pointer" data-action="cl-view" data-id="${c.id}">${esc(c.name)}</p>
-        ${gradeText?`<p style="margin:2px 0 0;font-size:13px;color:var(--text-2)">${esc(gradeText)}年级</p>`:''}
+        ${gradeText?`<p style="margin:2px 0 0;font-size:13px;color:var(--text-2)">${esc(gradeText)}</p>`:''}
         <div style="display:flex;gap:12px;margin-top:12px;justify-content:center">
         <button class="ic-btn" type="button" data-action="arc-class" data-id="${c.id}" title="归档" aria-label="归档">${iconSvg('archive',10)}</button>
         <button class="ic-btn" type="button" data-action="edit-class" data-id="${c.id}" title="修改" aria-label="修改">${iconSvg('edit',10)}</button></div>
@@ -3158,6 +3198,8 @@ function iconSvg(name,size){
   p['置顶']='<path d="M12 20.5 C 12 20.5 6 13.6 6 9.5 a6 6 0 0 1 12 0 C 18 13.6 12 20.5 12 20.5 Z"/><circle cx="12" cy="9.5" r="2.1"/>';
   /* r1339 教学进度排序锁（用户从四款候选中选定第 2 款「原版锁+钥匙孔」，path 原样落库，禁止加工） */
   p['锁']='<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="15" r="1"/><path d="M12 16v2"/>';
+  /* r1343 编辑教学进度保存按钮（用户从八款候选中选定第 3 款「圈勾」，Feather check-circle，path 原样落库，禁止加工） */
+  p['保存勾']='<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>';
   /* 教学进度-已完成（2026-09-07 落库：配套方案②「圆·虚实对比」——实心圆+反白勾，与「将进行」同家族；r1219 加 viewBox 覆盖，让 18×18 容器里的实心圆也是 18×18） */
   p['已完成']='<circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="m8 12.5 2.8 2.8L16.5 9.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
   pvb['已完成']='3 3 18 18';
@@ -6562,7 +6604,7 @@ function planMetaPick(formSel,key,v){
     const gw=f.querySelector('#'+formSel+'_grade_wrap');
     if(gw){const t=gw.querySelector('.bk-trigger-text');if(t)t.textContent=first;}
     const pop=document.getElementById(formSel+'_grade_pop');
-    if(pop)pop.innerHTML=bkOpts(arr.map(k=>({k:k,l:k,pick:formSel==='imp-plan'?'impPlanGradePick':'planNewGradePick'})),first);
+    if(pop)pop.innerHTML=bkOpts(arr.map(k=>({k:k,l:k,pick:formSel==='imp-plan'?'impPlanGradePick':(formSel==='plan-add'?'planAddGradePick':'planNewGradePick')})),first);
   }
   closeAllBkPops();
 }
@@ -6572,16 +6614,19 @@ function impPlanVolPick(v){planMetaPick('imp-plan','vol',v);}
 function planNewStagePick(v){planMetaPick('plan-new','stage',v);}
 function planNewGradePick(v){planMetaPick('plan-new','grade',v);}
 function planNewVolPick(v){planMetaPick('plan-new','vol',v);}
+function planAddStagePick(v){planMetaPick('plan-add','stage',v);}
+function planAddGradePick(v){planMetaPick('plan-add','grade',v);}
+function planAddVolPick(v){planMetaPick('plan-add','vol',v);}
 function planMetaFields(formSel,stage,grade,vol){
   const opt=(arr,val,pick)=>bkOpts(arr.map(k=>({k:k,l:k,pick:pick})),val);
   const fld=(label,inner)=>`<div class="field" style="flex:1;min-width:0;margin:0"><label>${label}</label>${inner}</div>`;
   const st=stage||'小学',gr=grade||PLAN_GRADES[st][0],vo=vol||'上册';
   return `<div class="field row" style="align-items:flex-end;gap:12px;margin-bottom:12px">
-    ${fld('学段',selHtml(formSel+'_stage',st,opt(PLAN_STAGES,st,formSel==='imp-plan'?'impPlanStagePick':'planNewStagePick'))+`<input type="hidden" name="pstage" value="${esc(st)}">`)}
-    ${fld('年级',selHtml(formSel+'_grade',gr,opt(PLAN_GRADES[st],gr,formSel==='imp-plan'?'impPlanGradePick':'planNewGradePick'))+`<input type="hidden" name="pgrade" value="${esc(gr)}">`)}
+    ${fld('学段',selHtml(formSel+'_stage',st,opt(PLAN_STAGES,st,formSel==='imp-plan'?'impPlanStagePick':(formSel==='plan-add'?'planAddStagePick':'planNewStagePick')))+`<input type="hidden" name="pstage" value="${esc(st)}">`)}
+    ${fld('年级',selHtml(formSel+'_grade',gr,opt(PLAN_GRADES[st],gr,formSel==='imp-plan'?'impPlanGradePick':(formSel==='plan-add'?'planAddGradePick':'planNewGradePick')))+`<input type="hidden" name="pgrade" value="${esc(gr)}">`)}
     </div>
     <div class="field row" style="align-items:flex-end;gap:12px">
-    ${fld('内容',selHtml(formSel+'_vol',vo,opt(['上册','下册'],vo,formSel==='imp-plan'?'impPlanVolPick':'planNewVolPick'))+`<input type="hidden" name="pvol" value="${esc(vo)}">`)}
+    ${fld('内容',selHtml(formSel+'_vol',vo,opt(['上册','下册'],vo,formSel==='imp-plan'?'impPlanVolPick':(formSel==='plan-add'?'planAddVolPick':'planNewVolPick')))+`<input type="hidden" name="pvol" value="${esc(vo)}">`)}
     {{SUBJ}}
     </div>`;
 }
@@ -6591,36 +6636,62 @@ function modalPlanNew(){
     .replace('{{SUBJ}}',fld2('科目',comboHTML('plannew_subj','',subj,'选择或输入科目（可留空）')));
   openModal('添加教学进度',`<form data-form="plan-new">${body}
     <div style="display:flex;align-items:flex-end;gap:12px;margin-top:12px">
-      <input name="ptitle" placeholder="输入教学进度…" required style="flex:1;min-width:0">
+      <div style="flex:1;min-width:0;overflow:hidden"><input name="ptitle" placeholder="输入教学进度…" required style="width:100%"></div>
       <button type="submit" class="btn sm add-spin" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center" aria-label="添加教学进度">${addIconSvg()}</button>
     </div></form>`);
   var mh=document.querySelector('.modal-head');if(mh)mh.style.paddingBottom='0';
 }
 function fld2(label,inner){return `<div class="field" style="flex:1;min-width:0;margin:0"><label>${label}</label>${inner}</div>`;}
-function modalPlanAdd(id){const editing=!!id;const p=editing?S.plan.find(x=>x.id===id):null;const cid=p?p.classId:(S._planClass&&S._planClass!==ALL_CLASS?S._planClass:(activeClasses()[0]&&activeClasses()[0].id)||ALL_CLASS);
-  const sem=p?p.sem:(S._planSem&&S._planSem!==ALL_CLASS?S._planSem:(curSem()?curSem().id:ALL_CLASS));
-  const subj=p?p.subject:(S._planSubject||'');
-  /* r1239：已完成条目走新布局——标题只读 + 班级-学期-科目/时间/进度/备注 四行；未完成保持原 2 行（班级-学期-科目 + 进度） */
-  const doneView=editing&&p&&p.done;
-  const titleHead=`<div style="display:flex;align-items:center;gap:6px;padding:0 2px 10px;font-size:14px;font-weight:700;color:var(--text-1)">${iconSvg('已完成',16)}<span>标题：${esc(p.title)}</span></div>`;
-  const dateV=p?(p.doneDate||todayISO()):todayISO();
-  const noteV=p?(p.note||''):'';
-  const body=doneView?
-    `${titleHead}
-    <div class="field row" style="margin-bottom:0"><div class="field" style="flex:1"><label>班级</label>${selHtml('planadd_cls',planAddClsLabel(cid),bkOpts(planAddClsOpts(),cid))}<input type="hidden" name="pcls" value="${esc(cid)}"></div>
-      <div class="field" style="flex:1"><label>学期</label>${selHtml('planadd_sem',planAddSemLabel(sem),bkOpts(planAddSemOpts(),sem))}<input type="hidden" name="psem" value="${esc(sem)}"></div>
-      <div class="field" style="flex:1"><label>科目</label>${selHtml('planadd_subj',planAddSubjLabel(subj),bkOpts(planAddSubjOpts(),subj))}<input type="hidden" name="psubj" value="${esc(subj)}"></div></div>
-    ${field('时间','<input type="date" name="pdate" value="'+esc(dateV)+'">')}
-    ${field('进度','<input name="ptitle" placeholder="输入教学进度…" required value="'+esc(p?p.title:'')+'" style="font-size:13px">')}
-    ${field('备注','<textarea name="pnote" class="prog-ta" placeholder="写下本条进度的备注…">'+esc(noteV)+'</textarea>')}`
-    :
-    `<div class="field row"><div class="field" style="flex:1"><label>班级</label>${selHtml('planadd_cls',planAddClsLabel(cid),bkOpts(planAddClsOpts(),cid))}<input type="hidden" name="pcls" value="${esc(cid)}"></div>
-      <div class="field" style="flex:1"><label>学期</label>${selHtml('planadd_sem',planAddSemLabel(sem),bkOpts(planAddSemOpts(),sem))}<input type="hidden" name="psem" value="${esc(sem)}"></div>
-      <div class="field" style="flex:1"><label>科目</label>${selHtml('planadd_subj',planAddSubjLabel(subj),bkOpts(planAddSubjOpts(),subj))}<input type="hidden" name="psubj" value="${esc(subj)}"></div></div>
-    ${field('进度','<input name="ptitle" placeholder="输入教学进度…" required value="'+esc(p?p.title:'')+'" style="font-size:13px">')}`;
+function modalPlanAdd(id){const editing=!!id;const p=editing?S.plan.find(x=>x.id===id):null;
+  /* r1341：编辑弹层与「添加教学进度」同布局（学段-年级 / 内容-科目 / 输入框+圆形按钮）；
+     仅标题与提交语义不同；班级/学期/完成记录/备注都不放进表单，保存时原样保留 */
+  const c=p?cls(p.classId):null;
+  const st=(p&&p.stage)||(c&&c.stage)||'小学';
+  const gr=(p&&p.grade)||(c&&c.grade)||PLAN_GRADES[st][0];
+  const vo=(p&&p.volume)||'上册';
+  const subj=p?(p.subject||''):'', title=p?(p.title||''):'';
+  const body=planMetaFields('plan-add',st,gr,vo)
+    .replace('{{SUBJ}}',fld2('科目',comboHTML('planedit_subj',subj,planSubjectOpts(),'选择或输入科目（可留空）')));
+  /* r1344：班级标签 = 添加课程时选了当前科目的所有班级；已完成蓝、未完成灰，点击切换，保存后生效 */
+  const tagHtml=editing?planClassTagsHtml(subj,p.doneClasses,p):'';
   openModal(editing?'编辑教学进度':'添加教学进度',`<form data-form="plan-add"${editing?` data-id="${id}"`:''}>
     ${body}
-    <div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">取消</button><button type="submit" class="btn primary">${editing?'保存':'添加'}</button></div></form>`);}
+    <div style="display:flex;align-items:flex-end;gap:12px;margin-top:12px">
+      <div style="flex:1;min-width:0;overflow:hidden"><input name="ptitle" placeholder="输入教学进度…" required value="${esc(title)}" style="width:100%"></div>
+      <button type="submit" class="btn sm add-spin" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center" aria-label="${editing?'保存教学进度':'添加教学进度'}">${editing?iconSvg('保存勾',22):addIconSvg()}</button>
+    </div>${tagHtml||'<div id="planClassTags"></div>'}</form>`);
+  if(editing){const si=document.querySelector('#modal form[data-form="plan-add"] input[name="planedit_subj"]');
+    if(si)si.addEventListener('input',function(){planAddRenderTags(this.value);});} /* r1344：手输科目也跟着换标签 */
+  var mh=document.querySelector('.modal-head');if(mh)mh.style.paddingBottom='0';
+}
+/* r1344 编辑弹层班级标签：该科目课程涉及的班级，蓝=已完成 / 灰=未完成；点击双向切换（待保存） */
+function planSubjectClassIds(subj){
+  const s=(subj||'').trim();if(!s)return [];
+  const out=[];
+  (S.courses||[]).forEach(c=>{if(c.archived)return;if((c.subject||'').trim()!==s)return;
+    const cid=resolveClass(c.cls);if(cid&&classNameOf(cid)&&out.indexOf(cid)<0)out.push(cid);});
+  return out;
+}
+function planClassTagsHtml(subj,doneClasses,p){
+  const ids=planSubjectClassIds(subj);if(!ids.length)return '';
+  return '<div id="planClassTags" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">'+ids.map(cid=>{
+    const on=p?planDoneBy(p,cid):(Array.isArray(doneClasses)&&doneClasses.indexOf(cid)>=0); /* r1344：兼容旧模型 done 字段 */
+    return '<span class="tag clickable plan-class-tag" data-cid="'+esc(cid)+'" data-done="'+(on?'1':'0')+'" onclick="planClassTagToggle(this)" style="margin-left:0;background:'+(on?'var(--primary-soft)':'#e6e8ee')+';color:'+(on?'var(--primary)':'#8a93a5')+';cursor:pointer;-webkit-tap-highlight-color:transparent">'+esc(classNameOf(cid))+'</span>';
+  }).join('')+'</div>';
+}
+function planClassTagToggle(el){
+  const on=el.dataset.done!=='1';el.dataset.done=on?'1':'0';
+  el.style.background=on?'var(--primary-soft)':'#e6e8ee';
+  el.style.color=on?'var(--primary)':'#8a93a5';
+  el.innerHTML=esc(classNameOf(el.dataset.cid)||el.textContent.trim());
+}
+function planAddRenderTags(subj){
+  const f=document.querySelector('#modal form[data-form="plan-add"]');if(!f)return;
+  const p=f.dataset.id?S.plan.find(x=>x.id===f.dataset.id):null;
+  const holder=document.getElementById('planClassTags');if(!holder)return;
+  const html=planClassTagsHtml(subj,p?p.doneClasses:[],p);
+  holder.outerHTML=html||'<div id="planClassTags"></div>';
+}
 function planAddManual(){const cid=(S._planClass&&S._planClass!==ALL_CLASS)?S._planClass:((activeClasses()[0]&&activeClasses()[0].id)||ALL_CLASS);const i=document.getElementById('plan_new');const t=i.value.trim();if(!t)return;
   S.plan.push({id:uid(),classId:cid,title:t,order:S.plan.filter(p=>p.classId===cid).reduce((m,p)=>Math.max(m,p.order||0),0)+1,done:false,temp:false,subject:S._planSubject||'',sem:S._planSem||(curSem()?curSem().id:ALL_CLASS),_at:Date.now()});save();planRender();i.value='';toast('已添加');}
 function planToggle(id){const p=S.plan.find(x=>x.id===id);if(p){p.done=!p.done;p.doneDate=p.done?(p.doneDate||todayISO()):'';touchPlan(p);save();viewReload('settings');}}
@@ -7039,12 +7110,10 @@ function modalReview(id){const r=id?S.reviews.find(x=>x.id===id):{};
 function modalClass(id){const c=cls(id)||{};
   const isNew=!id;const st=c.stage||'小学';
   const stageOpts=['小学','初中','高中'].map(s=>`<option value="${s}" ${st===s?'selected':''}>${s}</option>`).join('');
-  const gradeArr=st==='小学'?['一','二','三','四','五','六']:['一','二','三'];
-  const gradeOpts=gradeArr.map(g=>`<option value="${g}" ${c.grade===g?'selected':''}>${g}年级</option>`).join('');
   openModal(id?'编辑班级':'新建班级',`<form data-form="class" data-id="${id||''}">
   <div class="field row"><div class="field" style="flex:1;margin-bottom:0">${selHtml('cls_sem',c.sem?((S.semesters.find(x=>x.id===c.sem)||{}).name||curSemName()):curSemName(),bkOpts([{k:'',l:'全部学期',pick:'clsSemSel'},...S.semesters.map(s=>({k:s.id,l:s.name+(s.current?'（当前）':''),pick:'clsSemSel'}))],c.sem||''))}<input type="hidden" name="sem" value="${esc(c.sem||'')}"></div>
     <div class="field" style="flex:1;margin-bottom:0">${selHtml('cls_stage',st,bkOpts(['小学','初中','高中'].map(s=>({k:s,l:s,pick:'clsStageSel'})),st))}<input type="hidden" name="stage" value="${esc(st)}"></div>
-    <div class="field" style="flex:1;margin-bottom:0"><span id="cls_grade_slot">${clsGradeBkHtml(c.grade||clsGradeFromStage(st))}</span><input type="hidden" name="grade" value="${esc(c.grade||clsGradeFromStage(st))}"></div></div>
+    <div class="field" style="flex:1;margin-bottom:0"><span id="cls_grade_slot">${clsGradeBkHtml(c.grade||clsGradeFromStage(st),st)}</span><input type="hidden" name="grade" value="${esc(c.grade||clsGradeFromStage(st))}"></div></div>
   <div class="field row" style="align-items:flex-end"><div class="field" style="flex:1;min-width:0;margin-bottom:0"><label>班级名称</label><input name="name" required value="${esc(c.name||'')}" placeholder="如 高一(3)班" style="height:38px;border-radius:99px"></div>
     <button type="button" class="btn sm" onclick="importStuBtn('${id||''}')" style="flex:none;width:38px;height:38px;border-radius:99px;border:1px solid var(--border);background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#444441;margin:0 0 0 8px" aria-label="导入学生">${iconSvg('download',16)}</button></div>
   ${field('批量添加学生','<textarea name="students" class="no-line-ta" placeholder="张明 n&#10;李华，n&#10;王芳、n"></textarea>')}
@@ -7341,17 +7410,37 @@ modal.addEventListener('submit',e=>{
       const ns={id:uid(),name:nm||autoSemName(start,end),start,end,current:true,archived:false};S.semesters.push(ns);
       S.timetable=[];S.settings.semStart=start;S.settings.semEnd=end;save();closeModal();viewReload('settings');
       toast('新学期已设置（原学期保留未归档；课表与教学任务按学期保留，可在「班级-学期-科目」切回查看）');}}
-  else if(form==='plan-add'){const rawCls=f.elements['pcls'].value||ALL_CLASS;const sem=f.elements['psem'].value||ALL_CLASS;const subj=(f.elements['psubj'].value||'').trim();const title=v('ptitle').trim();if(!title){toast('请输入任务');return;}
-    if(f.dataset.id){const p=S.plan.find(x=>x.id===f.dataset.id);if(p){if(!p.doneClasses)p.classId=rawCls;p.sem=sem;p.subject=subj;p.title=title;
-      /* r1239：已完成条目允许编辑 时间/备注：时间回写 doneDate；备注落到 p.note（新字段，老数据无则视为空字符串） */
-      if(p.done){const dateV=v('pdate').trim();if(dateV)p.doneDate=dateV;p.note=v('pnote').trim();}
+  else if(form==='plan-add'){const title=v('ptitle').trim();if(!title){toast('请输入任务');return;}
+    const subj=(v('planedit_subj')||'').trim();
+    if(f.dataset.id){const p=S.plan.find(x=>x.id===f.dataset.id);if(p){
+      /* r1341：新布局只改标题/科目/学段-年级-册别；classId/sem/done/note 原样保留
+         r1344：班级标签双向切换——点蓝的取消完成、点灰的标记完成，保存后写 doneClasses/doneDates */
+      p.title=title;p.subject=subj;p.stage=v('pstage')||'';p.grade=v('pgrade')||'';p.volume=v('pvol')||'';
+      const tagStates=[...f.querySelectorAll('.plan-class-tag')].map(el=>({cid:el.dataset.cid,on:el.dataset.done==='1'})).filter(t=>t.cid);
+      if(!Array.isArray(p.doneClasses)&&tagStates.length&&p.done){ /* 旧模型任务首次保存：按原 done/doneDate 迁移到 doneClasses */
+        const legacyDone=p.doneDate||todayISO();
+        p.doneClasses=(S.classes||[]).filter(c=>!c.archived&&resolveClass(c.name)).map(c=>resolveClass(c.name));
+        p.doneDates={};p.doneClasses.forEach(cid=>{p.doneDates[cid]=legacyDone;});
+      }
+      p.doneClasses=Array.isArray(p.doneClasses)?p.doneClasses.slice():[];
+      p.doneDates=p.doneDates||{};
+      tagStates.forEach(t=>{
+        if(t.on){if(p.doneClasses.indexOf(t.cid)<0){p.doneClasses.push(t.cid);p.doneDates[t.cid]=todayISO();}}
+        else{p.doneClasses=p.doneClasses.filter(cid=>cid!==t.cid);delete p.doneDates[t.cid];}
+      });
       touchPlan(p);save();closeModal();
-      /* r1310：该弹层也可能从「教学进度」全屏页(cpview)打开，保存后原地刷新该页，不跳到设置页 */
-      if(/^#cpview(\/|$)/.test(location.hash||''))refreshCourseProgressView();else viewReload('settings');
+      /* r1310/r1340：cpview/clview 打开时原地刷新，不跳设置页 */
+      if(/^#cpview(\/|$)/.test(location.hash||''))refreshCourseProgressView();
+      else if(/^#clview(\/|$)/.test(location.hash||''))clProgRefresh();
+      else viewReload('settings');
       toast('已保存');return;}}
+    /* 兼容旧新增分支（当前新增走 plan-new，保留兜底） */
+    const rawCls=f.elements['pcls']?f.elements['pcls'].value||ALL_CLASS:ALL_CLASS;
+    const sem=f.elements['psem']?f.elements['psem'].value||ALL_CLASS:(S._planSem&&S._planSem!==ALL_CLASS?S._planSem:(curSem()?curSem().id:''));
     const clsIds=rawCls===ALL_CLASS?S.classes.filter(c=>!c.archived).map(c=>c.id):[rawCls];
     clsIds.forEach(cid=>{const order=S.plan.filter(p=>p.classId===cid).length+1;S.plan.push({id:uid(),classId:cid,title,order,done:false,temp:false,subject:subj,sem,_at:Date.now()});});
     S._planClass=rawCls;S._planSem=sem;S._planSubject=subj;save();closeModal();viewReload('settings');toast('已添加');}
+
 });
 
 /* ============ events ============ */
@@ -7422,11 +7511,11 @@ document.body.addEventListener('click',e=>{
   else if(a==='cp-edit'){const pid=t.dataset.pid;const p=S.plan.find(x=>x.id===pid);if(!p)return;
     /* r1310：全屏「教学进度」详情页点编辑 → 打开与「教学设置-教学进度安排-编辑」完全一致的「编辑教学进度」弹层；
        旧详情弹层兼容入口（无 #cpBody）仍保留原行内编辑，不打断历史行为。 */
-    if(document.getElementById('cpBody')){modalPlanAdd(pid);return;}
+    if(document.getElementById('cpBody')||/^#clview(\/|$)/.test(location.hash||'')){modalPlanAdd(pid);return;}
     const row=t.closest('.rec');if(!row)return;const txt=row.querySelector('.rc-title-text');const inp=row.querySelector('.cp-ed');if(inp.style.display==='none'){inp.style.display='block';if(txt)txt.style.display='none';inp.value=p.title||'';inp.focus();t.innerHTML=iconSvg('保存',12);/* r1238：不保留「保存」文字，只留图标②；title 仍为「保存」作无障碍提示 */t.title='保存';t.dataset.action='cp-save';}else{const v2=inp.value.trim();if(v2&&v2!==p.title){p.title=v2;touchPlan(p);}save();refreshCourseProgressView();toast('已修改');}}
   else if(a==='cp-save'){const pid=t.dataset.pid;const p=S.plan.find(x=>x.id===pid);if(!p)return;const inp=document.querySelector('input.cp-ed[data-pid="'+pid+'"]');if(inp){const v2=inp.value.trim();if(v2&&v2!==p.title){p.title=v2;touchPlan(p);}}save();refreshCourseProgressView();toast('已修改');}
   else if(a==='cp-undone'){/* r95：未完成键移除（删除键接管：回到未记录状态并取消本会话新增）；保留以防兼容旧链接 */const pid=t.dataset.pid;const p=S.plan.find(x=>x.id===pid);if(p){p.done=false;p.doneDate='';touchPlan(p);save();refreshCourseProgressView();toast('已标回未完成');}}
-  else if(a==='cp-del'){const pid=t.dataset.pid;const p=S.plan.find(x=>x.id===pid);if(p){_pendingCpDelPid=pid;confirmModal('删除该教学任务','「'+esc(p.title)+'」将回到未记录状态，并取消本次新增的全部安排。此操作不可恢复。','do-cp-del','danger');}}
+  else if(a==='cp-del'){const pid=t.dataset.pid;const p=S.plan.find(x=>x.id===pid)||((/^#clview(\/|$)/.test(location.hash||'')&&String(pid).indexOf('log:')===0)?{id:pid,title:decodeURIComponent(String(pid).split(':').pop()||'')}:null);if(p){_pendingCpDelPid=pid;confirmModal('删除该教学任务','「'+esc(p.title)+'」将回到未记录状态，并取消本次新增的全部安排。此操作不可恢复。','do-cp-del','danger');}}
   else if(a==='del-course'){S.courses=S.courses.filter(y=>y.id!==id);save();reloadCourses();}
   else if(a==='arc-course'){archiveCourse(id);}
   else if(a==='restore-course'){restoreCourse(id);}
@@ -7560,16 +7649,40 @@ document.body.addEventListener('click',e=>{
   /* r107：删除不再全表重编 order（展示按 order 相对排序，留空洞无碍）——旧写法 forEach(p,k)=>p.order=k+1
      会按数组位置改写所有班条目的 order，把其他班 ↑/↓/拖拽造成的排序改动一并打回数组旧序。 */
   else if(a==='do-plan-del'){S.plan=S.plan.filter(x=>x.id!==_pendingPlanDel);_pendingPlanDel='';save();closeModal();planRender();toast('已删除');}
-  else if(a==='do-cp-del'){const pid=_pendingCpDelPid;_pendingCpDelPid='';closeModal();const p0=S.plan.find(x=>x.id===pid);if(!p0){refreshCourseProgressView();return;}const when=p0.doneDate;const cid=p0.classId;const subj=(p0.subject||'');
+  else if(a==='do-cp-del'){const pid=_pendingCpDelPid;_pendingCpDelPid='';closeModal();
+    /* r1346：班级详情的条目来自课程确认记录，删除须同步从该班课程的 progressLog 撤销 */
+    const _clv=(/^#clview\/(.+)$/.exec(location.hash||'')||[])[1]||(S._clId||'');
+    if(/^#clview(\/|$)/.test(location.hash||'')&&_clv){
+      const _p=(S.plan||[]).find(x=>x.id===pid);
+      const _title=_p?_p.title:(String(pid).indexOf('log:')===0?decodeURIComponent(String(pid).split(':').pop()||''):'');
+      if(_title){
+        (S.courses||[]).forEach(c=>{
+          if(c.archived||String(c.cls||'').trim()!==((cls(_clv)||{}).name||''))return;
+          (c.progressLog||[]).forEach(r=>{['doneTasks','extraDone','nextTask'].forEach(k=>{
+            if(Array.isArray(r[k]))r[k]=r[k].filter(x=>String(x).trim()!==_title);
+          });});
+        });
+        save();
+      }
+    }
+    const p0=S.plan.find(x=>x.id===pid);if(!p0){refreshCourseProgressView();clProgRefresh();return;}
+    /* r1340：全局任务按「本班」投射完成态（cpview / clview 同口径），删除只撤销当前班级这一次完成 */
+    let ctx='';
+    if(/^#clview(\/|$)/.test(location.hash||'')&&S._clId)ctx=S._clId;
+    else if(/^#cpview(\/|$)/.test(location.hash||'')&&S._cpId){const cc=course(S._cpId);if(cc)ctx=resolveClass(cc.cls);}
+    if(!ctx&&p0.classId!==ALL_CLASS)ctx=p0.classId;
+    const when=planWithDone(p0,ctx).doneDate||p0.doneDate;const cid=p0.classId;const subj=(p0.subject||'');
     let maxOrd=p0.order;let nRev=0;
     if(when){
       // r95：把同次会话(doneDate 相同、班级/科目相同)的所有已完成条目一并回到「未记录」状态
       S.plan.forEach(x=>{
-        if(x.doneDate!==when)return;
+        const xv=planWithDone(x,ctx);
+        if((xv.doneDate||x.doneDate)!==when)return;
         if(x.classId!==cid&&x.classId!==ALL_CLASS)return;
         if(subj&&x.subject&&x.subject!==subj)return;
-        if(!x.done)return;
-        x.done=false;x.doneDate='';x.note='';nRev++;x._at=Date.now();
+        if(!xv.done&&!x.done)return;
+        if(x.doneClasses&&ctx){x.doneClasses=x.doneClasses.filter(c=>c!==ctx);if(x.doneDates)delete x.doneDates[ctx];nRev++;x._at=Date.now();}
+        else{x.done=false;x.doneDate='';x.note='';nRev++;x._at=Date.now();}
         if(x.order>maxOrd)maxOrd=x.order;
       });
     }else{p0.done=false;p0.doneDate='';p0.note='';p0._at=Date.now();nRev=1;}
@@ -7585,6 +7698,7 @@ document.body.addEventListener('click',e=>{
     let i=1;list.forEach(x=>x.order=i++);
     save();
     refreshCourseProgressView();
+    clProgRefresh();
     toast('已删除该教学任务并取消本次新增');}
   else if(a==='exp-plan'){exportPlan();}
   else if(a==='edit-sem'){modalSemester(id);}
