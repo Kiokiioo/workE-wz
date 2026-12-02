@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1338</title>
+<title>工作E · v20260902-r1339</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1446,7 +1446,7 @@ function applyMerge(remote){
 const S={};
 /* r103：本地持久化的 UI 会话标记——save()/load() 额外落盘、绝不进云端 payload（bizState 只遍历 DEFAULTS）。
    _planInited 曾为纯内存：每次刷新页面都当「首次」→ r98 自动跳最近班级+学科在每次重开时重触发。 */
-const UI_LOCAL_KEYS=['_planInited'];
+const UI_LOCAL_KEYS=['_planInited','_planLock']; /* r1339：教学进度排序锁=每端本地 UI 状态，不进云 */
 function uiLocalSave(){UI_LOCAL_KEYS.forEach(k=>{if(S[k]!==undefined)store.set(k,S[k]);});}
 function uiLocalLoad(){UI_LOCAL_KEYS.forEach(k=>{const v=store.get(k,undefined);if(v!==undefined&&v!==null)S[k]=v;});}
 function load(){for(const k in DEFAULTS)S[k]=store.get(k,DEFAULTS[k]);uiLocalLoad();S._demoSig=store.get('_demoSig',null);
@@ -3156,6 +3156,8 @@ function iconSvg(name,size){
   p['edit']='<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>';
   /* 备课笔记-置顶（2026-09-04 落库：候选⑨「定位针」原样保存，水滴倒置+内圆） */
   p['置顶']='<path d="M12 20.5 C 12 20.5 6 13.6 6 9.5 a6 6 0 0 1 12 0 C 18 13.6 12 20.5 12 20.5 Z"/><circle cx="12" cy="9.5" r="2.1"/>';
+  /* r1339 教学进度排序锁（用户从四款候选中选定第 2 款「原版锁+钥匙孔」，path 原样落库，禁止加工） */
+  p['锁']='<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="15" r="1"/><path d="M12 16v2"/>';
   /* 教学进度-已完成（2026-09-07 落库：配套方案②「圆·虚实对比」——实心圆+反白勾，与「将进行」同家族；r1219 加 viewBox 覆盖，让 18×18 容器里的实心圆也是 18×18） */
   p['已完成']='<circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path d="m8 12.5 2.8 2.8L16.5 9.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
   pvb['已完成']='3 3 18 18';
@@ -6153,7 +6155,7 @@ function viewSettings(){
   </div>
 
   <div class="card" style="margin-top:16px">
-    <div class="section-title clickable" onclick="toggleCollapse('plan_sec')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('教学进度安排',22)}教学进度安排</span> <span class="chev open"></span></div>
+    <div class="section-title clickable" onclick="toggleCollapse('plan_sec')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('教学进度安排',22)}教学进度安排<button id="planLockBtn" class="ic-btn" type="button" onclick="planLockToggle(event)" title="${planLocked()?'解锁排序':'锁定排序'}" aria-label="${planLocked()?'解锁排序':'锁定排序'}" style="margin-left:8px;appearance:none;-webkit-appearance:none;${planLocked()?'background:var(--primary);color:var(--primary-text)':''}">${iconSvg('锁',10)}</button></span> <span class="chev open"></span></div>
     <div class="collapse-body" style="display:block;padding-top:12px">
     <div class="field row" style="align-items:flex-end;flex-wrap:wrap;margin-bottom:8px">
       <div class="field" style="flex:1.2;margin-bottom:0;min-width:0">${selHtml('plan_sem',planSemSummary(),bkOpts([{k:ALL_CLASS,l:'全部学期',pick:'planSemSel'},...S.semesters.map(s=>({k:s.id,l:s.name+(s.current?'（当前）':'')}))],S._planSem||ALL_CLASS))}</div>
@@ -6161,9 +6163,9 @@ function viewSettings(){
     </div>
     <div class="set-act" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
       <button class="btn sm stu-ie-btn" data-action="plan-delmode" data-lp="plan-delmode" id="plan_del_btn" style="flex:none;width:38px;height:38px;border-radius:99px;border:1px solid var(--border);background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#444441" aria-label="删除">${iconSvg('trash',16)}</button>
-      <button class="btn sm" data-action="imp-plan" style="flex:none;width:38px;height:38px;border-radius:99px;border:1px solid var(--border);background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#444441" aria-label="导入">${iconSvg('download',16)}</button>
+      <button class="btn sm" data-action="imp-plan" ${planLocked()?'disabled':''} style="flex:none;width:38px;height:38px;border-radius:99px;border:1px solid var(--border);background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#444441${planLocked()?';opacity:.45;pointer-events:none':''}" aria-label="导入">${iconSvg('download',16)}</button>
       <button class="btn sm" data-action="exp-plan" style="flex:none;width:38px;height:38px;border-radius:99px;border:1px solid var(--border);background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#444441" aria-label="导出">${iconSvg('upload',16)}</button>
-      <button class="btn primary sm add-spin" data-action="plan-add-modal" onclick="spinAddBtn(this)" style="flex:none;width:38px;height:38px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center" aria-label="添加教学进度">${addIconSvg()}</button>
+      <button class="btn primary sm add-spin" data-action="plan-add-modal" onclick="spinAddBtn(this)" ${planLocked()?'disabled':''} style="flex:none;width:38px;height:38px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center${planLocked()?';opacity:.45;pointer-events:none':''}" aria-label="添加教学进度">${addIconSvg()}</button>
     </div>
     <div id="planList" style="max-height:240px;overflow:auto;margin:12px 0">${planItemsHtml()}</div>
     </div>
@@ -6272,6 +6274,23 @@ function planVisibleItems(){
 }
 /* r1184：启动自愈——清空孤儿学期标记（指向不存在的学期），落盘。返回修复条数。 */
 function healPlanSem(){let n=0;(S.plan||[]).forEach(p=>{if(p&&p.sem&&!S.semesters.some(s=>s.id===p.sem)){p.sem='';n++;}});return n;}
+/* r1339 教学进度排序锁：默认锁定（undefined 视作锁定）；锁定=固定列表排序并禁用新增/导入。
+   状态存本地 UI 键 tw__planLock（UI_LOCAL_KEYS，不进云），切换只做原地 DOM 更新避免整页跳动。 */
+function planLocked(){return S._planLock!==false;}
+function planLockToggle(e){
+  if(e){e.stopPropagation();e.preventDefault();}
+  S._planLock=!planLocked();uiLocalSave();planLockApply();
+  toast(S._planLock?'已锁定排序':'已解锁，可拖动排序');
+}
+function planLockApply(){
+  const b=document.getElementById('planLockBtn');
+  if(b){const lk=planLocked();b.title=lk?'解锁排序':'锁定排序';b.setAttribute('aria-label',b.title);
+    b.style.background=lk?'var(--primary)':'';b.style.color=lk?'var(--primary-text)':'';}
+  const imp=document.querySelector('[data-action="imp-plan"]');
+  const add=document.querySelector('[data-action="plan-add-modal"]');
+  [imp,add].forEach(x=>{if(!x)return;const lk=planLocked();x.disabled=lk;x.style.opacity=lk?'.45':'';x.style.pointerEvents=lk?'none':'';});
+  document.querySelectorAll('#planList .rec').forEach(r=>{r.draggable=!planLocked();});
+}
 function planItemsHtml(){
   const vis=planVisibleItems();
   if(!vis.length)return '<div class="sub">该筛选下暂无教学进度安排</div>';
@@ -6280,7 +6299,7 @@ function planItemsHtml(){
     return ids.filter(cid=>cid&&classNameOf(cid)).map(cid=>'<span class="tag" style="background:var(--primary-soft);color:var(--primary)">'+esc(classNameOf(cid))+'</span>').join('');
   };
   return vis.map(p=>`<div class="rec-wrap" data-id="${p.id}">
-  <div class="rec" style="align-items:center;gap:8px" draggable="true" data-id="${p.id}">
+  <div class="rec" style="align-items:center;gap:8px" draggable="${planLocked()?'false':'true'}" data-id="${p.id}">
     <span style="flex:1;min-width:0;display:block">
       <span style="display:flex;align-items:center;gap:8px;line-height:1.35">
         <span class="tag" style="background:rgba(31,170,107,.12);color:var(--ok);flex:none">${esc(p.subject||'无科目')}</span>
@@ -6292,7 +6311,7 @@ function planItemsHtml(){
       <button class="ic-btn-del" type="button" data-action="plan-del" data-id="${p.id}" title="删除" aria-label="删除">${iconSvg('x',12)}</button>
       <button class="ic-btn" type="button" data-action="plan-edit" data-id="${p.id}" title="编辑" aria-label="编辑">${iconSvg('edit',12)}</button></div>
   </div></div>`).join('');}
-function planMove(id,dir){const items=planScopeItems();const i=items.findIndex(p=>p.id===id);if(i<0)return;
+function planMove(id,dir){if(planLocked())return;const items=planScopeItems();const i=items.findIndex(p=>p.id===id);if(i<0)return;
   const j=dir==='up'?i-1:i+1;if(j<0||j>=items.length)return;
   const a=items[i].order,b=items[j].order;items[i].order=b;items[j].order=a;touchPlan([items[i],items[j]]);save();planRender();}
 /* r107：拖拽落定（桌面 drop 与移动端 touchend 共用，initPlanDrag 的 commit 委托到此）。
@@ -6305,6 +6324,7 @@ function planMove(id,dir){const items=planScopeItems();const i=items.findIndex(p
       反压本端（拖 2524 → 对端任意编辑后补推 → 2524 排序回滚），且回滚态还会被再上传。
    仅对 order 实际变化的条目盖 _at，其余条目的编辑新鲜度不被拖拽污染。 */
 function planCommitDrag(ids){
+  if(planLocked())return;
   const vis=(ids||[]).map(id=>S.plan.find(p=>p.id===id)).filter(Boolean);
   if(!vis.length)return;
   const olds=vis.map(p=>p.order).slice().sort((a,b)=>a-b);
@@ -6316,6 +6336,7 @@ function planCommitDrag(ids){
 function planRender(){const el=document.getElementById('planList');if(el)el.innerHTML=planItemsHtml();}
 /* 拖拽排序：把 from 任务移到 to 任务之前/之后（after=false 之前 / true 之后），直接重排 S.plan 数组 */
 function planReorder(from,to,after){
+  if(planLocked())return;
   const i=S.plan.findIndex(p=>p.id===from);
   if(i<0)return;
   const [moved]=S.plan.splice(i,1);
@@ -6377,6 +6398,7 @@ function planReorder(from,to,after){
     dragId=null;touch=null;off=null;
   };
   body.addEventListener('dragstart',e=>{
+    if(planLocked())return;
     const row=e.target.closest('#planList .rec');if(!row)return;
     dragId=row.dataset.id;
     makeGhost(row,e.clientX,e.clientY);
@@ -6398,6 +6420,7 @@ function planReorder(from,to,after){
   });
   body.addEventListener('dragend',clearState);
   body.addEventListener('touchstart',e=>{
+    if(planLocked())return;
     const row=e.target.closest('#planList .rec');if(!row||e.target.closest('input,button'))return;
     const t=e.touches[0];
     touch={id:row.dataset.id,row,active:false};
@@ -7530,8 +7553,8 @@ document.body.addEventListener('click',e=>{
   else if(a==='del-tt'){S.timetable=S.timetable.filter(y=>y.id!==id);save();viewReload('settings');}
   else if(a==='del-draw-rec'){const h=(S._drawHistory||[]).find(x=>x.id===id);if(!h)return;const d=h.delta!=null?h.delta:0;if(!confirm('删除该抽签记录'+(d?'并撤销其加减分（'+d+' 分）？':'？')))return;if(d){const claimed=new Set();drawRecMatchAnswers(h).forEach(an=>{const s=stu(an.studentId);if(s)s.points-=an.delta;claimed.add(an.id);});if(claimed.size)S.answers=S.answers.filter(a=>!claimed.has(a.id));}S._drawHistory=S._drawHistory.filter(x=>x.id!==id);save();viewReload('students');toast('已删除');}
   else if(a==='edit-draw-rec'){modalDrawRecEdit(id);}
-  else if(a==='imp-plan'){modalImportPlan();}
-  else if(a==='plan-add-modal'){modalPlanNew();} /* r1337：+ 号圆形图标即新增按钮，直开「添加教学进度」弹层 */
+  else if(a==='imp-plan'){if(planLocked()){toast('请先解锁排序');return;}modalImportPlan();}
+  else if(a==='plan-add-modal'){if(planLocked()){toast('请先解锁排序');return;}modalPlanNew();} /* r1337：+ 号圆形图标即新增按钮 */
   else if(a==='plan-edit'){modalPlanAdd(id);}
   else if(a==='plan-del'){const p=S.plan.find(x=>x.id===id);if(p){_pendingPlanDel=id;confirmModal('删除教学任务','确定删除「'+esc(p.title)+'」？','do-plan-del','danger');}}
   /* r107：删除不再全表重编 order（展示按 order 相对排序，留空洞无碍）——旧写法 forEach(p,k)=>p.order=k+1
