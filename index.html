@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1350</title>
+<title>工作E · v20260902-r1352</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -3253,6 +3253,8 @@ function iconSvg(name,size){
   p['inbox-down']='<path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><line x1="12" y1="6.5" x2="12" y2="11.5"/><polyline points="9.5 9 12 11.5 14.5 9"/>';
   /* 圆 X：重置-清除按钮（Feather x-circle，红色 destructive 用） */
   p['x-circle']='<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>';
+  /* r1352 课程弹层取消键（用户选定候选4「圆圈减」Feather minus-circle，path 原样落库，禁止加工） */
+  p['minus-circle']='<circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/>';
   /* 课表/日历（emoji 📅，试点替换） */
   p['日历']='<rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 9 h16"/><path d="M8 3 v3"/><path d="M16 3 v3"/><circle cx="12" cy="14" r="1.5" fill="currentColor" stroke="none"/>';
   /* 清除（2026-09-09 落库：候选②「橡皮擦」Lucide eraser，原样保存，禁止加工；抽签清除历史/清除对比/归档备份-重置共用） */
@@ -6864,22 +6866,48 @@ function crsColorOpts(cur){return AV.map(a=>`<div class="bk-range-opt" data-v="$
 function crsColorPick(v){const f=document.querySelector('form[data-form="course"]');const hid=f&&f.querySelector('input[name="color"]');if(hid)hid.value=v;const w=document.getElementById('crsadd_color_wrap');const t=w&&w.querySelector('.bk-trigger-text');if(t)t.innerHTML=crsColorLabel(v);const p=document.getElementById('crsadd_color_pop');if(p)p.innerHTML=crsColorOpts(v);closeAllBkPops();}
 function crsComboPick(key,v){const f=document.querySelector('form[data-form="course"]');const inp=f&&f.querySelector('[name="'+key+'"]');if(inp)inp.value=v;const p=document.getElementById('crsadd_'+key+'_pop');if(p)p.querySelectorAll('.bk-range-opt').forEach(o=>{const on=o.dataset.v===v;o.style.background=on?'var(--primary-soft)':'';o.style.color=on?'var(--primary)':'';o.style.fontWeight=on?'600':'';});closeAllBkPops();}
 function crsSemPick(v){crsComboPick('sem',v);}
-function crsClsPick(v){crsComboPick('cls',v);}
+function crsClsPick(v){crsComboPick('cls',v);
+  /* r1352：选班级自动带出学段/年级，可手动再改 */
+  const c=(S.classes||[]).find(x=>x.name===v&&!x.archived);
+  if(c&&c.stage){const f=document.querySelector('form[data-form="course"]');
+    const si=f.querySelector('[name="stage"]');if(si)si.value=c.stage;
+    const slot=document.getElementById('crsadd_grade_slot');
+    if(slot)slot.innerHTML=crsCombo('grade',clsGradeLabel(c.stage,c.grade)||clsGradeFromStage(c.stage),'选择或输入年级',clsStageGradeOpts(c.stage));}}
+/* r1352：切换学段联动年级选项（复用 r1345 编辑班级弹层口径），年级手输回填 */
+function crsStagePick(v){const f=document.querySelector('form[data-form="course"]');
+  const si=f.querySelector('[name="stage"]');if(si)si.value=v;
+  const slot=document.getElementById('crsadd_grade_slot');
+  if(slot)slot.innerHTML=crsCombo('grade',clsGradeFromStage(v),'选择或输入年级',clsStageGradeOpts(v));
+  closeAllBkPops();}
+function crsGradePick(v){crsComboPick('grade',v);}
+function crsGradeAllOpts(){return ['小学','初中','高中'].flatMap(st=>clsStageGradeOpts(st)).map(o=>({k:o.k,l:o.k,pick:'crsGradePick'}));}
 function crsSubjPick(v){crsComboPick('subject',v);}
 function crsCombo(key,val,ph,items){return `<div class="bk-range-wrap" id="crsadd_${key}_wrap"><div class="bk-range-trigger rec-type-combo" onclick="bkSelOpen('crsadd_${key}_pop',event)"><input name="${key}" class="bk-trigger-input" value="${esc(val)}" placeholder="${esc(ph)}" onclick="event.stopPropagation()"></div><div class="bk-range-pop" id="crsadd_${key}_pop" style="display:none">${bkOpts(items,val)}</div></div>`;}
 function modalCourse(id,presetCls){const c=course(id)||{};const col=c.color||AV[0];
   const semV=c.sem?c.sem:curSemName();const clsV=c.cls||presetCls||'';const subV=c.subject||'';
+  /* r1352：学段/年级优先取课程存量，其次从所选班级推导 */
+  const clsObj=clsV?(S.classes||[]).find(x=>x.name===clsV&&!x.archived):null;
+  const stV=(c.stage||(clsObj?clsObj.stage:'')||'');
+  const gv=(c.grade||(clsObj?(clsGradeLabel(clsObj.stage,clsObj.grade)||clsObj.grade):'')||'');
   const semItems=S.semesters.map(s=>({k:s.name,l:s.name+(s.archived?' · 已归档':''),pick:'crsSemPick'}));
   const clsItems=[{k:'全部班级',l:'全部班级',pick:'crsClsPick'}].concat(S.classes.filter(x=>!x.archived&&x.name!=='全部班级').map(x=>({k:x.name,l:x.name,pick:'crsClsPick'})));
   const subjItems=planSubjectOpts().map(n=>({k:n,l:n,pick:'crsSubjPick'}));
+  const stageItems=['小学','初中','高中'].map(s=>({k:s,l:s,pick:'crsStagePick'}));
+  const gradeItems=stV?clsStageGradeOpts(stV):crsGradeAllOpts();
   openModal(id?'编辑课程':'添加课程',`<form data-form="course" data-id="${id||''}">
-  <div class="field row" style="margin-bottom:8px"><div class="field" style="flex:1;margin-bottom:0"><input name="name" required value="${esc(c.name||'')}" placeholder="课程名称"></div>
-    <div class="field" style="flex:none;margin-bottom:0;width:100px"><div class="bk-range-wrap" id="crsadd_color_wrap"><button type="button" class="bk-range-trigger" onclick="bkSelOpen('crsadd_color_pop',event)"><span class="bk-trigger-text" style="display:flex;align-items:center;gap:6px;min-width:0">${crsColorLabel(col)}</span></button><div class="bk-range-pop" id="crsadd_color_pop" style="display:none">${crsColorOpts(col)}</div></div><input type="hidden" name="color" value="${esc(col)}"></div></div>
-  <div class="field row" style="margin-bottom:14px">
-    <div class="field" style="flex:1;margin-bottom:0">${crsCombo('sem',semV,'选择或输入学期',semItems)}</div>
-    <div class="field" style="flex:1;margin-bottom:0">${crsCombo('subject',subV,'选择或输入科目',subjItems)}</div>
-    <div class="field" style="flex:1;margin-bottom:0">${crsCombo('cls',clsV,'选择或输入班级',clsItems)}</div></div>
-  <div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">取消</button><button type="submit" class="btn primary">保存</button></div></form>`);}
+  <div class="field row" style="margin-bottom:8px">
+    <div class="field" style="flex:1;min-width:0;margin-bottom:0">${crsCombo('sem',semV,'选择或输入学期',semItems)}</div>
+    <div class="field" style="flex:1;min-width:0;margin-bottom:0">${crsCombo('stage',stV,'选择或输入学段',stageItems)}</div>
+    <div class="field" style="flex:1;min-width:0;margin-bottom:0" id="crsadd_grade_slot">${crsCombo('grade',gv,'选择或输入年级',gradeItems)}</div></div>
+  <div class="field row" style="margin-bottom:8px">
+    <div class="field" style="flex:1;min-width:0;margin-bottom:0">${crsCombo('subject',subV,'选择或输入科目',subjItems)}</div>
+    <div class="field" style="flex:1;min-width:0;margin-bottom:0">${crsCombo('cls',clsV,'选择或输入班级',clsItems)}</div>
+    <div class="field" style="flex:1;min-width:0;margin-bottom:0"><div class="bk-range-wrap" id="crsadd_color_wrap"><button type="button" class="bk-range-trigger" onclick="bkSelOpen('crsadd_color_pop',event)"><span class="bk-trigger-text" style="display:flex;align-items:center;gap:6px;min-width:0">${crsColorLabel(col)}</span></button><div class="bk-range-pop" id="crsadd_color_pop" style="display:none">${crsColorOpts(col)}</div></div><input type="hidden" name="color" value="${esc(col)}"></div></div>
+  <div style="display:flex;align-items:flex-end;gap:12px;margin-bottom:14px">
+    <div class="field" style="flex:1;min-width:0;overflow:hidden;margin-bottom:0"><input name="name" required value="${esc(c.name||'')}" placeholder="课程名称"></div>
+    <button type="button" class="btn" onclick="closeModal()" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center" aria-label="取消">${iconSvg('minus-circle',22)}</button>
+    <button type="submit" class="btn primary" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center" aria-label="${id?'保存课程':'添加课程'}">${iconSvg('保存勾',22)}</button>
+  </div></form>`);}
 /* r116k：默认时间=当天课表该班上课时间。优先条目 time 字段；未填时间按节次估算（与 progTimeOpts 缺省时间表一致）；该班当天无课才回退 10:00 */
 const PROG_PERIOD_TIMES=['08:00','08:50','09:40','10:30','11:20','14:00','14:50','15:40','16:30','17:20','19:00','20:00'];
 function ttEntryTime(t){if(t&&t.time){const m=String(t.time).match(/(\d{1,2}):(\d{2})/);if(m)return String(+m[1]).padStart(2,'0')+':'+m[2];}
@@ -6951,8 +6979,9 @@ function saveProgressForm(f){
   /* r107：被挪位的条目也要盖 _at（旧写法只改 order 不盖戳 → 对端旧值可反压） */
   if(bumpN){const bumped=[];S.plan.forEach(p=>{if((p.classId===cl||p.classId===ALL_CLASS)&&(!subj||(p.subject||'')===subj)&&p.order>ins){p.order+=bumpN;bumped.push(p);}});touchPlan(bumped);}
   let ord=ins+1;
-  extra.forEach(t=>{S.plan.push({id:uid(),classId:ALL_CLASS,subject:subj,title:t,order:ord++,done:false,doneClasses:[cl],doneDates:{[cl]:when},temp:true,tag:'额外',sem:c.sem?semIdOfName(c.sem):'',_at:Date.now()});});
-  nts.forEach(t=>{S.plan.push({id:uid(),classId:ALL_CLASS,subject:subj,title:t,order:ord++,done:false,doneClasses:[],doneDates:{},temp:true,tag:'新增',sem:c.sem?semIdOfName(c.sem):'',_at:Date.now()});});
+  /* r1351：超额完成/待完成只挂当前班级（classId:cl），不再 ALL_CLASS 全局——避免进入其他班级的课程进度 */
+  extra.forEach(t=>{S.plan.push({id:uid(),classId:cl,subject:subj,title:t,order:ord++,done:false,doneClasses:[cl],doneDates:{[cl]:when},temp:true,tag:'额外',sem:c.sem?semIdOfName(c.sem):'',_at:Date.now()});});
+  nts.forEach(t=>{S.plan.push({id:uid(),classId:cl,subject:subj,title:t,order:ord++,done:false,doneClasses:[],doneDates:{},temp:true,tag:'新增',sem:c.sem?semIdOfName(c.sem):'',_at:Date.now()});});
   c.unfinished=v('unfinished').split('\n').map(x=>x.trim()).filter(Boolean);
   const plan=coursePlan(c);const tot=plan.length,dn=plan.filter(p=>p.done).length;
   c.progress=tot?Math.round(dn/tot*100):0;
@@ -7335,7 +7364,7 @@ modal.addEventListener('submit',e=>{
     if(id){const cur=S.todos.find(x=>x.id===id);delete cur.due;Object.assign(cur,o);}
     else S.todos.unshift({id:uid(),...o});
     save();closeModal();viewReload(curView());toast('已保存');}
-  else if(form==='course'){const id=f.dataset.id;const cur=id?course(id):{};const o={name:v('name'),cls:v('cls'),subject:(v('subject')||'').trim(),sem:(v('sem')||'').trim(),progress:cur.progress||0,next:cur.next||'',color:v('color')};
+  else if(form==='course'){const id=f.dataset.id;const cur=id?course(id):{};const o={name:v('name'),cls:v('cls'),subject:(v('subject')||'').trim(),sem:(v('sem')||'').trim(),stage:(v('stage')||'').trim(),grade:(v('grade')||'').trim(),progress:cur.progress||0,next:cur.next||'',color:v('color')}; /* r1352：学段/年级存入课程 */
     if(id){Object.assign(course(id),o);}else S.courses.push({id:uid(),...o});save();closeModal();reloadCourses();toast('已保存');}
   else if(form==='note'){const id=f.dataset.id;const o={cat:v('cat').trim(),title:v('title'),content:v('content'),tags:v('tags'),created:id?((S.notes.find(x=>x.id===id)||{}).created||Date.now()):Date.now()};
     /* r113：条目盖 _at 新鲜度戳——否则置顶/编辑走状态级 _savedAt 裁决，会被另一端「推得晚但内容旧」的副本回滚（置顶无法同步的根因） */
