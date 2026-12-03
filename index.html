@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1349</title>
+<title>工作E · v20260902-r1350</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -2785,37 +2785,40 @@ function gradeAnalyzeBack(){
   else location.hash='students';
 }
 function clStudentsOf(cid){return S.students.filter(s=>s.classId===cid);}
-/* r1346：班级详情进度数据源 = 该班课程的进度确认记录（课程已绑定 学期+科目+班级）。
-   未进入课程 progressLog 的全局任务不再按 ALL_CLASS 全量投射到每个班。
-   doneTasks/extraDone → 已完成（取最早确认日期）；nextTask → 待进行。
+/* r1350：班级详情进度 = 课程为桥梁按科目匹配全局任务（课程已绑定 学期+科目+班级）。
+   ① 该班每门课程 coursePlan(c)（科目+学期匹配）的全局任务整体进入，未确认的列将进行；
+   ② 课程 progressLog 确认（doneTasks/extraDone）→ 已完成（取最早确认日期），nextTask → 待进行（含计划外条目）；
+   ③ 全局任务 doneClasses 含本班 → 兼容兜底计已完成（旧数据迁移/云同步场景）。
    返回的条目形状与 plan 任务一致，clProgHtml 的 DOM/CSS/按键原样保留。 */
 function clCourseProgressItems(cid){
   const cidOf=c=>{const n=String(c.cls||'').trim();const f=(S.classes||[]).find(x=>x.name===n);return f?f.id:'';};
   const courses=(S.courses||[]).filter(c=>!c.archived&&cidOf(c)===cid);
   if(!courses.length)return [];
   const doneMap={},upMap={},meta={},ordMap={};let seq=0;
+  const mark=(t,subj,ord,isDone,date)=>{
+    const k=String(t||'').trim();if(!k)return;
+    if(isDone){if(doneMap[k]==null||(date&&(!doneMap[k]||date<doneMap[k])))doneMap[k]=date||'';}
+    else if(doneMap[k]==null&&!upMap[k])upMap[k]=1;
+    if(!meta[k])meta[k]={subject:subj};
+    /* r1350：计划任务用其 order；纯记录条目接在计划 order 之后，避免序号冲突 */
+    if(ordMap[k]==null){if(ord>0){ordMap[k]=ord;if(ord>seq)seq=ord;}else ordMap[k]=++seq;}
+  };
   courses.forEach(c=>{
+    coursePlan(c).forEach(p=>mark(p.title,c.subject||'',p.order||0,planDoneBy(p,cid),planDoneDateOf(p,cid)));
     (c.progressLog||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).forEach(r=>{
       const d=String(r.date||'');
-      const add=(t,isDone)=>{
-        const k=String(t||'').trim();if(!k)return;
-        if(isDone){if(doneMap[k]==null||d<doneMap[k])doneMap[k]=d;}
-        else if(!upMap[k])upMap[k]=1;
-        if(!meta[k])meta[k]=c;
-        if(ordMap[k]==null)ordMap[k]=++seq;
-      };
-      (r.doneTasks||[]).forEach(t=>add(t,true));
-      (r.extraDone||[]).forEach(t=>add(t,true));
-      (r.nextTask||[]).forEach(t=>add(t,false));
+      (r.doneTasks||[]).forEach(t=>mark(t,c.subject||'',0,true,d));
+      (r.extraDone||[]).forEach(t=>mark(t,c.subject||'',0,true,d));
+      (r.nextTask||[]).forEach(t=>mark(t,c.subject||'',0,false,''));
     });
   });
   const titles=[...Object.keys(doneMap),...Object.keys(upMap).filter(t=>doneMap[t]==null)];
   return titles.map(t=>{
-    const c=meta[t]||{};
+    const m=meta[t]||{};
     const p=(S.plan||[]).find(x=>x.title===t)||null;
     const done=doneMap[t]!=null;
     return Object.assign({},p||{},{id:p?p.id:('log:'+cid+':'+encodeURIComponent(t)),title:t,
-      subject:(p&&p.subject)||c.subject||'',done,doneDate:done?doneMap[t]:'',
+      subject:(p&&p.subject)||m.subject||'',done,doneDate:done?doneMap[t]:'',
       order:p?(p.order||ordMap[t]||0):(ordMap[t]||0),note:p?(p.note||''):''});
   }).sort((a,b)=>(a.order-b.order)||String(a.title).localeCompare(String(b.title)));
 }
