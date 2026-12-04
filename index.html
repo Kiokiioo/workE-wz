@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1353</title>
+<title>工作E · v20260902-r1355</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -209,8 +209,10 @@ a{color:inherit;text-decoration:none}
   margin-bottom:8px;position:relative;overflow:hidden;cursor:pointer;transition:background .12s ease}
 /* 点击整行时的按压响应（背景浅主色）；放弃态也保留响应反馈 */
 .task:active{background:var(--primary-soft)}
+/* r1355 类别水印：全名斜体 44px 半透明，顶边与标题墨迹齐平（桌面 padding10→top 8.5），右缘渐隐保操作键区 */
+.task .t-wm{position:absolute;right:10px;top:8.5px;font-size:44px;font-weight:600;font-style:italic;line-height:1;opacity:.3;pointer-events:none;z-index:0;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 92%);mask-image:linear-gradient(90deg,#000 55%,transparent 92%)}
 .task .t-bar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cat,#8a5cf6)}
-.task .t-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.task .t-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;position:relative;z-index:1}
 .task .t-line1{display:flex;align-items:center;gap:10px;padding-left:4px}
 .task .t-line1 .closed-badge{margin-left:auto;flex:none}
 .task .check{box-sizing:border-box;width:16px;height:16px;border-radius:5px;border:2px solid var(--border);background:var(--surface);flex:none;display:flex;position:relative;
@@ -624,6 +626,7 @@ tbody tr:hover{background:var(--surface-2)}
   .task{padding:8px 8px 8px 10px;gap:8px}
   .task .t-bar{width:3px}
   .task .t-main{gap:4px}
+  .task .t-wm{top:6.5px}
   .task .t-line1{padding-left:2px;gap:8px}
   .task .t-title{font-size:14px;font-weight:600}
   .task .t-meta{padding-left:26px;gap:4px}
@@ -2128,13 +2131,12 @@ function todoRow(t){const isDl=t.type==='deadline';const isDone=t.status==='done
     else if(dl<=3){cls2='soon';txt=dl+'天后';}else if(dl<=7){cls2='mid';txt=dl+'天后';}else{cls2='ok';txt=dl+'天后';}
     dueBadge=`<span class="days ${cls2}">${txt}</span>`;}
   const catColor={教学:'#4f6bed',作业:'#1faa6b',学生:'#e8a33d',工作:'#e0533d',活动:'#8a5cf6',生活:'#12b5a5',其他:'#8a8f99',自定义:'#8a5cf6'}[t.cat]||'#8a5cf6';
-  const catBadge=`<span class="tag cat" style="background:${catColor}1f;color:${catColor}">${esc(t.cat||'其他')}</span>`;
   const rep=t.repeat?`<span class="tag rep" title="重复"><span class="tg-ic">${iconSvg('sync',8)}</span>每${t.repeat.n}${t.repeat.unit}</span>`:'';
   // 左侧控件：活跃=勾选框；未完成=红底白×框（点击重开）
   const left=isAb?`<div class="check ab" data-action="restart-todo" data-id="${t.id}" title="重新开始">×</div>`
     :`<div class="check" data-action="toggle-todo" data-id="${t.id}">${isDone?'✓':''}</div>`;
   // 右侧操作：
-  // 活跃态 = 编辑 / 放弃 / 删除
+  // 活跃态 = 放弃 / 编辑 / 删除
   // 关闭态（完成 或 放弃）= 重启 / 编辑 / 删除
   const acts=isAb||isDone
     ?`<button class="ic-btn" type="button" data-action="restart-todo" data-id="${t.id}" title="重新开始">${iconSvg('restart',10)}</button><button class="ic-btn" type="button" data-action="edit-todo" data-id="${t.id}" title="编辑">${iconSvg('edit',10)}</button><button class="ic-btn-del" type="button" data-action="del-todo" data-id="${t.id}" title="删除">${iconSvg('x',10)}</button>`
@@ -2144,12 +2146,13 @@ function todoRow(t){const isDl=t.type==='deadline';const isDone=t.status==='done
   let closedBadge='';
   if(isDone&&(t.doneDate||t.closedAt))closedBadge=`<span class="tag t-done closed-badge" title="完成时间">✓ 完成于 ${esc(t.doneDate||t.closedAt)}</span>`;
   else if(isAb&&(t.closedAt||t.doneDate))closedBadge=`<span class="tag t-ab closed-badge" title="放弃时间">🚫 放弃于 ${esc(t.closedAt||t.doneDate)}</span>`;
-  const meta=[rep,dueBadge,priTag(t.pri)].filter(Boolean).join('');
+  // r1355 布局：行1 勾选框+标题(+重复标)；行2 优先级+截止/完成时间+三键最右；类别→全名斜体水印 .t-wm
   return `<div class="task ${isDone?'done':''} ${isAb?'abandoned':''}" data-id="${t.id}" style="--cat:${catColor}">
     <span class="t-bar"></span>
+    <span class="t-wm" style="color:${catColor}">${esc(t.cat||'其他')}</span>
     <div class="t-main">
-      <div class="t-line1">${left}<div class="t-title">${esc(t.title)}</div>${closedBadge}</div>
-      <div class="t-meta">${catBadge}${meta}<div class="row-actions">${acts}</div></div>
+      <div class="t-line1">${left}<div class="t-title">${esc(t.title)}</div>${rep}</div>
+      <div class="t-meta">${priTag(t.pri)}${dueBadge}${closedBadge}<div class="row-actions">${acts}</div></div>
     </div></div>`;}
 // 首页「教学待办」专用行（方案 F：极简单行密集布局，与教学待办页方案 C 不同格式）
 // 一行 = ☑ · 类别色点 · 标题 · 🔁重复 · 截止 · 优先级；关闭态仍显示时间徽章
@@ -6359,7 +6362,7 @@ function planItemsHtml(){
     const bar=ids.filter(cid=>cid&&classNameOf(cid)).length?sc:'var(--border)';
     return `<div class="rec-wrap" data-id="${p.id}">
   <div class="rec" style="align-items:center;gap:8px;border-left:3px solid ${bar};padding-left:9px;position:relative;overflow:hidden" draggable="${planLocked()?'false':'true'}" data-id="${p.id}">
-    <span style="position:absolute;right:10px;bottom:-10px;font-size:46px;font-weight:600;font-style:italic;line-height:1;color:${sc};opacity:.10;pointer-events:none;z-index:0">${esc((p.subject||'无').charAt(0))}</span>
+    <span style="position:absolute;right:10px;bottom:-10px;font-size:46px;font-weight:600;font-style:italic;line-height:1;color:${sc};opacity:.30;pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 92%);mask-image:linear-gradient(90deg,#000 55%,transparent 92%)">${esc((p.subject||'无').charAt(0))}</span>
     <span style="flex:1;min-width:0;display:block;position:relative;z-index:1">
       <span style="display:flex;align-items:center;gap:8px;line-height:1.35">
         <span style="flex:0 1 auto;min-width:0">${esc(p.title)}</span>${p.tag?'<span class="tag" style="flex:none">'+esc(p.tag)+'</span>':''}<span style="flex:1"></span>
