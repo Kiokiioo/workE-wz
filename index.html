@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1358</title>
+<title>工作E · v20260902-r1374</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -210,12 +210,13 @@ a{color:inherit;text-decoration:none}
 /* 点击整行时的按压响应（背景浅主色）；放弃态也保留响应反馈 */
 .task:active{background:var(--primary-soft)}
 /* r1355 类别水印：全名斜体 44px 半透明，顶边与标题墨迹齐平（桌面 padding10→top 8.5），右缘渐隐保操作键区 */
-.task .t-wm{position:absolute;right:10px;top:8.5px;font-size:44px;font-weight:600;font-style:italic;line-height:1;opacity:.20;pointer-events:none;z-index:0;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 92%);mask-image:linear-gradient(90deg,#000 55%,transparent 92%)}
-.task .t-bar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cat,#8a5cf6)}
+/* r1361：类别水印改同形式沉右下（用户选定 bottom:-10px/46px/opacity .15；类别色与渐隐 mask 保留；原右上 top:8.5px/44px/.20 废弃） */
+.task .t-wm{position:absolute;right:10px;bottom:-10px;font-size:46px;font-weight:600;font-style:italic;line-height:1;opacity:.15;pointer-events:none;z-index:0;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 92%);mask-image:linear-gradient(90deg,#000 55%,transparent 92%)}
+.task .t-bar{position:absolute;left:6px;top:6px;bottom:6px;width:4px;border-radius:99px;background:var(--cat,#8a5cf6)}
 .task .t-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;position:relative;z-index:1}
 .task .t-line1{display:flex;align-items:center;gap:10px;padding-left:4px}
 .task .t-line1 .closed-badge{margin-left:auto;flex:none}
-.task .check{box-sizing:border-box;width:16px;height:16px;border-radius:5px;border:2px solid var(--border);background:var(--surface);flex:none;display:flex;position:relative;
+.task .check{box-sizing:border-box;width:16px;height:16px;border-radius:50%;border:2px solid var(--border);background:var(--surface);flex:none;display:flex;position:relative;
   align-items:center;justify-content:center;font-size:11px;color:#fff;cursor:pointer}
 .task .check.ab{background:var(--danger);border-color:var(--danger);font-weight:800;font-size:12px;line-height:1}
 .task.done .check{background:var(--ok);border-color:var(--ok);color:transparent}  /* r1269：✓ 文字透明化，改用 ::after SVG 勾（stroke-width=4 更粗，与 ex-chk/plan-chk 同款 path） */
@@ -227,7 +228,7 @@ a{color:inherit;text-decoration:none}
 .t-title{flex:1;font-size:15px;line-height:1.4;font-weight:600}
 .t-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-left:34px}
 /* 操作按钮移入 meta 行，靠右对齐（与类别/重复/优先级一行） */
-.task .t-meta .row-actions{margin-left:auto}
+.task .t-meta .row-actions{margin-left:auto;gap:8px}
 .pri{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;white-space:nowrap}
 .pri.高{background:rgba(224,83,61,.13);color:var(--danger)}
 .pri.中{background:rgba(232,163,61,.16);color:var(--warn)}
@@ -239,8 +240,11 @@ a{color:inherit;text-decoration:none}
 .task .row-actions .btn:hover{opacity:1;background:var(--surface-2);color:var(--text)}
 .task .row-actions .btn.danger{color:var(--danger);opacity:.55}
 .task .row-actions .btn.danger:hover{opacity:1;background:rgba(224,83,61,.1)}
+/* r1372：归档分组行底色 = 首页日历无日期方块（.day.muted）视觉色：surface-2 35% 叠 surface */
+#todo_arch_done .task,#todo_arch_ab .task{background:color-mix(in srgb,var(--surface-2) 35%,var(--surface))}
 /* 任务卡内 类别/优先级/截止日 三个标签统一大小与上下内边距 */
-.task .tag,.task .pri,.task .days{font-size:11px;padding:3px 8px;font-weight:600}
+/* r1361：待办标签向进度口径收缩（V1 自适应高） */
+.task .tag,.task .pri,.task .days{font-size:11px;padding:2px 8px;font-weight:600}
 
 .bar{height:8px;border-radius:6px;background:var(--surface-2);overflow:hidden;margin-top:9px}
 .bar>span{display:block;height:100%;background:var(--primary);border-radius:6px}
@@ -249,7 +253,8 @@ a{color:inherit;text-decoration:none}
 .dl .dot{width:9px;height:9px;border-radius:50%;flex:none}
 .dl .d-title{flex:1;font-size:14px}
 .dl .d-when{font-size:12px;color:var(--text-2);white-space:nowrap}
-.days{font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+/* r1361：时间徽章同步收缩到进度口径（11px / 2px 8px） */
+.days{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
 .days.soon{background:rgba(224,83,61,.13);color:var(--danger)}
 .days.mid{background:rgba(232,163,61,.16);color:var(--warn)}
 .days.ok{background:rgba(31,170,107,.14);color:var(--ok)}
@@ -325,10 +330,10 @@ a{color:inherit;text-decoration:none}
 /* 首页教学待办卡片底部「全部」按钮：高度 16、圆角 99、小字号（覆盖 .btn.sm 的 padding/字号） */
 .btn.sm.home-todo-more{height:16px;padding:0 10px;box-sizing:border-box;font-size:11px;line-height:1;border-radius:99px;gap:0}
 /* 学期卡片「设为当前」图标键（r1189）：跟随标题行内联，无独立样式 */
-.ht-row{display:flex;align-items:center;gap:7px;padding:7px 2px;border-bottom:1px dashed var(--border);font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;transition:background .14s ease}
+.ht-row{display:flex;align-items:center;gap:7px;padding:7px 2px 7px 10px;position:relative;border-bottom:1px dashed var(--border);font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;transition:background .14s ease}
 .ht-row:active{background:var(--primary-soft)}
 .ht-row:last-child{border-bottom:none}
-.ht-check{box-sizing:border-box;width:16px;height:16px;border-radius:5px;border:2px solid var(--border);background:var(--surface);flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;line-height:1;transition:background .15s,border-color .15s}
+.ht-check{box-sizing:border-box;width:16px;height:16px;border-radius:50%;border:2px solid var(--border);background:var(--surface);flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;line-height:1;transition:background .15s,border-color .15s}
 .ht-check.done{background:var(--ok);border-color:var(--ok);animation:htpop .24s ease}
 @keyframes htpop{0%{transform:scale(.55)}55%{transform:scale(1.14)}100%{transform:scale(1)}}
 /* 长按按钮的「按键响应」：按住下沉 + 底色变主色浅底，到时触发动作（无进度环） */
@@ -362,7 +367,7 @@ button[data-action="exp-plan"]{transition:background .12s ease}
 /* 归档备份区 4 个图标按钮：原生按压反馈（缩放+淡底），不依赖 JS 时机、不被重渲染冲掉，确保点击即时响应 */
 .view-settings .bk-ops .btn:active{transform:scale(.92);background:var(--primary-soft)!important;color:var(--primary)}
 .ht-check.ab{background:var(--danger);border-color:var(--danger)}
-.ht-row .ht-dot{width:7px;height:7px;border-radius:50%;flex:none}
+.ht-row .ht-bar{position:absolute;left:0;top:5px;bottom:5px;width:3px;border-radius:99px}
 .ht-row .ht-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;color:var(--text)}
 .ht-row.done .ht-title{text-decoration:line-through;color:var(--text-2)}
 .ht-row .ht-rep,.ht-row .ht-due,.ht-row .ht-pri,.ht-row .ht-closed{flex:none;font-size:11.5px;color:var(--text-2);white-space:nowrap}
@@ -586,18 +591,16 @@ tbody tr:hover{background:var(--surface-2)}
   .tt-table{display:none}
   .tt-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:stretch}
   .tt-card{border:1px solid var(--border);border-left:3px solid hsl(var(--dh,210),70%,60%);border-radius:var(--radius-sm);
-    background:var(--surface);padding:7px 4px 7px 8px;display:flex;flex-direction:column;gap:4px;box-shadow:var(--shadow);min-width:0}
-  .tt-card-head{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+    background:var(--surface);padding:8px 8px 7px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow);min-width:0}
+  .tt-r1,.tt-r2,.tt-r3{display:flex;align-items:center;gap:6px;min-width:0}
+  .tt-r1{justify-content:space-between}
   .tt-day{font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;flex:none;
     background:hsla(var(--dh,210),70%,55%,.16);color:hsl(var(--dh,210),52%,50%)}
-  .tt-period{font-size:11px;color:var(--text-2)}
-  .tt-act{display:flex;gap:6px;justify-content:flex-end;margin-top:auto;padding-top:5px;border-top:1px dashed var(--border)}
-  .tt-act .btn{padding:2px 8px;font-size:11px}
-  .tt-act .ic-btn{width:24px;height:24px;border-radius:99px;border:1px solid var(--border);background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#444441;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent}
-  .tt-act .ic-btn svg,.tt-act .ic-btn-del svg{width:12px;height:12px}
-  .tt-act .ic-btn-del{width:24px;height:24px;border-radius:99px;border:1px solid var(--border);background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--danger);appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent}
-  .tt-subj{font-size:14px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .tt-meta{font-size:11px;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tt-act{display:flex;gap:8px;align-items:center;flex:none}
+  .tt-subj{font-size:13px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none;max-width:62%}
+  .tt-cls{font-size:10px;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+  .tt-period{font-size:11px;color:#b9b9b4;flex:none;white-space:nowrap}
+  .tt-time{font-size:10px;color:#b9b9b4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;text-align:right}
 }
 /* 课表矩阵（桌面）：行=上午/下午/晚上+第N节，列=星期；单元格堆叠 班级+科目(+时间) */
 .tt-matrix{width:100%;min-width:680px;border-collapse:separate;border-spacing:0;font-size:12px;table-layout:fixed;background:var(--surface);border-top:1px solid var(--border);border-left:1px solid var(--border)}
@@ -626,15 +629,14 @@ tbody tr:hover{background:var(--surface-2)}
   .task{padding:8px 8px 8px 10px;gap:8px}
   .task .t-bar{width:3px}
   .task .t-main{gap:4px}
-  .task .t-wm{top:6.5px}
   .task .t-line1{padding-left:2px;gap:8px}
   .task .t-title{font-size:14px;font-weight:600}
   .task .t-meta{padding-left:26px;gap:4px}
   /* 移动端操作按钮常驻、高度 22px 与标签同高 */
   .task .row-actions{opacity:1;flex:none}
   .task .row-actions .btn{height:22px}
-  /* 类别/优先级/截止日/重复 四个标签统一高度 22px，大小完全一致 */
-  .task .tag,.task .pri,.task .days,.task .rep{height:22px;display:flex;align-items:center}
+  /* r1361：标签取消固定 22px 高，改自适应（向进度口径对齐）；保留 flex 垂直居中 */
+  .task .tag,.task .pri,.task .days,.task .rep{height:auto;display:flex;align-items:center}
   .task .tag,.task .pri,.task .days,.task .btn.restart{white-space:nowrap}
   /* iPhone 端统计卡内边距收紧到 8px（桌面端保持 10px 12px 不变） */
   .stat-card{padding:8px}
@@ -1917,6 +1919,7 @@ function router(){
     _progInitSig=progFormSig();}
   /* 成绩趋势/科目：app 重建后（含强刷新/切换班级科目视图）默认滚动到最右（最新考试） */
   if(r==='grades'){if((S._gradeView||'trend')==='trend')scrollTrendRight();if(S._gradeView==='subject')scrollSubjectRight();gradeTabsThumb();if((S._gradeView||'trend')==='score')attachTopHScroll('scoreScroll','scoreHScroll');if((S._gradeView||'trend')==='subject')attachTopHScroll('subjScroll','subjHScroll');}
+  if(r==='settings')planScrollToLastDone();
   if(r==='students')stuTabsThumb();
   if(r==='teach'){teachHubThumb();syncTeachPages();}
 }
@@ -2009,7 +2012,7 @@ function homeFocusCardHtml(){
   const title='<span style="display:inline-flex;align-items:center;gap:4px">'+iconSvg('重点同学',22)+'重点关注</span>'+'<span class="count">'+list.length+' 人</span>';
   const stuHtml=list.length?list.map(x=>`<div class="stu">${focusAvatar(x.s,x.n)}<div style="flex:1;min-width:0"><div class="s-name" data-action="stu-detail" data-id="${x.s.id}">${esc(x.s.name)}</div><div class="s-meta">${esc((cls(x.s.classId)||{}).name||'')}</div></div></div>`).join(''):
     emptyState('👥','暂无重点关注学生（仅今天有课的学生中，满足退步/积分/关注任一条件）','focus-empty');
-  return `<div class="card"><div class="section-title">${title}<button class="home-add-btn add-spin" type="button" onclick="spinAddBtn(this);modalRec()" title="新增记录" aria-label="新增记录"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M11 4 V18 M4 11 H18"/></svg></button></div><div class="stu-grid">${stuHtml}</div></div>`;
+  return `<div class="card"><div class="section-title">${title}<button class="home-add-btn add-spin solid" type="button" onclick="spinAddBtn(this);modalRec()" title="新增记录" aria-label="新增记录"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M11 4 V18 M4 11 H18"/></svg></button></div><div class="stu-grid">${stuHtml}</div></div>`;
 }
 
 /* ============ HOME ============ */
@@ -2022,7 +2025,7 @@ function viewHome(){
   const focusCardHtml=homeFocusCardHtml();
   /* r109 首页置顶笔记：置于 hero 文案下方（仅在有置顶笔记时渲染），点击行打开编辑弹窗 */
   const pinnedNotes=S.notes.filter(n=>n.pin).sort((a,b)=>(b.pinAt||0)-(a.pinAt||0));
-  const pinNotesHtml=pinnedNotes.length?`<div class="card" style="margin-top:14px"><div class="section-title"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('置顶',18)}置顶笔记</span><span class="count">${pinnedNotes.length} 条</span><button class="home-add-btn add-spin" type="button" onclick="spinAddBtn(this);goNoteEdit()" title="新增笔记" aria-label="新增笔记"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M11 4 V18 M4 11 H18"/></svg></button></div>
+  const pinNotesHtml=pinnedNotes.length?`<div class="card" style="margin-top:14px"><div class="section-title"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('置顶',18)}置顶笔记</span><span class="count">${pinnedNotes.length} 条</span><button class="home-add-btn add-spin solid" type="button" onclick="spinAddBtn(this);goNoteEdit()" title="新增笔记" aria-label="新增笔记"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M11 4 V18 M4 11 H18"/></svg></button></div>
     ${pinnedNotes.map((n,i)=>`<div data-action="edit-note" data-id="${n.id}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;${i<pinnedNotes.length-1?'border-bottom:1px solid var(--border);':''}cursor:pointer"><span style="font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n.title)}</span><span style="flex:none;font-size:12px;color:var(--text-2)">${esc(noteCatOf(n))} · ${new Date(n.created).toLocaleDateString()}</span></div>`).join('')}</div>`:'';
   return `
   <div class="home-hero">
@@ -2032,7 +2035,7 @@ function viewHome(){
   </div>
   ${pinNotesHtml}
   <div class="grid cols-2" style="margin-top:18px;align-items:start">
-    <div class="card"><div class="section-title"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('教学待办',22)}教学待办</span> <span class="count">${activeTodos.length} 项</span><button class="home-add-btn add-spin" type="button" onclick="spinAddBtn(this);modalTodo()" title="新增待办" aria-label="新增待办"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M11 4 V18 M4 11 H18"/></svg></button></div><div class="home-todo-list">${todoHtml}</div>
+    <div class="card"><div class="section-title"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('教学待办',22)}教学待办</span> <span class="count">${activeTodos.length} 项</span><button class="home-add-btn add-spin solid" type="button" onclick="spinAddBtn(this);modalTodo()" title="新增待办" aria-label="新增待办"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M11 4 V18 M4 11 H18"/></svg></button></div><div class="home-todo-list">${todoHtml}</div>
       <button class="btn sm ghost home-todo-more" data-action="nav" data-r="todos" style="margin-top:6px">全部</button></div>
     <div class="card"><div class="section-title"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('课表设置',22)}今日课表</span></div>${schedHtml}</div>
     ${focusCardHtml}
@@ -2140,12 +2143,12 @@ function todoRow(t){const isDl=t.type==='deadline';const isDone=t.status==='done
   // 关闭态（完成 或 放弃）= 重启 / 编辑 / 删除
   const acts=isAb||isDone
     ?`<button class="ic-btn" type="button" data-action="restart-todo" data-id="${t.id}" title="重新开始">${iconSvg('restart',10)}</button><button class="ic-btn" type="button" data-action="edit-todo" data-id="${t.id}" title="编辑">${iconSvg('edit',10)}</button><button class="ic-btn-del" type="button" data-action="del-todo" data-id="${t.id}" title="删除">${iconSvg('x',10)}</button>`
-    :`<button class="ic-btn" type="button" data-action="abandon-todo" data-id="${t.id}" title="放弃（归入未完成）">${iconSvg('flag',10)}</button><button class="ic-btn" type="button" data-action="edit-todo" data-id="${t.id}" title="编辑">${iconSvg('edit',10)}</button><button class="ic-btn-del" type="button" data-action="del-todo" data-id="${t.id}" title="删除">${iconSvg('x',10)}</button>`;
+    :`<button class="ic-btn" type="button" data-action="abandon-todo" data-id="${t.id}" title="放弃（归入未完成）">${iconSvg('禁止',10)}</button><button class="ic-btn" type="button" data-action="edit-todo" data-id="${t.id}" title="编辑">${iconSvg('edit',10)}</button><button class="ic-btn-del" type="button" data-action="del-todo" data-id="${t.id}" title="删除">${iconSvg('x',10)}</button>`;
   // 关闭态时间徽章：完成态显示"完成于"，放弃态显示"放弃于"；进行中（active）不显示
   // 兜底：done/弃置均优先 doneDate/closedAt 任一字段，确保折叠里也能显示时间
   let closedBadge='';
   if(isDone&&(t.doneDate||t.closedAt))closedBadge=`<span class="tag t-done closed-badge" title="完成时间">✓ 完成于 ${esc(t.doneDate||t.closedAt)}</span>`;
-  else if(isAb&&(t.closedAt||t.doneDate))closedBadge=`<span class="tag t-ab closed-badge" title="放弃时间">🚫 放弃于 ${esc(t.closedAt||t.doneDate)}</span>`;
+  else if(isAb&&(t.closedAt||t.doneDate))closedBadge=`<span class="tag t-ab closed-badge" title="放弃时间"><span class="tg-ic">${iconSvg('禁止',10)}</span>放弃于 ${esc(t.closedAt||t.doneDate)}</span>`;
   // r1355 布局：行1 勾选框+标题(+重复标)；行2 优先级+截止/完成时间+三键最右；类别→全名斜体水印 .t-wm
   return `<div class="task ${isDone?'done':''} ${isAb?'abandoned':''}" data-id="${t.id}" style="--cat:${catColor}">
     <span class="t-bar"></span>
@@ -2168,9 +2171,9 @@ function homeTodoRow(t){const isDone=t.status==='done';const isAb=t.status==='ab
   const pri=`<span class="ht-pri pri${t.pri}">${t.pri}</span>`;
   let closed='';
   if(isDone&&(t.doneDate||t.closedAt))closed=`<span class="ht-closed">✓${esc(t.doneDate||t.closedAt)}</span>`;
-  else if(isAb&&(t.closedAt||t.doneDate))closed=`<span class="ht-closed ab">🚫${esc(t.closedAt||t.doneDate)}</span>`;
+  else if(isAb&&(t.closedAt||t.doneDate))closed=`<span class="ht-closed ab"><span class="tg-ic">${iconSvg('禁止',10)}</span>${esc(t.closedAt||t.doneDate)}</span>`;
   return `<div class="ht-row ${isDone?'done':''} ${isAb?'abandoned':''}" data-action="home-toggle-todo" data-lp="todo-edit" data-id="${t.id}">
-    ${left}<span class="ht-dot" style="background:${col}"></span><span class="ht-title">${esc(t.title)}</span>${rep}${due}${pri}${closed}</div>`;}
+    <span class="ht-bar" style="background:${col}"></span>${left}<span class="ht-title">${esc(t.title)}</span>${rep}${due}${pri}${closed}</div>`;}
 // 首页待办列表 HTML：仅渲染活跃待办；已完成/放弃的不占首页位置（点击完成后会下沉并消失）
 function homeTodoListHtml(){
   const active=S.todos.filter(t=>t.status==='active').slice(0,6);
@@ -3235,9 +3238,11 @@ function iconSvg(name,size){
   p['x']='<line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>';
   p['flag']='<line x1="7" y1="3" x2="7" y2="21"/><path d="M7 4 C 12 5,13 9,17 8 C 14 12,15 14,18 14"/>';
   p['broom']='<path d="M9 3 L15 3"/><path d="M12 3 L12 9"/><path d="M6 9 L3 17"/><path d="M9 9 L8 19"/><path d="M12 9 L12 20"/><path d="M15 9 L16 19"/><path d="M18 9 L21 17"/>';
-  p['restart']='<circle cx="12" cy="12" r="8"/><path d="M12 8 V12 L15 14"/><path d="M20 6v4h-4"/>';
+  p['restart']='<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>';
   /* 同步/循环（两个相对的回旋箭头，重复指示） */
   p['sync']='<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>';
+  /* r1363 待办放弃徽章：禁止斜杠圆（Feather slash，用户确认后原样落库，不覆盖其他 key） */
+  p['禁止']='<circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>';
   /* 循环返回（单环逆时针箭头，恢复归档用，icon F） */
   p['loop']='<path d="M4 12a8 8 0 1 0 2.3 -5.6"/><path d="M4 3v6h6"/>';
   /* 完成勾（Feather check，任务完成/打勾用） */
@@ -3261,6 +3266,8 @@ function iconSvg(name,size){
   /* r1358 教学待办归档分组标题（用户各从六款候选中选定第 3 款，path 原样落库，禁止加工）：已完成=Lucide circle-check 开口圆环勾；未完成或放弃=同族开口圆环叉 */
   p['归档已完成']='<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>';
   p['归档未完成']='<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>';
+  /* r1359 成绩-管理「一年前」分组标题（用户从批4六款候选中选定第 6 款「双层机柜」Feather server，path 原样落库，禁止加工） */
+  p['一年前']='<rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>';
   /* 课表/日历（emoji 📅，试点替换） */
   p['日历']='<rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 9 h16"/><path d="M8 3 v3"/><path d="M16 3 v3"/><circle cx="12" cy="14" r="1.5" fill="currentColor" stroke="none"/>';
   /* 清除（2026-09-09 落库：候选②「橡皮擦」Lucide eraser，原样保存，禁止加工；抽签清除历史/清除对比/归档备份-重置共用） */
@@ -3281,8 +3288,8 @@ function iconSvg(name,size){
   p['课表设置']='<rect x="3.5" y="4.5" width="17" height="16" rx="2"/><line x1="3.5" y1="9" x2="20.5" y2="9"/><line x1="8.5" y1="9" x2="8.5" y2="20.5"/><line x1="15.5" y1="9" x2="15.5" y2="20.5"/><line x1="8" y1="2.5" x2="8" y2="6.5"/><line x1="16" y1="2.5" x2="16" y2="6.5"/>';
   /* 成绩分析（方案D：条形图/周条，emoji 📈 替换） */
   p['成绩分析']='<line x1="4" y1="20" x2="20" y2="20"/><line x1="7" y1="20" x2="7" y2="12"/><line x1="11" y1="20" x2="11" y2="8"/><line x1="15" y1="20" x2="15" y2="14"/><line x1="19" y1="20" x2="19" y2="10"/>';
-  /* 教学进度安排（方案N：星标任务，emoji 📋 替换） */
-  p['教学进度安排']='<path transform="scale(0.5)" stroke-width="4" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/><path d="M11 5h9 M11 9h9 M4 14h16 M4 18h12"/>';
+  /* 教学进度安排（r1359：用户从「一年前」批4候选中选定第 2 款「日历时钟」，path 原样落库，禁止加工；替换原方案N 星标任务） */
+  p['教学进度安排']='<path d="M21 10.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M3 10h18"/><path d="M21 16.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z"/><path d="M17.5 15.5v1l.9.9"/>';
   /* 教学进度（方案B：滑块，emoji 📚 替换） */
   p['教学进度']='<path d="M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6"/>';
   /* 教学设置（方案AE：齿轮，emoji ⚙️ 替换） */
@@ -3320,7 +3327,8 @@ function iconSvg(name,size){
   /* 单科折线（单科成绩标题前缀，22px，#5b6675；2026-08-29 落库 — 替换原 答题板 图标） */
   p['单科折线']='<path d="M4 18 L9 12 L14 15 L20 7"/><circle cx="20" cy="7" r="1.8"/>';
   /* 直方图（分数段分布标题前缀，22px，#5b6675；2026-08-29 落库） */
-  p['直方图']='<path d="M4 20 h16"/><rect x="5.5" y="14" width="2" height="6" rx=".5"/><rect x="9.5" y="9" width="2" height="11" rx=".5"/><rect x="13.5" y="6" width="2" height="14" rx=".5"/><rect x="17.5" y="11" width="2" height="9" rx=".5"/>';
+  /* r1366 分数段分布标题：分段量尺（候选8 原样落库，旧直方图删除） */
+  p['直方图']='<path d="M3 8v8"/><path d="M21 8v8"/><path d="M3 12h18"/><path d="M7 9v6"/><path d="M12 10v4"/><path d="M17 9v6"/>';
   /* 教学待办统计卡 8 分类（2026-08-28 落库） */
   p['全部']='<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7 v-2 a2 2 0 0 1 2-2 h4 a2 2 0 0 1 2 2 v2"/><path d="M9 12 h6"/><path d="M9 15 h4"/>';
   p['教学']='<rect x="3" y="4" width="14" height="12" rx="1"/><line x1="6" y1="16" x2="5" y2="21"/><line x1="14" y1="16" x2="15" y2="21"/><line x1="18" y1="21" x2="12.5" y2="9"/><circle cx="18" cy="21" r="0.8" fill="currentColor" stroke="none"/>';
@@ -4013,7 +4021,7 @@ function gradeDistHtml(){
   if(!subList.length)return `<div class="card"><div class="section-title" style="display:flex;align-items:center;gap:4px"><span style="color:#5b6675;display:inline-flex">${iconSvg('直方图',22)}</span><span>分数段分布（${esc(ev.name)}）</span></div><div class="sub">该考试暂无科目成绩</div></div>`;
   const head='<th style="min-width:80px;width:80px">班级</th>'+subList.map(s=>`<th>${esc(subjName(s))}</th>`).join('');
   const rows=clsList.map(C=>`<tr><td style="padding-left:4px;padding-right:4px">${esc(C.name)}</td>`+subList.map(s=>{const ex=ev.exams.find(x=>x.subjectId===s&&(!x.classId||x.classId===ALL_CLASS||x.classId===C.id));const avg=ex?examClassAvgOf(ex,C.id):null;const fs=ex?fullScore(examStage(ex),subjName(s)):100;return distCellHtml(distForClassSubject(ev,C.id,s),avg,fs);}).join('')+'</tr>').join('');
-  return `<div class="card"><div class="section-title" style="display:flex;align-items:center;gap:4px"><span style="color:#5b6675;display:inline-flex">${iconSvg('直方图',22)}</span><span>分数段分布（${esc(ev.name)}）</span></div><div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div><div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--text-2);margin-top:10px;padding-left:2px"><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#e0533d"></span>不及格</span><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#e8a33d"></span>60-69</span><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#4f6bed"></span>70-79</span><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#11999e"></span>80-89</span><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#1faa6b"></span>优秀</span><span style="display:inline-flex;align-items:center;gap:4px;margin-left:6px"><span style="width:2px;height:10px;background:#2C2C2A;display:inline-block"></span>均分游标<span style="width:8px;height:8px;border-radius:50%;background:#E24B4A;display:inline-block;margin-left:3px"></span>未及<span style="width:8px;height:8px;border-radius:50%;background:#888780;display:inline-block;margin-left:3px"></span>常态<span style="width:8px;height:8px;border-radius:50%;background:#1faa6b;display:inline-block;margin-left:3px"></span>优</span></div></div>`;
+  return `<div class="card"><div class="section-title" style="display:flex;align-items:center;gap:4px"><span style="color:#5b6675;display:inline-flex">${iconSvg('直方图',22)}</span><span>分数段分布（${esc(ev.name)}）</span></div><div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div><div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--text-2);margin-top:10px;padding-left:2px"><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#1faa6b"></span>优秀</span><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#11999e"></span>80-89</span><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#4f6bed"></span>70-79</span><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#e8a33d"></span>60-69</span><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#e0533d"></span>不及格</span><span style="display:inline-flex;align-items:center;gap:4px;margin-left:6px"><span style="width:2px;height:10px;background:#2C2C2A;display:inline-block"></span>均分游标<span style="width:8px;height:8px;border-radius:50%;background:#1faa6b;display:inline-block;margin-left:3px"></span>优<span style="width:8px;height:8px;border-radius:50%;background:#888780;display:inline-block;margin-left:3px"></span>常态<span style="width:8px;height:8px;border-radius:50%;background:#E24B4A;display:inline-block;margin-left:3px"></span>未及格</span></div></div>`;
 }
 function distForClassSubject(ev,cid,sid){
   const ex=ev.exams.find(x=>x.subjectId===sid&&(!x.classId||x.classId===ALL_CLASS||x.classId===cid));if(!ex)return null;
@@ -4026,10 +4034,10 @@ function distCellHtml(dist,avg,fs){
   const total=Object.values(dist).reduce((a,b)=>a+b,0);if(!total)return '<td style="color:var(--text-2);text-align:center;vertical-align:middle">—</td>';
   fs=fs||100;
   const cols={'<60':'#e0533d','60-69':'#e8a33d','70-79':'#4f6bed','80-89':'#11999e','90-100':'#1faa6b'};
-  const segKeys=Object.keys(dist).filter(k=>dist[k]>0);
+  const segKeys=Object.keys(dist).filter(k=>dist[k]>0).reverse();
   const segs=segKeys.map((k,i)=>`<span style="flex:${dist[k]};background:${cols[k]}${i<segKeys.length-1?';border-right:2px solid var(--border)':''}" title="${k}分: ${dist[k]}人"></span>`).join('');
   let cursor='';
-  if(avg!=null){const left=Math.max(0,Math.min(100,avg/fs*100));const col=avg<fs*0.6?'#E24B4A':avg<fs*0.8?'#888780':'#1faa6b';cursor=`<div style="position:absolute;left:${left}%;top:0;bottom:0;width:2px;background:#2C2C2A"></div><div style="position:absolute;left:${left}%;top:50%;transform:translate(-50%,-50%);width:9px;height:9px;border-radius:50%;background:${col};border:2px solid #fff"></div>`;}
+  if(avg!=null){const left=Math.max(0,Math.min(100,100-avg/fs*100));const col=avg<fs*0.6?'#E24B4A':avg<fs*0.8?'#888780':'#1faa6b';cursor=`<div style="position:absolute;left:${left}%;top:0;bottom:0;width:2px;background:#2C2C2A"></div><div style="position:absolute;left:${left}%;top:50%;transform:translate(-50%,-50%);width:9px;height:9px;border-radius:50%;background:${col};border:2px solid #fff"></div>`;}
   return `<td style="vertical-align:middle"><div style="position:relative;display:flex;height:14px;border-radius:4px;overflow:hidden;min-width:96px">${segs}${cursor}</div><div style="font-size:11px;color:var(--text-2);margin-top:4px">${dist['<60']}人不及格 · 共${total}人</div></td>`;
 }
 function gradeEventSubjAvg(ev,f){
@@ -5297,7 +5305,7 @@ function gradeMgmtHtml(){
   const recentRows=recent.length?recent.map(rowHtml).join(''):(exams.length?'<div class="sub" style="margin:0 16px;padding:11px 0;color:var(--text-2)">近一年暂无考试</div>':'<div class="empty"><div class="em-ic">📋</div>还没有成绩，点上方「新增」录入第一场考试</div>');
   const olderRows=older.map(rowHtml).join('');
   const olderOpen=!!GRADE_IE_MODE;
-  const olderBlock=older.length?`<div class="collapsible" id="grade_old" style="margin-top:8px"><div class="section-title clickable" onclick="toggleCollapse('grade_old')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0">📦 一年前（${older.length}）<span class="chev ${olderOpen?'open':''}"></span></div><div class="collapse-body" style="${olderOpen?'':'display:none'}"><div class="timeline">${olderRows}</div></div></div>`:'';
+  const olderBlock=older.length?`<div class="collapsible" id="grade_old" style="margin-top:8px"><div class="section-title clickable" onclick="toggleCollapse('grade_old')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:inline-flex;align-items:center;gap:8px"><span style="display:inline-flex;color:var(--text-2)">${iconSvg('一年前',22)}</span>一年前（${older.length}）</span><span class="chev ${olderOpen?'open':''}"></span></div><div class="collapse-body" style="${olderOpen?'':'display:none'}"><div class="timeline">${olderRows}</div></div></div>`:'';
   const listHtml=`<div class="card" style="margin-top:16px"><div class="section-title" style="display:flex;justify-content:space-between;align-items:center"><span style="display:inline-flex;align-items:center;gap:4px"><span style="color:#5b6675;display:inline-flex">${iconSvg('答题板',22)}</span><span>成绩列表（${exams.length}）</span></span></div><div class="timeline">${recentRows}</div>${olderBlock}</div>`;
   const gradeArchives=(S.gradeArchives=S.gradeArchives||[]);
   const gaRows=gradeArcRowsHtml();
@@ -6080,12 +6088,9 @@ function ttCardsHtml(){const list=ttList();
   if(!list.length)return `<div style="grid-column:1/-1">${emptyState('🗓️','该筛选下还没有课表')}</div>`;
   return list.map(t=>{const h=(TT_HUES[t.day]!=null)?TT_HUES[t.day]:212;return `
     <div class="tt-card" data-id="${t.id}" style="--dh:${h}">
-      <div class="tt-card-head">
-        <span class="tt-day">周${WD[t.day]}</span><span class="tt-period">${periodLabel(t)}</span>
-      </div>
-      <div class="tt-subj">${esc(t.subject||'未填科目')}</div>
-      <div class="tt-meta">${esc(t.time||'时间未设')} · ${esc(classNameOf(t.classId))}${t.biweekly?' <span class="tag" style="background:var(--primary-soft);color:var(--primary);font-size:10px;margin-left:4px">隔周</span>':''}</div>
-      <div class="tt-act"><button class="ic-btn-del" type="button" data-action="del-tt" data-id="${t.id}" title="删除" aria-label="删除">${iconSvg('x',12)}</button><button class="ic-btn" type="button" data-action="edit-tt-row" data-id="${t.id}" title="修改" aria-label="修改">${iconSvg('edit',12)}</button></div>
+      <div class="tt-r1"><span class="tt-day">周${WD[t.day]}</span><div class="tt-act"><button class="ic-btn-del" type="button" data-action="del-tt" data-id="${t.id}" title="删除" aria-label="删除">${iconSvg('x',12)}</button><button class="ic-btn" type="button" data-action="edit-tt-row" data-id="${t.id}" title="修改" aria-label="修改">${iconSvg('edit',12)}</button></div></div>
+      <div class="tt-r2"><span class="tt-subj">${esc(t.subject||'未填科目')}</span><span class="tt-cls">${esc(classNameOf(t.classId))}</span>${t.biweekly?' <span class="tag" style="background:var(--primary-soft);color:var(--primary);font-size:10px;margin-left:4px">隔周</span>':''}</div>
+      <div class="tt-r3"><span class="tt-period">${periodLabel(t)}</span><span class="tt-time">${esc(t.time||'时间未设')}</span></div>
     </div>`;}).join('');}
 function ttRowsHtml(){const list=ttList().map(t=>`
     <tr><td data-label="星期">周${WD[t.day]}</td><td data-label="节次">${periodLabel(t)}${t.biweekly?' <span class="tag" style="background:var(--primary-soft);color:var(--primary);font-size:10px">隔周</span>':''}</td><td data-label="时间">${esc(t.time||'')}</td><td data-label="科目">${esc(t.subject)}</td>
@@ -6208,7 +6213,7 @@ function viewSettings(){
     </div>
   </div>
 
-  <div class="card" style="margin-top:16px">
+  <div class="card" id="plan_sec" style="margin-top:16px">
     <div class="section-title clickable" onclick="toggleCollapse('plan_sec')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('教学进度安排',22)}教学进度安排<button id="planLockBtn" class="ic-btn" type="button" onclick="planLockToggle(event)" title="${planLocked()?'解锁排序':'锁定排序'}" aria-label="${planLocked()?'解锁排序':'锁定排序'}" style="margin-left:8px;appearance:none;-webkit-appearance:none;${planLocked()?'background:var(--primary);color:var(--primary-text)':''}">${iconSvg('锁',10)}</button></span> <span class="chev open"></span></div>
     <div class="collapse-body" style="display:block;padding-top:12px">
     <div class="field row" style="align-items:flex-end;flex-wrap:wrap;margin-bottom:8px">
@@ -6345,7 +6350,7 @@ function planLockApply(){
   [imp,add].forEach(x=>{if(!x)return;const lk=planLocked();x.disabled=lk;x.style.opacity=lk?'.45':'';x.style.pointerEvents=lk?'none':'';});
   document.querySelectorAll('#planList .rec').forEach(r=>{r.draggable=!planLocked();});
 }
-/* r1353：教学进度安排行重构——行左状态色条（已完成=科目色/未完成灰）+ 科目首字斜体水印沉右下角；
+/* r1353：教学进度安排行重构——行左状态色条（已完成=科目色/未完成灰）+ 科目全称斜体水印沉右下角（r1360 由首字改全称，用户选定 B 方案：46px/斜体/opacity .15/mask 55%→92% 不变）；
    行1 标题+额外/新增标签，行2 班级标签(左)+删除/编辑键(最右)；科目色取该科目未归档课程自选色，回退主题蓝 */
 function planSubjColor(subj){
   const s=(subj||'').trim();
@@ -6359,25 +6364,46 @@ function planItemsHtml(){
     const ids=Array.isArray(p.doneClasses)?p.doneClasses.slice():(p.done&&p.classId&&p.classId!==ALL_CLASS?[p.classId]:[]);
     return ids.filter(cid=>cid&&classNameOf(cid)).map(cid=>'<span class="tag" style="background:var(--primary-soft);color:var(--primary)">'+esc(classNameOf(cid))+'</span>').join('');
   };
-  return vis.map(p=>{
+  return vis.map((p,pi)=>{
     const sc=planSubjColor(p.subject);
     const ids=Array.isArray(p.doneClasses)?p.doneClasses.slice():(p.done&&p.classId&&p.classId!==ALL_CLASS?[p.classId]:[]);
     const bar=ids.filter(cid=>cid&&classNameOf(cid)).length?sc:'var(--border)';
+    /* r1371：第一条色条改独立元素（上端99px圆角、下端方角），其余条保持原 border-left 方角；底色/虚线/边距不动 */
+    const isFirst=pi===0;
+    const barEl=isFirst?`<span style="position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:99px 99px 0 0;background:${bar};pointer-events:none"></span>`:'';
+    const recBarStyle=isFirst?'padding-left:12px;position:relative;overflow:hidden':'border-left:3px solid '+bar+';padding-left:9px;position:relative;overflow:hidden';
     return `<div class="rec-wrap" data-id="${p.id}">
-  <div class="rec" style="align-items:center;gap:8px;border-left:3px solid ${bar};padding-left:9px;position:relative;overflow:hidden" draggable="${planLocked()?'false':'true'}" data-id="${p.id}">
-    <span style="position:absolute;right:10px;bottom:-10px;font-size:46px;font-weight:600;font-style:italic;line-height:1;color:${sc};opacity:.15;pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 92%);mask-image:linear-gradient(90deg,#000 55%,transparent 92%)">${esc((p.subject||'无').charAt(0))}</span>
+  <div class="rec" style="align-items:center;gap:8px;${recBarStyle}" draggable="${planLocked()?'false':'true'}" data-id="${p.id}">
+    ${barEl}
+    <span style="position:absolute;right:10px;bottom:-10px;font-size:46px;font-weight:600;font-style:italic;line-height:1;color:${sc};opacity:.15;pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 92%);mask-image:linear-gradient(90deg,#000 55%,transparent 92%)">${esc(p.subject||'无')}</span>
     <span style="flex:1;min-width:0;display:block;position:relative;z-index:1">
       <span style="display:flex;align-items:center;gap:8px;line-height:1.35">
         <span style="flex:0 1 auto;min-width:0">${esc(p.title)}</span>${p.tag?'<span class="tag" style="flex:none">'+esc(p.tag)+'</span>':''}<span style="flex:1"></span>
       </span>
       <span style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:6px">${doneTags(p)}<span style="flex:1"></span>
-        <span style="display:flex;gap:12px;flex:none;align-items:center">
+        <span style="display:flex;gap:8px;flex:none;align-items:center">
           <button class="ic-btn-del" type="button" data-action="plan-del" data-id="${p.id}" title="删除" aria-label="删除">${iconSvg('x',12)}</button>
           <button class="ic-btn" type="button" data-action="plan-edit" data-id="${p.id}" title="编辑" aria-label="编辑">${iconSvg('edit',12)}</button>
         </span>
       </span>
     </span>
   </div></div>`;}).join('');}
+/* r1370：进入设置页时，教学进度列表默认停留在「最近一条完成的进度记录」。
+   口径与首次自动选科目一致（doneDate / doneDates 中最近完成日期最大的那条）；
+   无完成日期时回退列表末尾（最近 push）。只做滚动定位，不加高亮/时间标注；
+   页内重渲（planRender）不调用，避免筛选/排序后跳动。 */
+function planScrollToLastDone(){
+  const list=document.getElementById('planList');if(!list)return;
+  const vis=planVisibleItems(),rows=[...list.querySelectorAll('.rec-wrap')];
+  if(!rows.length||!vis.length)return;
+  const lastD=p=>p.doneDate||Object.values(p.doneDates||{}).sort().pop()||'';
+  let idx=-1,latest='';
+  vis.forEach((p,i)=>{const d=lastD(p);if(d&&d>latest){latest=d;idx=i;}});
+  if(idx<0)idx=vis.length-1;
+  const row=rows[Math.min(idx,rows.length-1)];if(!row)return;
+  const delta=row.getBoundingClientRect().top-list.getBoundingClientRect().top;
+  list.scrollTop=Math.max(0,list.scrollTop+delta-6);
+}
 function planRender(){const el=document.getElementById('planList');if(el)el.innerHTML=planItemsHtml();}
 /* 拖拽排序：把 from 任务移到 to 任务之前/之后（after=false 之前 / true 之后），直接重排 S.plan 数组 */
 function planReorder(from,to,after){
