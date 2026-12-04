@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1356</title>
+<title>工作E · v20260902-r1358</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -210,7 +210,7 @@ a{color:inherit;text-decoration:none}
 /* 点击整行时的按压响应（背景浅主色）；放弃态也保留响应反馈 */
 .task:active{background:var(--primary-soft)}
 /* r1355 类别水印：全名斜体 44px 半透明，顶边与标题墨迹齐平（桌面 padding10→top 8.5），右缘渐隐保操作键区 */
-.task .t-wm{position:absolute;right:10px;top:8.5px;font-size:44px;font-weight:600;font-style:italic;line-height:1;opacity:.3;pointer-events:none;z-index:0;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 92%);mask-image:linear-gradient(90deg,#000 55%,transparent 92%)}
+.task .t-wm{position:absolute;right:10px;top:8.5px;font-size:44px;font-weight:600;font-style:italic;line-height:1;opacity:.20;pointer-events:none;z-index:0;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 92%);mask-image:linear-gradient(90deg,#000 55%,transparent 92%)}
 .task .t-bar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cat,#8a5cf6)}
 .task .t-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;position:relative;z-index:1}
 .task .t-line1{display:flex;align-items:center;gap:10px;padding-left:4px}
@@ -2340,12 +2340,12 @@ function todoListHtml(){
       const abArch=archived.filter(t=>t.status==='abandoned').sort((a,b)=>(b.closedAt||'').localeCompare(a.closedAt||''));
       if(doneArch.length){
         const body=doneArch.map(t=>todoRow(t)).join('');
-        const title=`✓ 已完成 <span class="count">${doneArch.length} 项 · ${ARCHIVE_DAYS}天前归档</span>`;
+        const title=`<span style="color:var(--ok)">${iconSvg('归档已完成',22)}</span>已完成 <span class="count">${doneArch.length} 项 · ${ARCHIVE_DAYS}天前归档</span>`;
         listHtml+=todoGroupBlock('todo_arch_done',title,body,false);
       }
       if(abArch.length){
         const body=abArch.map(t=>todoRow(t)).join('');
-        const title=`🚫 未完成或放弃 <span class="count">${abArch.length} 项 · ${ARCHIVE_DAYS}天前归档</span>`;
+        const title=`<span style="color:var(--danger)">${iconSvg('归档未完成',22)}</span>未完成或放弃 <span class="count">${abArch.length} 项 · ${ARCHIVE_DAYS}天前归档</span>`;
         listHtml+=todoGroupBlock('todo_arch_ab',title,body,false);
       }
     }
@@ -3258,6 +3258,9 @@ function iconSvg(name,size){
   p['x-circle']='<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>';
   /* r1352 课程弹层取消键（用户选定候选4「圆圈减」Feather minus-circle，path 原样落库，禁止加工） */
   p['minus-circle']='<circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/>';
+  /* r1358 教学待办归档分组标题（用户各从六款候选中选定第 3 款，path 原样落库，禁止加工）：已完成=Lucide circle-check 开口圆环勾；未完成或放弃=同族开口圆环叉 */
+  p['归档已完成']='<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>';
+  p['归档未完成']='<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>';
   /* 课表/日历（emoji 📅，试点替换） */
   p['日历']='<rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 9 h16"/><path d="M8 3 v3"/><path d="M16 3 v3"/><circle cx="12" cy="14" r="1.5" fill="currentColor" stroke="none"/>';
   /* 清除（2026-09-09 落库：候选②「橡皮擦」Lucide eraser，原样保存，禁止加工；抽签清除历史/清除对比/归档备份-重置共用） */
