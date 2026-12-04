@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1355</title>
+<title>工作E · v20260902-r1356</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -6362,7 +6362,7 @@ function planItemsHtml(){
     const bar=ids.filter(cid=>cid&&classNameOf(cid)).length?sc:'var(--border)';
     return `<div class="rec-wrap" data-id="${p.id}">
   <div class="rec" style="align-items:center;gap:8px;border-left:3px solid ${bar};padding-left:9px;position:relative;overflow:hidden" draggable="${planLocked()?'false':'true'}" data-id="${p.id}">
-    <span style="position:absolute;right:10px;bottom:-10px;font-size:46px;font-weight:600;font-style:italic;line-height:1;color:${sc};opacity:.30;pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 92%);mask-image:linear-gradient(90deg,#000 55%,transparent 92%)">${esc((p.subject||'无').charAt(0))}</span>
+    <span style="position:absolute;right:10px;bottom:-10px;font-size:46px;font-weight:600;font-style:italic;line-height:1;color:${sc};opacity:.15;pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 92%);mask-image:linear-gradient(90deg,#000 55%,transparent 92%)">${esc((p.subject||'无').charAt(0))}</span>
     <span style="flex:1;min-width:0;display:block;position:relative;z-index:1">
       <span style="display:flex;align-items:center;gap:8px;line-height:1.35">
         <span style="flex:0 1 auto;min-width:0">${esc(p.title)}</span>${p.tag?'<span class="tag" style="flex:none">'+esc(p.tag)+'</span>':''}<span style="flex:1"></span>
