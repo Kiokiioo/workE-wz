@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1405</title>
+<title>工作E · v20260902-r1410</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1175,7 +1175,7 @@ form[data-form="rec"] .field.row input[type="text"]{width:100%;min-width:0}
   form[data-form="progress"] .prog-when-row .bk-range-wrap{width:100%;min-width:0}
 }
 .cmp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.cmp-card{border:0.5px solid var(--border);border-radius:12px;padding:12px;background:var(--surface)}
+.cmp-card{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface)}
 .cmp-card-name{font-weight:500;font-size:15px;margin-bottom:8px}
 .cmp-card-row{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--text-2);margin:3px 0}
 .cmp-card-row b{font-size:15px;color:var(--text);font-weight:700}
@@ -1259,6 +1259,17 @@ svg{display:block;width:100%}
 .ex-chk-wrap input[type=checkbox]:hover{border-color:var(--primary)}
 .ex-chk-wrap input[type=checkbox]:checked{background:var(--primary);border-color:var(--primary)}
 .ex-chk-wrap input[type=checkbox]:checked::after{content:'';position:absolute;left:3px;top:0;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+/* r1406b：裸 checkbox 统一为圆形勾选框（用户指定圆形，样式基准同 .prog-cb 圆形款） */
+input.ck{appearance:none;-webkit-appearance:none;width:16px;height:16px;padding:0;box-sizing:border-box;border:1.5px solid var(--border);border-radius:50%;background:var(--surface);cursor:pointer;position:relative;flex:none;margin:0;transition:all .15s;vertical-align:middle;outline:none}
+input.ck:hover{border-color:var(--primary)}
+input.ck:checked{background:var(--primary);border-color:var(--primary)}
+input.ck:checked::after{content:'';position:absolute;left:0;top:0;right:0;bottom:0;width:auto;height:auto;border:none;transform:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 11.85l3.8 3.8L17.5 8.35'/%3E%3C/svg%3E") no-repeat center/13px 13px}
+.bk-range-opt input.ck{margin:0 8px 0 0}
+/* r1410 归档行图标按键：28px ghost 圆键（恢复=loop / 导出=upload / 删除=trash） */
+.ick{width:28px;height:28px;border-radius:50%;border:none;background:transparent;display:inline-flex;align-items:center;justify-content:center;color:var(--text-2);flex:none;transition:.15s;cursor:pointer;padding:0}
+.ick:hover{background:var(--surface-2);color:var(--text)}
+.ick.danger{color:rgba(224,83,61,.65)}
+.ick.danger:hover{color:var(--danger);background:rgba(224,83,61,.1)}
 /* 教学进度安排列表：分隔线改虚线（与首页待办/抽签记录一致） */#planList .rec{border-bottom:1px dashed var(--border)}
 /* 移动端左滑功能键 */
 .rec-wrap{position:relative;overflow:hidden}
@@ -1423,7 +1434,7 @@ const store={
 const DEFAULTS={
   todos:[],courses:[],notes:[],classes:[],students:[],violations:[],homeworks:[],answers:[],
   reviews:[],subjects:[],exams:[],timetable:[],plan:[],archives:[],examPoints:[],
-  gradeArchives:[],ttArchives:[],planArchives:[],semArchives:[],fullArchives:[],backups:[],todoArchives:[],noteArchives:[],reviewArchives:[],
+  gradeArchives:[],ttArchives:[],planArchives:[],semArchives:[],fullArchives:[],backups:[],todoArchives:[],noteArchives:[],reviewArchives:[],classArchives:[],courseArchives:[],
   draw:{mode:'name',classId:'',count:1,repeat:false,groupCount:2,cond:{type:'none',subjectId:'',min:'',max:''},drawn:[]},
   rules:{violation:-2,hwDone:1,hwLate:-1,hwMiss:-2,hwExcellent:3,hwPoor:-1,drawCorrect:1,drawWrong:-1,drawNone:0},
   examRules:{topCount:10,topBase:10,failPts:-2,belowAvgPts:-1,progCount:10,progBase:5,dropCount:10,dropBase:5},
@@ -1439,7 +1450,7 @@ const SEED_VER=3;
  * 核心：不再整体 last-write-wins 覆盖，而是按集合 id 取并集；同 id 冲突取保存时间较新的一方；
  *       删除通过墓碑(_tomb)跨端传播，避免「A 删了 B 又复活」。
  * 仅对带稳定 id 的实体集合做合并；_drawDrawn/_drawHistory 为 {name,time} 无 id 数组，排除（按较新端整体覆盖）。 */
-const DATA_COLLS=['todos','courses','notes','classes','students','violations','homeworks','answers','reviews','subjects','exams','timetable','plan','archives','examPoints','gradeArchives','ttArchives','planArchives','semArchives','fullArchives','backups','todoArchives','noteArchives','reviewArchives','semesters'];
+const DATA_COLLS=['todos','courses','notes','classes','students','violations','homeworks','answers','reviews','subjects','exams','timetable','plan','archives','examPoints','gradeArchives','ttArchives','planArchives','semArchives','fullArchives','backups','todoArchives','noteArchives','reviewArchives','semesters','classArchives','courseArchives'];
 /* r103：云端只同步业务字段（DEFAULTS 的键）。_planClass/_planSubject/_planInited/_ttClass/_gradeView 等
    UI 视图状态是每端各自的「本地会话状态」，一旦随 JSON.stringify(S) 全量上传云端、再被另一端 mergeState
    的 out=clone(remote)+Object.assign 带回来，就会「双端筛选互相覆盖」——A 端拖 2524 班时筛选被 B 端上次
@@ -1514,6 +1525,7 @@ function load(){for(const k in DEFAULTS)S[k]=store.get(k,DEFAULTS[k]);uiLocalLoa
   if(normalizeCurSem()>0)save(); /* r1180：本地历史脏数据里若有多个「当前学期」，启动即唯一化并落盘 */
   if(healPlanSem()>0)save(); /* r1184：教学进度条目的孤儿学期标记（学期已删除/重建失联）清空落盘，列表按「无学期」恒显示 */
   planGlobalMigrate(); /* r1336：教学进度任务转全局，原完成班级转 doneClasses 标签 */
+  migrateTrueArchives(); /* r1409：真归档迁移（幂等），旧数据 archived 条目搬入 classArchives/courseArchives */
   /* r1242：教学进度无 id 条目迁移。无 id 条目在 mergeState 里走 noId 通道（两端条目全部保留再拼接），
      同一条「听力」在两端各一份 → 每轮双向合并都翻倍（×2→×4…）；且编辑按 id 寻址只能改到其中一条副本，
      另一条不动 → 「iPhone 改成听觉、电脑仍是听力」的各显示各的（成绩有条目 id 所以正常）。
@@ -1654,7 +1666,7 @@ const BK_RANGES=[{k:'all',label:'全部内容'},{k:'progress',label:'教学进�
 const BK_CLASS_FREE=['todo','note','review'];
 const esc=s=>(s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function daysLeft(iso){if(!iso)return null;const a=new Date(todayISO()),b=new Date(iso);return Math.round((b-a)/86400000);}
-const cls=id=>S.classes.find(c=>c.id===id);
+const cls=id=>S.classes.find(c=>c.id===id)||((S.classArchives||[]).find(c=>c.id===id)); /* r1409：真归档班级移入 classArchives，解析双数组 */
 const stu=id=>S.students.find(s=>s.id===id);
 const subj=id=>S.subjects.find(s=>s.id===id);
 const course=id=>S.courses.find(c=>c.id===id);
@@ -1983,7 +1995,7 @@ function comboHTML(name,value,opts,ph){
   const v=value||'';
   /* 选项 onClick: 通过 bkSelPick('comboPick', val) 回填到对应 input；val 不做 HTML 转义（受控于 opts 来自 subject 列表） */
   const optHtml=opts.map(o=>{
-    const safe=String(o).replace(/'/g,"\\'");
+    const safe=String(o).replace(/'/g,"\'");
     const sel=(o===v)?'background:var(--primary-soft);color:var(--primary);font-weight:600':'';
     return `<div class="bk-range-opt" data-v="${esc(o)}" onclick="comboPick('${id}','${safe}')" style="${sel}">${esc(o)}</div>`;
   }).join('');
@@ -2457,7 +2469,7 @@ function viewCourses(){
     </div>
   </div>`).join(''):
     emptyState(iconSvg('教学进度',32),'还没有课程，点下方添加');
-  const archCnt=S.courses.filter(c=>c.archived).length;
+  const archCnt=(S.courseArchives||[]).length;
   let archHtml='';
   const acRows=courseArcRowsHtml();
   if(acRows){
@@ -2943,7 +2955,7 @@ function clGradeHtml(cid){
   const topSegs=seg(top.hiPct,CT.hi,top.hiPct>0&&top.passPct>top.hiPct)+seg(top.passPct-top.hiPct,CT.pass,top.passPct>top.hiPct&&top.failPct>0)+seg(top.failPct,CT.fail,false);
   const cursor=top.total?`<div style="position:absolute;left:${cp}%;top:0;bottom:0;width:2px;background:#2C2C2A"></div><div style="position:absolute;left:${cp}%;top:50%;transform:translate(-50%,-50%);width:9px;height:9px;border-radius:50%;background:#888780;border:2px solid #fff"></div>`:'';
   const legend=`<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-2);margin-top:8px"><span>${dot(CT.hi)}优秀 ${top.hiPct}%</span><span>${dot(CT.pass)}及格 ${top.passPct-top.hiPct}%</span><span>${dot(CT.fail)}待及格 ${top.failPct}%</span></div>`;
-  const summary=`<div style="border-bottom:0.5px solid var(--border);padding-bottom:12px;margin-bottom:2px">
+  const summary=`<div style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:2px">
     <div style="font-size:12px;color:var(--text-2);margin-bottom:8px">最近考试 · ${esc(top.name)} · ${esc(top.date)}</div>
     <div style="display:flex;gap:18px;margin-bottom:9px"><div><span style="font-size:12px;color:var(--text-2);margin-right:5px">平均分</span><b style="font-size:17px;font-weight:500">${top.avg==null?'—':top.avg}</b></div><div><span style="font-size:12px;color:var(--text-2);margin-right:5px">优生率</span><b style="font-size:17px;font-weight:500">${top.hiPct}%</b></div><div><span style="font-size:12px;color:var(--text-2);margin-right:5px">及格率</span><b style="font-size:17px;font-weight:500">${top.passPct}%</b></div></div>
     <div style="position:relative;display:flex;height:14px;border-radius:4px;overflow:hidden;min-width:96px">${topSegs}${cursor}</div>${top.total?legend:''}</div>`;
@@ -2961,7 +2973,7 @@ function clStudentsHtml(cid){
   const stus=clStudentsOf(cid).slice().sort((a,b)=>{const ka=stuIndexKey(a.name),kb=stuIndexKey(b.name);return ka<kb?-1:ka>kb?1:(a.name<b.name?-1:1);});
   if(!stus.length)return emptyState('\ud83d\udc65','\u8be5\u73ed\u8fd8\u6ca1\u6709\u5b66\u751f');
   const rg=stuTimeRange();
-  return `<div class="card" style="padding:6px 10px">${stus.map(s=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:0.5px solid var(--border)">
+  return `<div class="card" style="padding:6px 10px">${stus.map(s=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--border)">
     <div class="avatar" style="width:26px;height:26px;font-size:12px;background:${AV[S.students.indexOf(s)%AV.length]}" data-action="stu-detail" data-id="${s.id}">${esc(stuIndexKey(s.name))}</div>
     <div class="s-name" style="flex:1;font-size:14px" data-action="stu-detail" data-id="${s.id}">${esc(s.name)}</div>
     <span class="tag points" style="color:#4F6BED;background:#4F6BED1F;width:48px;min-width:48px;padding:2px 0;display:inline-block;text-align:center;font-size:12px">${stuScopedPoints(s.id,rg)} \u5206</span>
@@ -3040,7 +3052,7 @@ function stuClassView(){
     const ga=GORD[a.grade]||99,gb=GORD[b.grade]||99;
     return ga-gb||String(a.name||'').localeCompare(String(b.name||''),'zh');
   });
-  const archived=S.classes.filter(c=>c.archived);
+  const archived=(S.classArchives||[]);
   const cards=active.length?active.map(c=>{const n=S.students.filter(s=>s.classId===c.id).length;
   const gradeText=(c.stage||'')+clsGradeLabel(c.stage,c.grade);
   return `
@@ -3060,9 +3072,9 @@ function stuClassView(){
   if(archived.length){
     const hc=archived.map(c=>{const n=S.students.filter(s=>s.classId===c.id).length;return `
     <div class="sch-row"><div><strong style="line-height:1">${esc(clsArcName(c))}</strong> <span class="sch-chip semarc-info">${n} 名学生（已归档）</span></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">
-      <button class="btn sm" data-action="restore-class" data-id="${c.id}">恢复</button>
-      <button class="btn sm danger" data-action="del-class" data-id="${c.id}">永久删除</button></div></div>`;}).join('');
+    <div style="display:flex;gap:4px;align-items:center">
+      <button class="ick" data-action="restore-class" data-id="${c.id}" title="恢复">${iconSvg('loop',15)}</button>
+      <button class="ick danger" data-action="del-class" data-id="${c.id}" title="删除">${iconSvg('trash',15)}</button></div></div>`;}).join('');
     hist=`<div class="card collapsible" id="hist_classes" style="margin-top:16px">
       <div class="section-title clickable" onclick="toggleCollapse('hist_classes')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('班级归档',22)}班级归档（${archived.length}）</span><span class="chev"></span></div>
       <div class="collapse-body" style="display:none">${hc}</div></div>`;
@@ -4546,20 +4558,20 @@ function openCmpAdd(){
 }
 function cmpEv(){const evId=window._cmpDraft&&window._cmpDraft.evId;return evId==='all'?cmpAllEvent():gradeEventById(evId);}
 function cmpAddEv(){const ev=cmpEv();window._cmpDraft.evId=ev.id==='all'?'all':ev.id;
-  const subjOpts=(ev?ev.subjects:[]).map(sid=>{const s=subj(sid);return `<label class="rec" style="align-items:center;cursor:pointer"><input type="checkbox" class="cmp-subj" value="${sid}"> <span>${esc(s?s.name:'?')}</span></label>`;}).join('');
-  const w=document.getElementById('cmp_subj');if(w)w.innerHTML=`<label class="rec" style="align-items:center;cursor:pointer"><input type="checkbox" class="cmp-subj" value="__all__" checked> <span>所有科目（范围）</span></label>`+subjOpts;
+  const subjOpts=(ev?ev.subjects:[]).map(sid=>{const s=subj(sid);return `<label class="rec" style="align-items:center;cursor:pointer"><input type="checkbox" class="cmp-subj ck" value="${sid}"> <span>${esc(s?s.name:'?')}</span></label>`;}).join('');
+  const w=document.getElementById('cmp_subj');if(w)w.innerHTML=`<label class="rec" style="align-items:center;cursor:pointer"><input type="checkbox" class="cmp-subj ck" value="__all__" checked> <span>所有科目（范围）</span></label>`+subjOpts;
   cmpAddSubj();
 }
 function cmpAddSubj(){const ev=cmpEv();const sel=cmpSelVals('cmp-subj');const useAll=sel.includes('__all__')||!sel.length;const subjIds=useAll?ev.subjects:sel;
   let classIds=ev.classIds.slice();if(!useAll){classIds=[...new Set(S.exams.filter(e=>subjIds.includes(e.subjectId)).map(e=>e.classId).filter(Boolean))];}
-  const clsOpts=classIds.map(cid=>`<label class="rec" style="align-items:center;cursor:pointer"><input type="checkbox" class="cmp-cls" value="${cid}" checked> <span>${esc(classNameOf(cid))}</span></label>`).join('');
+  const clsOpts=classIds.map(cid=>`<label class="rec" style="align-items:center;cursor:pointer"><input type="checkbox" class="cmp-cls ck" value="${cid}" checked> <span>${esc(classNameOf(cid))}</span></label>`).join('');
   const w=document.getElementById('cmp_cls');if(w)w.innerHTML=clsOpts||'<div class="sub">无班级</div>';
   cmpAddCls();
 }
 function cmpAddCls(){const ev=cmpEv();const clsSel=cmpSelVals('cmp-cls');const classIds=clsSel.length?clsSel:ev.classIds;
   const names=new Set();ev.exams.forEach(e=>{if(e.classId&&classIds.includes(e.classId))Object.keys(e.scores).forEach(n=>names.add(n));});
   const stus=S.students.filter(s=>names.has(s.name));
-  const stuOpts=stus.map(s=>`<label class="rec" style="align-items:center;cursor:pointer"><input type="checkbox" class="cmp-stu" value="${s.id}"> <span>${esc(s.name)} · ${esc(classNameOf(s.classId))}</span></label>`).join('');
+  const stuOpts=stus.map(s=>`<label class="rec" style="align-items:center;cursor:pointer"><input type="checkbox" class="cmp-stu ck" value="${s.id}"> <span>${esc(s.name)} · ${esc(classNameOf(s.classId))}</span></label>`).join('');
   const w=document.getElementById('cmp_stu');if(w)w.innerHTML=stuOpts||'<div class="sub">无学生</div>';
 }
 function cmpSelVals(cls){const w=document.getElementById(cls);if(!w)return [];return [].slice.call(w.querySelectorAll('input:checked')).map(i=>i.value);}
@@ -5814,12 +5826,12 @@ function gradeCompare(exS){
   if(mode==='stu'){
     const sel=S._cmpStu||[];
     const q2=(S._gradeSearch||'').trim().toLowerCase();
-    const opts=S.students.filter(s=>!q2||s.name.toLowerCase().includes(q2)).map(s=>`<label class="rec" style="align-items:center;cursor:pointer"><input type="checkbox" ${sel.includes(s.id)?'checked':''} onchange="cmpToggleStu('${s.id}')" style="width:auto;flex:none"><span style="flex:1">${esc(s.name)} · ${esc(classNameOf(s.classId))}</span></label>`).join('');
+    const opts=S.students.filter(s=>!q2||s.name.toLowerCase().includes(q2)).map(s=>`<label class="rec" style="align-items:center;cursor:pointer"><input type="checkbox" ${sel.includes(s.id)?'checked':''} onchange="cmpToggleStu('${s.id}')" class="ck" style="flex:none"><span style="flex:1">${esc(s.name)} · ${esc(classNameOf(s.classId))}</span></label>`).join('');
     ctrlHtml=`<div class="card"><div class="section-title">选择学生（个人多次成绩对比）</div><div style="max-height:200px;overflow:auto">${opts}</div></div>`;
     series=sel.map((id,i)=>{const s=stu(id);const nm=s?s.name:'';return {label:s?s.name:'?',color:AV[i%AV.length],vals:exS.map(e=>nm?e.scores[nm]??null:null),nm};});
   }else if(mode==='cls'){
     const sel=S._cmpCls||[];
-    const opts=S.classes.filter(c=>!c.archived).map(c=>`<label class="rec" style="align-items:center;cursor:pointer"><input type="checkbox" ${sel.includes(c.id)?'checked':''} onchange="cmpToggleCls('${c.id}')" style="width:auto;flex:none"><span style="flex:1">${esc(c.name)}</span></label>`).join('');
+    const opts=S.classes.filter(c=>!c.archived).map(c=>`<label class="rec" style="align-items:center;cursor:pointer"><input type="checkbox" ${sel.includes(c.id)?'checked':''} onchange="cmpToggleCls('${c.id}')" class="ck" style="flex:none"><span style="flex:1">${esc(c.name)}</span></label>`).join('');
     ctrlHtml=`<div class="card"><div class="section-title">选择班级（班级多次成绩对比，可多选）</div><div style="max-height:200px;overflow:auto">${opts}</div></div>`;
     series=sel.map((id,i)=>({label:classNameOf(id),color:AV[i%AV.length],vals:exS.map(e=>classAvg(e,id)),cid:id}));
   }else{
@@ -6223,21 +6235,22 @@ function viewSettings(){
     }
   }
   const ttMatrix=ttMatrixHtml();const ttCards=ttCardsHtml();
+  const classTrueArcRows=(S.classArchives||[]).map(c=>{const n=S.students.filter(s=>s.classId===c.id).length;return '<div class="sch-row"><div><strong style="line-height:1">'+esc(clsArcName(c))+'</strong> <span class="sch-chip semarc-info">'+n+' 名学生（已归档）</span></div><div style="display:flex;gap:4px;align-items:center"><button class="ick" data-action="restore-class" data-id="'+c.id+'" title="恢复">'+iconSvg('loop',15)+'</button><button class="ick danger" data-action="del-class" data-id="'+c.id+'" title="删除">'+iconSvg('trash',15)+'</button></div></div>';}).join('');
   const arcRows=(S.archives||[]).map(a=>{const clsList=classArcList(a);return `<div class="sch-row"><div><strong style="line-height:1">${esc(classArcName(a))}</strong> ${a.auto?'<span class="sch-chip" style="background:var(--primary-soft);color:var(--primary)">自动</span>':''} ${clsList?'<span class="sch-chip semarc-info">'+esc(clsList)+'</span>':''}</div>
-    <div style="display:flex;gap:12px"><button class="btn sm" data-action="res-arc" data-id="${a.id}" title="恢复" style="padding:0;border:0;background:transparent;width:16px;height:16px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center">${iconSvg('loop',14)}</button>
-    <button class="btn sm" data-action="exp-arc" data-id="${a.id}" title="导出" style="padding:0;border:0;background:transparent;width:16px;height:16px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center">${iconSvg('upload',14)}</button>
-    <button class="btn sm danger" data-action="del-arc" data-id="${a.id}" title="删除" style="padding:0;border:0;background:transparent;width:16px;height:16px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--danger)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div></div>`;}).join('');
+    <div style="display:flex;gap:4px;align-items:center"><button class="ick" data-action="res-arc" data-id="${a.id}" title="恢复">${iconSvg('loop',15)}</button>
+    <button class="ick" data-action="exp-arc" data-id="${a.id}" title="导出">${iconSvg('upload',15)}</button>
+    <button class="ick danger" data-action="del-arc" data-id="${a.id}" title="删除">${iconSvg('trash',15)}</button></div></div>`;}).join('');
   const gArc=(S.gradeArchives=S.gradeArchives||[]);
   const gRows=gradeArcRowsHtml();
   const teachInner=courseArcRowsHtml()||emptyState(iconSvg('教学进度',32),'还没有归档的教学进度');
-  const teachCount=(S.courses||[]).filter(c=>c.archived).length;
+  const teachCount=(S.courseArchives||[]).length;
   const semA=(S.semArchives=S.semArchives||[]);
   const semArcRows=semA.length?semA.map(a=>`<div class="sch-row"><div><strong style="line-height:1">${esc(a.semName||'')}归档</strong> ${a.auto?'<span class="sch-chip" style="background:var(--primary-soft);color:var(--primary)">自动</span>':''} <span class="sch-chip semarc-info">课表 ${a.timetable?a.timetable.length:0} 节 · 任务 ${a.plan?a.plan.length:0} 条 · ${esc(a.archivedAt)}</span></div>
-    <div style="display:flex;gap:12px"><button class="btn sm" data-action="restore-sem-arc" data-id="${a.id}" title="恢复" style="padding:0;border:0;background:transparent;width:16px;height:16px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center">${iconSvg('loop',14)}</button>
-    <button class="btn sm" data-action="exp-sem-arc" data-id="${a.id}" title="导出" style="padding:0;border:0;background:transparent;width:16px;height:16px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center">${iconSvg('upload',14)}</button>
-    <button class="btn sm danger" data-action="del-sem-arc" data-id="${a.id}" title="删除" style="padding:0;border:0;background:transparent;width:16px;height:16px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--danger)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div></div>`).join(''):'';
+    <div style="display:flex;gap:4px;align-items:center"><button class="ick" data-action="restore-sem-arc" data-id="${a.id}" title="恢复">${iconSvg('loop',15)}</button>
+    <button class="ick" data-action="exp-sem-arc" data-id="${a.id}" title="导出">${iconSvg('upload',15)}</button>
+    <button class="ick danger" data-action="del-sem-arc" data-id="${a.id}" title="删除">${iconSvg('trash',15)}</button></div></div>`).join(''):'';
   const oldSemArc=S.semesters.filter(x=>x.archived&&!semA.some(a=>a.sem===x.id));
-  const oldSemRows=oldSemArc.length?oldSemArc.map(s=>`<div class="sch-row"><div><strong>${esc(s.name)}</strong> <span class="sch-chip">${esc(s.start)}~${esc(s.end)} · 已归档</span></div><div style="display:flex;gap:12px"><button class="btn sm" data-action="undo-sem-arc" data-id="${s.id}" title="恢复" style="padding:0;border:0;background:transparent;width:16px;height:16px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center">${iconSvg('loop',14)}</button><button class="btn sm" data-action="exp-sem" data-id="${s.id}" title="导出" style="padding:0;border:0;background:transparent;width:16px;height:16px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center">${iconSvg('upload',14)}</button><button class="btn sm danger" data-action="del-sem" data-id="${s.id}" title="删除" style="padding:0;border:0;background:transparent;width:16px;height:16px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--danger)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div></div>`).join(''):'';
+  const oldSemRows=oldSemArc.length?oldSemArc.map(s=>`<div class="sch-row"><div><strong>${esc(s.name)}</strong> <span class="sch-chip">${esc(s.start)}~${esc(s.end)} · 已归档</span></div><div style="display:flex;gap:4px;align-items:center"><button class="ick" data-action="undo-sem-arc" data-id="${s.id}" title="恢复">${iconSvg('loop',15)}</button><button class="ick" data-action="exp-sem" data-id="${s.id}" title="导出">${iconSvg('upload',15)}</button><button class="ick danger" data-action="del-sem" data-id="${s.id}" title="删除">${iconSvg('trash',15)}</button></div></div>`).join(''):'';
   const semCount=semA.length+oldSemArc.length;
   return `<div class="view-settings"><div class="page-head"><h1>教学设置</h1></div>
 
@@ -6274,7 +6287,7 @@ function viewSettings(){
       <div style="padding:0;overflow:auto">${ttMatrix}</div>
       <div class="tt-cards">${ttCards}</div>
       <div class="field row" style="margin-top:12px"><label style="display:flex;gap:8px;align-items:center;flex:1;cursor:pointer">
-        <input type="checkbox" id="ttCal" ${S.settings.ttCal?'checked':''} onchange="saveTtCal(this.checked)" style="width:auto"> 课表显示在日历里</label></div>
+        <input type="checkbox" id="ttCal" class="ck" ${S.settings.ttCal?'checked':''} onchange="saveTtCal(this.checked)" style="flex:none"> 课表显示在日历里</label></div>
     </div>
   </div>
 
@@ -6338,8 +6351,8 @@ function viewSettings(){
           <div class="collapse-body" style="display:none">${teachInner}</div>
         </div>
         <div class="collapsible" id="arc_class_list" style="margin-top:8px">
-          <div class="section-title clickable" onclick="toggleCollapse('arc_class_list')" style="font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:flex;align-items:center;gap:8px"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('班级归档',22)}班级归档(${S.archives.length})</span><input type="checkbox" ${(S.settings.autoCats||{}).class===true?'checked':''} onchange="toggleAutoCat('class',this.checked)" onclick="event.stopPropagation()" class="sw"></span><span class="chev"></span></div>
-          <div class="collapse-body" style="display:none">${arcRows||emptyState(iconSvg('班级归档',32),'还没有归档的班级')}</div>
+          <div class="section-title clickable" onclick="toggleCollapse('arc_class_list')" style="font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:flex;align-items:center;gap:8px"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('班级归档',22)}班级归档(${(S.classArchives||[]).length+S.archives.length})</span><input type="checkbox" ${(S.settings.autoCats||{}).class===true?'checked':''} onchange="toggleAutoCat('class',this.checked)" onclick="event.stopPropagation()" class="sw"></span><span class="chev"></span></div>
+          <div class="collapse-body" style="display:none">${(classTrueArcRows+(arcRows||''))||emptyState(iconSvg('班级归档',32),'还没有归档的班级')}</div>
         </div>
         <div class="collapsible" id="arc_grade_list" style="margin-top:8px">
           <div class="section-title clickable" onclick="toggleCollapse('arc_grade_list')" style="font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:flex;align-items:center;gap:8px"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('成绩归档',22)}成绩归档(${gArc.length})</span><input type="checkbox" ${(S.settings.autoCats||{}).grade===true?'checked':''} onchange="toggleAutoCat('grade',this.checked)" onclick="event.stopPropagation()" class="sw"></span><span class="chev"></span></div>
@@ -6386,13 +6399,13 @@ function planScopeInit(){
 /* 「全部班级」= 所有未归档班级的并集（与顶部班级下拉的选项列表一致，已归档班级的任务不显示） */
 function planScopeItems(){planScopeInit();
   if(S._planClass!==ALL_CLASS)return classPlan(S._planClass);
-  return S.plan.filter(p=>{const c=S.classes.find(x=>x.id===p.classId);return !c||!c.archived;});
+  return S.plan.filter(p=>{const c=cls(p.classId);return !c||!c.archived;});
 }
 function planVisibleItems(){
   /* r1184：学期筛选容错——孤儿学期（p.sem 指向已删除/重建后失联的学期 id）视为无学期，恒显示。
      否则学期删除/重建（或跨端合并复活）后，导入的条目在任何学期筛选下都不可见，
      而「教学进度」卡片不筛学期照常显示 → 两边条目对不上（用户看到的「不同步」）。 */
-  return planScopeItems().filter(p=>!p||!p.classId||p.classId===ALL_CLASS||!S.classes.some(c=>c.id===p.classId&&c.archived))
+  return planScopeItems().filter(p=>!p||!p.classId||p.classId===ALL_CLASS||!isArchivedClass(p.classId))
     .filter(p=>(S._planSem===ALL_CLASS||!p.sem||p.sem===S._planSem||!S.semesters.some(s=>s.id===p.sem))
     &&(S._planSubject===''||(p.subject||'')===S._planSubject)).sort((a,b)=>a.order-b.order);
 }
@@ -7775,7 +7788,7 @@ document.body.addEventListener('click',e=>{
   else if(a==='cl-plan-jump'){closeModal();_editLeaveAt=Date.now();const _c=cls(S._clId);if(_c)S._planClass=_c.id;location.hash='settings';}
   else if(a==='stu-tab'){const wrap=document.querySelector('.view-students .grade-tabs');const old=wrap&&wrap.querySelector('.tab.active');if(old){const wr=wrap.getBoundingClientRect();const or=old.getBoundingClientRect();_stuThumbPrev={left:or.left-wr.left,width:or.width};}stuTab=t.dataset.t;if(t.dataset.cls){if(t.dataset.t==='rec')S._recCls=t.dataset.cls;else S._stuCls=t.dataset.cls;}if(stuTab==='draw'){S._drawDrawn=[];S._drawBatch=null;S._drawGroups=null;save();}viewReload('students');}
   else if(a==='edit-class'){modalClass(id);}
-  else if(a==='del-class'){S.classes=S.classes.filter(y=>y.id!==id);S.students=S.students.filter(y=>y.classId!==id);
+  else if(a==='del-class'){S.classArchives=(S.classArchives||[]).filter(y=>y.id!==id);S.classes=S.classes.filter(y=>y.id!==id);S.students=S.students.filter(y=>y.classId!==id);
     S.violations=S.violations.filter(y=>y.cls!==id);S.homeworks=S.homeworks.filter(y=>y.cls!==id);
     S.answers=S.answers.filter(y=>{const st=stu(y.studentId);return st&&st.classId!==id;});
     S.plan=S.plan.filter(y=>y.classId!==id);save();reloadCur('students');toast('班级及学生已删除');}
@@ -8520,31 +8533,39 @@ function modalArchiveClass(cid){const c=cls(cid);if(!c)return;
   openModal('归档班级 · '+esc(c.name),
     `<p style="margin:0 0 6px;color:var(--text-2);font-size:14px">该班将移入「班级归档」，数据保留、可随时恢复；归档后不计入成绩分析与学生列表。</p>
      <div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">取消</button><button type="button" class="btn primary" data-action="confirm-arc" data-id="${cid}">确认归档</button></div>`);}
+/* r1409 真归档迁移：历史 archived 条目搬入独立归档数组（幂等；旧版本端同步复活的条目下次启动再次搬移，最终一致） */
+function migrateTrueArchives(){let m=0;
+  S.classArchives=S.classArchives||[];S.courseArchives=S.courseArchives||[];
+  if(S.classes.some(c=>c.archived)){S.classes.forEach(c=>{if(c.archived&&!S.classArchives.some(x=>x.id===c.id))S.classArchives.push(c);});S.classes=S.classes.filter(c=>!c.archived);m++;}
+  if(S.courses.some(c=>c.archived)){S.courses.forEach(c=>{if(c.archived&&!S.courseArchives.some(x=>x.id===c.id))S.courseArchives.push(c);});S.courses=S.courses.filter(c=>!c.archived);m++;}
+  if(m)save();}
 function archiveClass(cid){const c=cls(cid);if(!c)return;
   c.archiveTT=S.timetable.filter(t=>t.classId===cid);
   c.archivePlan=S.plan.filter(p=>p.classId===cid);
   S.timetable=S.timetable.filter(t=>t.classId!==cid);
   S.plan=S.plan.filter(p=>p.classId!==cid);
-  c.sem=curSem()?curSem().id:'';c.arcName=(semNameOfId(c.sem)||'未指定学期')+'-'+c.name+'归档';c.archived=true;save();viewReload('students');toast('已归档到班级归档（课表与教学任务已一并归档）');}
-function archiveCourse(id){const c=S.courses.find(x=>x.id===id);if(!c)return;c.sem=c.sem||(curSem()?curSem().id:'');c.arcName=archiveName(c.sem,c.cls,'教学进度',c.name);c.archived=true;save();reloadCourses();toast('已归档到教学归档（进度记录保留）');}
+  c.sem=curSem()?curSem().id:'';c.arcName=(semNameOfId(c.sem)||'未指定学期')+'-'+c.name+'归档';c.archived=true;
+  S.classArchives=(S.classArchives||[]).filter(x=>x.id!==cid);S.classArchives.push(c);S.classes=S.classes.filter(x=>x.id!==cid);
+  save();viewReload('students');toast('已归档到班级归档（课表与教学任务已一并归档）');}
+function archiveCourse(id){const c=S.courses.find(x=>x.id===id);if(!c)return;c.sem=c.sem||(curSem()?curSem().id:'');c.arcName=archiveName(c.sem,c.cls,'教学进度',c.name);c.archived=true;S.courseArchives=(S.courseArchives||[]).filter(x=>x.id!==id);S.courseArchives.push(c);S.courses=S.courses.filter(x=>x.id!==id);save();reloadCourses();toast('已归档到教学归档（进度记录保留）');}
 /* 教学归档统一渲染（归档库与学生页共用）：全选=「学期归档」单条；单个=「学期-进度名归档」；同一扁平列表 */
-function courseArcRowsHtml(){const courseArc=(S.courses||[]).filter(c=>c.archived);
+function courseArcRowsHtml(){const courseArc=(S.courseArchives||[]);
   const courseGroups={};courseArc.forEach(c=>{const k=c.sem||'';(courseGroups[k]=courseGroups[k]||[]).push(c);});
-  const allBySem={};(S.courses||[]).forEach(c=>{const k=c.sem||'';(allBySem[k]=allBySem[k]||[]).push(c);});
+  const allBySem={};(S.courses||[]).concat(courseArc).forEach(c=>{const k=c.sem||'';(allBySem[k]=allBySem[k]||[]).push(c);});
   const courseKeys=Object.keys(courseGroups).filter(k=>k).sort((a,b)=>b.localeCompare(a)).concat(Object.prototype.hasOwnProperty.call(courseGroups,'')?['']:[]);
   return courseKeys.map(k=>{const list=courseGroups[k];const sName=k?semNameOfId(k):'未指定学期';
     const isAll=k!==''&&allBySem[k]&&allBySem[k].length>0&&list.length===allBySem[k].length;
     if(isAll){
       const auto=list.every(c=>c.autoArc);
       return `<div class="sch-row"><div><strong style="line-height:1">${esc(sName)}归档</strong> ${auto?'<span class="sch-chip" style="background:var(--primary-soft);color:var(--primary)">自动</span>':''} <span class="sch-chip">${list.length} 条教学进度</span></div>
-        <div style="display:flex;gap:12px"><button class="btn sm" data-action="restore-course-sem" data-sem="${k}" title="恢复" style="padding:0;border:0;background:transparent;width:16px;height:16px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center">${iconSvg('loop',14)}</button>
-        <button class="btn sm" data-action="exp-course-arc-sem" data-sem="${k}" title="导出" style="padding:0;border:0;background:transparent;width:16px;height:16px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center">${iconSvg('upload',14)}</button>
-        <button class="btn sm danger" data-action="del-course-sem-perm" data-sem="${k}" title="删除" style="padding:0;border:0;background:transparent;width:16px;height:16px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--danger)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div></div>`;
+        <div style="display:flex;gap:4px;align-items:center"><button class="ick" data-action="restore-course-sem" data-sem="${k}" title="恢复">${iconSvg('loop',15)}</button>
+        <button class="ick" data-action="exp-course-arc-sem" data-sem="${k}" title="导出">${iconSvg('upload',15)}</button>
+        <button class="ick danger" data-action="del-course-sem-perm" data-sem="${k}" title="删除">${iconSvg('trash',15)}</button></div></div>`;
     }
     return list.map(c=>`<div class="sch-row"><div><strong style="line-height:1">${esc(sName)}-${esc(c.name)}归档</strong> ${c.autoArc?'<span class="sch-chip" style="background:var(--primary-soft);color:var(--primary)">自动</span>':''} <span class="sch-chip semarc-info">${esc(c.cls||'')} · ${courseProgress(c)}%</span></div>
-      <div style="display:flex;gap:12px"><button class="btn sm" data-action="restore-course" data-id="${c.id}" title="恢复" style="padding:0;border:0;background:transparent;width:16px;height:16px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center">${iconSvg('loop',14)}</button>
-      <button class="btn sm" data-action="exp-course-arc" data-id="${c.id}" title="导出" style="padding:0;border:0;background:transparent;width:16px;height:16px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center">${iconSvg('upload',14)}</button>
-      <button class="btn sm danger" data-action="del-course-perm" data-id="${c.id}" title="删除" style="padding:0;border:0;background:transparent;width:16px;height:16px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--danger)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div></div>`).join('');
+      <div style="display:flex;gap:4px;align-items:center"><button class="ick" data-action="restore-course" data-id="${c.id}" title="恢复">${iconSvg('loop',15)}</button>
+      <button class="ick" data-action="exp-course-arc" data-id="${c.id}" title="导出">${iconSvg('upload',15)}</button>
+      <button class="ick danger" data-action="del-course-perm" data-id="${c.id}" title="删除">${iconSvg('trash',15)}</button></div></div>`).join('');
   }).join('');
 }
 /* 成绩归档统一渲染（归档库与成绩分析页共用）：单科目=「学期-班级名科目归档」；该学期全部科目=「学期归档」+科目列表 */
@@ -8556,26 +8577,26 @@ function gradeArcRowsHtml(){const gArc=(S.gradeArchives=S.gradeArchives||[]);
     if(isAll){
       const subs=list.map(a=>a.subjectName).join('、');const tot=list.reduce((n,a)=>n+(a.exams?a.exams.length:0),0);const auto=list.every(a=>a.auto);
       return `<div class="sch-row"><div><strong style="line-height:1">${esc(sName)}归档</strong> ${auto?'<span class="sch-chip" style="background:var(--primary-soft);color:var(--primary)">自动</span>':''} <span class="sch-chip">${list.length} 个科目 · 共 ${tot} 场考试</span> <span class="sch-chip semarc-info">${esc(subs)} · ${esc(list[0].archivedAt)}</span></div>
-        <div style="display:flex;gap:12px"><button class="btn sm" data-action="restore-grade-sem" data-sem="${k}" title="恢复" style="padding:0;border:0;background:transparent;width:16px;height:16px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center">${iconSvg('loop',14)}</button>
-        <button class="btn sm" data-action="exp-grade-arc-sem" data-sem="${k}" title="导出" style="padding:0;border:0;background:transparent;width:16px;height:16px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center">${iconSvg('upload',14)}</button>
-        <button class="btn sm danger" data-action="del-grade-sem-perm" data-sem="${k}" title="删除" style="padding:0;border:0;background:transparent;width:16px;height:16px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--danger)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div></div>`;
+        <div style="display:flex;gap:4px;align-items:center"><button class="ick" data-action="restore-grade-sem" data-sem="${k}" title="恢复">${iconSvg('loop',15)}</button>
+        <button class="ick" data-action="exp-grade-arc-sem" data-sem="${k}" title="导出">${iconSvg('upload',15)}</button>
+        <button class="ick danger" data-action="del-grade-sem-perm" data-sem="${k}" title="删除">${iconSvg('trash',15)}</button></div></div>`;
     }
     return list.map(a=>{const allC=(S.semesters||[]).length;const same=gArc.filter(x=>x.subjectId===a.subjectId&&x.classId===a.classId&&(x.sem||'')!=='').length;const cross=allC>0&&same>=allC;
       const clsTxt=(a.classId===ALL_CLASS||!a.classId)?'':(esc(classNameOf(a.classId))+'-');
       const nm=cross?(esc(a.archivedAt||'')+'-'+clsTxt+esc(a.subjectName)+'归档'):(esc(sName)+'-'+clsTxt+esc(a.subjectName)+'归档');
       return `<div class="sch-row"><div><strong style="line-height:1">${nm}</strong> ${a.auto?'<span class="sch-chip" style="background:var(--primary-soft);color:var(--primary)">自动</span>':''} <span class="sch-chip semarc-info">${a.exams?a.exams.length:0} 场考试 · ${esc(a.archivedAt)}</span></div>
-      <div style="display:flex;gap:12px"><button class="btn sm" data-action="restore-grade" data-id="${a.id}" title="恢复" style="padding:0;border:0;background:transparent;width:16px;height:16px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center">${iconSvg('loop',14)}</button>
-      <button class="btn sm" data-action="exp-grade-arc" data-id="${a.id}" title="导出" style="padding:0;border:0;background:transparent;width:16px;height:16px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center">${iconSvg('upload',14)}</button>
-      <button class="btn sm danger" data-action="del-grade-perm" data-id="${a.id}" title="删除" style="padding:0;border:0;background:transparent;width:16px;height:16px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--danger)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div></div>`;}).join('');
+      <div style="display:flex;gap:4px;align-items:center"><button class="ick" data-action="restore-grade" data-id="${a.id}" title="恢复">${iconSvg('loop',15)}</button>
+      <button class="ick" data-action="exp-grade-arc" data-id="${a.id}" title="导出">${iconSvg('upload',15)}</button>
+      <button class="ick danger" data-action="del-grade-perm" data-id="${a.id}" title="删除">${iconSvg('trash',15)}</button></div></div>`;}).join('');
   }).join('');
 }
 function restoreGradeSem(sem){let n=0;(S.gradeArchives=S.gradeArchives||[]).forEach(a=>{if((a.sem||'')===sem){S.exams=S.exams.concat(a.exams||[]);n++;}});recomputeExamPoints();S.gradeArchives=S.gradeArchives.filter(a=>(a.sem||'')!==sem);save();viewReload(curView());toast('已恢复【'+(semNameOfId(sem))+'】'+n+' 个科目成绩');}
 function delGradeSemPerm(sem){const before=(S.gradeArchives=S.gradeArchives||[]).length;S.gradeArchives=S.gradeArchives.filter(a=>(a.sem||'')!==sem);save();viewReload(curView());toast('已永久删除【'+(semNameOfId(sem))+'】'+(before-S.gradeArchives.length)+' 个科目成绩归档');}
-function restoreCourse(id){const c=S.courses.find(x=>x.id===id);if(!c)return;c.archived=false;save();viewReload(curView());toast('已恢复到教学进度');}
-function delCoursePerm(id){S.courses=S.courses.filter(x=>x.id!==id);save();viewReload(curView());toast('已永久删除该教学进度');}
+function restoreCourse(id){const c=(S.courseArchives||[]).find(x=>x.id===id);if(!c)return;c.archived=false;delete c.arcName;delete c.autoArc;S.courses.push(c);S.courseArchives=S.courseArchives.filter(x=>x.id!==id);save();viewReload(curView());toast('已恢复到教学进度');}
+function delCoursePerm(id){S.courseArchives=(S.courseArchives||[]).filter(x=>x.id!==id);S.courses=S.courses.filter(x=>x.id!==id);save();viewReload(curView());toast('已永久删除该教学进度');}
 /* 教学进度归档：按学期分组，支持整学期恢复 / 永久删除 */
-function restoreCourseSem(sem){let n=0;S.courses.forEach(c=>{if(c.archived&&(c.sem||'')===sem){c.archived=false;n++;}});save();viewReload(curView());toast('已恢复【'+(semNameOfId(sem))+'】'+n+' 条教学进度');}
-function delCourseSemPerm(sem){const before=(S.courses=S.courses||[]).length;S.courses=S.courses.filter(c=>!(c.archived&&(c.sem||'')===sem));const n=before-S.courses.length;save();viewReload(curView());toast('已永久删除【'+(semNameOfId(sem))+'】'+n+' 条教学进度');}
+function restoreCourseSem(sem){let n=0;const list=(S.courseArchives||[]).filter(c=>(c.sem||'')===sem);list.forEach(c=>{c.archived=false;delete c.arcName;delete c.autoArc;S.courses.push(c);n++;});if(list.length)S.courseArchives=S.courseArchives.filter(c=>(c.sem||'')!==sem);save();viewReload(curView());toast('已恢复【'+(semNameOfId(sem))+'】'+n+' 条教学进度');}
+function delCourseSemPerm(sem){const before=(S.courseArchives=S.courseArchives||[]).length;S.courseArchives=S.courseArchives.filter(c=>(c.sem||'')!==sem);const n=before-S.courseArchives.length;save();viewReload(curView());toast('已永久删除【'+(semNameOfId(sem))+'】'+n+' 条教学进度');}
 function archiveTimetable(){const sem=S._ttSem||(curSem()?curSem().id:'');const clsId=S._ttClass;const rows=S.timetable.filter(t=>(S._ttClass===ALL_CLASS||t.classId===S._ttClass)&&(S._ttSubject===''||t.subject===S._ttSubject));if(!rows.length){toast('当前筛选没有可归档的课表');return;}const clsName=clsId===ALL_CLASS?'全部班级':(cls(clsId)?cls(clsId).name:clsId);const name=archiveName(sem,clsId,'课表',clsName+'课表');const obj={id:uid(),sem,classId:clsId,className:clsName,cat:'课表',name,rows:rows.slice(),archivedAt:todayISO()};const before=(S.ttArchives=S.ttArchives||[]).length;S.ttArchives=upsertArc(S.ttArchives,o=>o.sem+'\u0000'+o.classId,obj);S.timetable=S.timetable.filter(t=>!rows.some(r=>r.id===t.id));save();viewReload('settings');toast((before&&(S.ttArchives.length===before)?'已覆盖更新':'已归档')+'课表：'+name+'（同班同学期唯一，重复自动覆盖）');}
 function restoreTimetable(id){const a=(S.ttArchives=S.ttArchives||[]).find(x=>x.id===id);if(!a)return;S.timetable=S.timetable.concat(a.rows);S.ttArchives=S.ttArchives.filter(x=>x.id!==id);save();viewReload('settings');toast('已恢复课表');}
 function delTtPerm(id){S.ttArchives=S.ttArchives.filter(x=>x.id!==id);save();viewReload('settings');toast('已永久删除课表归档');}
@@ -8625,7 +8646,7 @@ function autoArchiveCategories(s){const sem=s.id;const cats=S.settings.autoCats=
   if(active.length){const clsNames=active.map(c=>c.name).join('、');const obj={id:uid(),sem,semName:s.name,name:(active.length>1?s.name+'归档':s.name+'-'+clsNames+'归档'),archivedAt:todayISO(),content:'all',classes:[],students:[],violations:[],homeworks:[],answers:[],exams:[],plan:[],courses:[],auto:true};let total=0;
     active.forEach(c=>{const snap=snapshotFor(c.id,'all');obj.classes.push({id:snap.classId,name:snap.className,count:snap.count});obj.students=obj.students.concat(snap.students);obj.violations=obj.violations.concat(snap.violations||[]);obj.homeworks=obj.homeworks.concat(snap.homeworks||[]);obj.answers=obj.answers.concat(snap.answers||[]);obj.exams=obj.exams.concat(snap.exams||[]);obj.plan=obj.plan.concat(snap.plan||[]);obj.courses=obj.courses.concat(snap.courses||[]);total+=snap.count;});
     obj.count=total;S.archives=autoUpsert(S.archives,o=>o.sem,obj);}}
-  if(cats.teach===true){(S.courses||[]).forEach(c=>{if(!c.archived&&(c.sem===sem||!c.sem)){c.archived=true;if(!c.sem)c.sem=sem;c.arcName=archiveName(sem,c.cls,'教学进度',c.name);c.autoArc=true;}});}}
+  if(cats.teach===true){(S.courses||[]).forEach(c=>{if(c.sem===sem||!c.sem){c.sem=c.sem||sem;c.arcName=archiveName(sem,c.cls,'教学进度',c.name);c.autoArc=true;c.archived=true;}});S.courseArchives=(S.courseArchives||[]).concat(S.courses.filter(c=>c.archived));S.courses=S.courses.filter(c=>!c.archived);}}
 function restoreFullArchive(id){
   const snap=(S.fullArchives=S.fullArchives||[]).find(x=>x.id===id);if(!snap)return;
   const archives=S.fullArchives; // 保留快照列表本身
@@ -8633,15 +8654,15 @@ function restoreFullArchive(id){
   for(const k in DEFAULTS)if(!(k in data))data[k]=JSON.parse(JSON.stringify(DEFAULTS[k])); // 补齐缺失键
   normalizeCurSem(data); /* r1180：快照可能带多个「当前学期」 */
   Object.assign(S,data);
-  S.fullArchives=archives;
+  S.fullArchives=archives;migrateTrueArchives();
   save();viewReload(curView());
   toast('已恢复该快照（全部资料已整体还原）');}
 function delFullArchive(id){S.fullArchives=S.fullArchives.filter(x=>x.id!==id);save();viewReload('settings');toast('已永久删除该快照');}
-function restoreClass(cid){const c=cls(cid);if(!c)return;
+function restoreClass(cid){const c=(S.classArchives||[]).find(x=>x.id===cid);if(!c)return;
   if(c.archiveTT&&c.archiveTT.length)S.timetable=S.timetable.concat(c.archiveTT);
   if(c.archivePlan&&c.archivePlan.length)S.plan=S.plan.concat(c.archivePlan);
   c.archiveTT=undefined;c.archivePlan=undefined;
-  c.archived=false;save();viewReload('students');toast('已恢复到当前班级（课表与教学任务已一并恢复）');}
+  c.archived=false;delete c.arcName;S.classes.push(c);S.classArchives=(S.classArchives||[]).filter(x=>x.id!==cid);save();viewReload('students');toast('已恢复到当前班级（课表与教学任务已一并恢复）');}
 function archiveSheets(a){const nameOf=id2=>(a.students.find(s=>s.id===id2)||{}).name||'';
   const sRows=[['姓名','班级','积分','需关注','跟进','沟通'],...a.students.map(s=>[s.name,a.className,s.points,s.concern?'是':'否',(s.todoItems||[]).map(x=>x.text).join('、'),(s.contactItems||[]).map(x=>x.text).join('、')])];
   const vRows=[['姓名','类型','日期','备注','积分'],...(a.violations||[]).map(v=>[nameOf(v.studentId),v.type,v.date,v.note||'',v.delta])];
@@ -8674,11 +8695,11 @@ function exportSem(id){const s=S.semesters.find(x=>x.id===id);if(!s)return;
   if(pl.length){const rows=[['班级','科目','任务','已完成'],...pl.map(p=>[classNameOf(p.classId),p.subject||'',p.title,p.done?'是':'否'])];sheets.push({name:'教学任务',rows});csv.push(toCsv(rows));}
   if(!sheets.length){toast('该学期没有可导出的课表/任务');return;}
   doExport((s.name||'')+'_导出',sheets,csv.join('\n'));}
-function exportCourseArc(id){const c=S.courses.find(x=>x.id===id);if(!c)return;
+function exportCourseArc(id){const c=(S.courseArchives||[]).find(x=>x.id===id);if(!c)return;
   const sheets=[{name:'课程',rows:[['学期','班级','课程','进度%'],[[semNameOfId(c.sem)||'',c.cls||'',c.name,courseProgress(c)+'%']]]}];
   if((c.progressLog||[]).length)sheets.push({name:'进度记录',rows:[['日期','进度%','备注'],...(c.progressLog||[]).map(l=>[l.date||'',(l.pct!=null?l.pct+'%':''),l.note||''])]});
   doExport((c.name||'课程')+'归档',sheets,sheets.map(s=>toCsv(s.rows)).join('\n'));}
-function exportCourseArcSem(sem){const list=S.courses.filter(c=>c.archived&&(c.sem||'')===sem);if(!list.length){toast('该学期没有归档的教学进度');return;}
+function exportCourseArcSem(sem){const list=(S.courseArchives||[]).filter(c=>(c.sem||'')===sem);if(!list.length){toast('该学期没有归档的教学进度');return;}
   const rows=[['学期','班级','课程','进度%'],...list.map(c=>[semNameOfId(sem),c.cls||'',c.name,courseProgress(c)+'%'])];
   doExport(semNameOfId(sem)+'归档',[{name:'教学进度',rows}],toCsv(rows));}
 function exportGradeArc(id){const a=(S.gradeArchives=S.gradeArchives||[]).find(x=>x.id===id);if(!a)return;
@@ -8841,7 +8862,7 @@ function bkRangeOptsHtml(){const st=bkState();const ts=st.time;const win=bkWindo
     return true;};
   const r=S._bkRanges||['all'];
   return BK_RANGES.filter(x=>x.k==='all'||has(x.k)).map(o=>{const on=r.includes(o.k);const off=o.k!=='all'&&!has(o.k);
-    return `<label class="bk-range-opt" style="${off?'opacity:.45;pointer-events:none':''}"><input type="checkbox" value="${esc(o.k)}" ${on?'checked':''} onchange="bkToggleRange('${esc(o.k)}')" ${off?'disabled':''}> ${esc(o.label)}</label>`;}).join('');}
+    return `<label class="bk-range-opt" style="${off?'opacity:.45;pointer-events:none':''}"><input type="checkbox" class="ck" value="${esc(o.k)}" ${on?'checked':''} onchange="bkToggleRange('${esc(o.k)}')" ${off?'disabled':''}> ${esc(o.label)}</label>`;}).join('');}
 function bkOpenClassMenu(e){if(bkClassDisabled())return;e.stopPropagation();const p=document.getElementById('bk_class_pop');const open=p&&p.style.display==='block';closeAllBkPops();if(p&&!open){p.style.display='block';const trig=p.previousElementSibling;if(trig&&trig.classList&&trig.classList.contains('bk-range-trigger'))trig.classList.add('open');}}
 function bkClassPick(v){bkClassSel(v);viewReload('settings');}
 function bkToggleRange(k){S._bkRanges=S._bkRanges||['all'];
@@ -8875,7 +8896,7 @@ function doArcArchive(){const st=bkState();if(!st.ranges.length){toast('请选�
   const rngTxt=st.ranges.map(k=>(BK_RANGES.find(r=>r.k===k)||{}).label).join('、');
   confirmModal('确认归档','将把【'+clsTxt+' · '+timeTxt+'】的「'+rngTxt+'」移出当前列表并存入归档库（可随时恢复）。确定继续？','run-arc-scope','danger');}
 function runArcScope(){closeModal();const st=bkState();const out=bkCollect(st);let n=0;
-  if(out.courses.length){out.courses.forEach(c=>{if(!c.archived){c.archived=true;c.sem=c.sem||(curSem()?curSem().id:'');c.arcName=archiveName(c.sem,c.cls,'教学进度',c.name);n++;}});}
+  if(out.courses.length){out.courses.forEach(c=>{if(!c.archived){c.archived=true;c.sem=c.sem||(curSem()?curSem().id:'');c.arcName=archiveName(c.sem,c.cls,'教学进度',c.name);n++;}});S.courseArchives=(S.courseArchives||[]).concat(S.courses.filter(c=>c.archived));S.courses=S.courses.filter(c=>!c.archived);}
   if(out.semesters.length){out.semesters.forEach(s=>{if(!s.archived){s.archived=true;if(s.current){const nx=S.semesters.find(x=>!x.archived&&x.id!==s.id);S.ttBySem=S.ttBySem||{};S.ttBySem[s.id]=S.timetable.slice();if(nx){S.semesters.forEach(x=>x.current=(x.id===nx.id));S.timetable=S.ttBySem[nx.id]?S.ttBySem[nx.id].slice():[];}else{S.semesters.forEach(x=>x.current=false);S.timetable=[];}syncSemSettings();}n++;}});}
   if(out.classes.length){const sem=curSem()?curSem().id:'';const semName=semNameOfId(sem);const clsNames=out.classes.map(c=>c.name).join('、');const obj={id:uid(),sem,semName,name:(out.classes.length>1?semName+'归档':semName+'-'+clsNames+'归档'),archivedAt:todayISO(),content:'follow',classes:[],students:[],violations:[],homeworks:[],answers:[],exams:[],plan:[],courses:[]};out.classes.forEach(c=>{const snap=snapshotFor(c.id,'follow');obj.classes.push({id:snap.classId,name:snap.className,count:snap.count});obj.students=obj.students.concat(snap.students);obj.violations=obj.violations.concat(snap.violations||[]);obj.homeworks=obj.homeworks.concat(snap.homeworks||[]);obj.answers=obj.answers.concat(snap.answers||[]);obj.plan=obj.plan.concat(snap.plan||[]);removeContentFor(c.id,'follow');});S.archives=upsertArc(S.archives,o=>o.sem,obj);n+=out.classes.length;}
   if(out.subjects.length){out.subjects.forEach(s=>{const exs=S.exams.filter(e=>e.subjectId===s.id);const gObj={id:uid(),subjectId:s.id,subjectName:s.name,archivedAt:todayISO(),sem:(st.time.mode==='sem'?st.time.sem:''),classId:ALL_CLASS,name:archiveName(st.time.mode==='sem'?st.time.sem:ALL_CLASS,ALL_CLASS,'成绩分析',s.name),exams:exs.slice(),auto:false};S.gradeArchives=upsertArc(S.gradeArchives,o=>o.sem+'\u0000'+o.subjectId+'\u0000'+o.classId,gObj);S.exams=S.exams.filter(e=>e.subjectId!==s.id);n++;});}
@@ -9750,7 +9771,7 @@ function doReset(){localStorage.removeItem(PREFIX+'seeded');for(const k in DEFAU
 /* ============ global backup / restore / reset ============ */
 function downloadText(name,text,type){const b=new Blob([text],{type:type||'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
 function exportAll(){const data=JSON.stringify(S);downloadText('工作E_全部资料_'+todayISO()+'.json',data,'application/json');toast('已导出全部资料（JSON 备份）');}
-function importAll(){const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const data=JSON.parse(rd.result);const oldIds=syncIdsSnapshot(S);Object.assign(S,data);S.examPoints=S.examPoints||[];DATA_COLLS.forEach(k=>{const cur=(S[k]||[]).filter(x=>x&&x.id).map(x=>x.id);(oldIds[k]||[]).forEach(oid=>{if(cur.indexOf(oid)<0)S._tomb[k]=(S._tomb[k]||[]).concat(oid);});});for(const k in S._tomb)S._tomb[k]=[...new Set(S._tomb[k])];save();router();toast('已导入全部资料');}catch(e){toast('文件解析失败，请选择导出的备份 JSON');}};rd.readAsText(f);};inp.click();}
+function importAll(){const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const data=JSON.parse(rd.result);const oldIds=syncIdsSnapshot(S);Object.assign(S,data);S.examPoints=S.examPoints||[];DATA_COLLS.forEach(k=>{const cur=(S[k]||[]).filter(x=>x&&x.id).map(x=>x.id);(oldIds[k]||[]).forEach(oid=>{if(cur.indexOf(oid)<0)S._tomb[k]=(S._tomb[k]||[]).concat(oid);});});for(const k in S._tomb)S._tomb[k]=[...new Set(S._tomb[k])];migrateTrueArchives();save();router();toast('已导入全部资料');}catch(e){toast('文件解析失败，请选择导出的备份 JSON');}};rd.readAsText(f);};inp.click();}
 function resetAllData(){localStorage.removeItem(PREFIX+'seeded');for(const k in DEFAULTS)localStorage.removeItem(PREFIX+k);UI_LOCAL_KEYS.forEach(k=>localStorage.removeItem(PREFIX+k));load();seed();save();applyTheme();router();toast('已清空并恢复为示例数据');}
 function confirmModal(title,bodyHtml,action,cls){openModal(title,`<p style="margin:0 0 12px;color:var(--text-2);font-size:14px">${bodyHtml}</p><div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">取消</button><button type="button" class="btn ${cls||''}" data-action="${action}">确认</button></div>`);}
 
@@ -9764,7 +9785,7 @@ function reloadCur(fb){const r=location.hash.slice(1);viewReload(VIEWS[r]?r:(fb|
 load();
 /* 一次性清理：旧版本会把「记录进度-未完成任务」自动写进教学待办（title 前缀【未完成·…】，src='unfinished'）。现改为不再写入，启动顺带清掉历史残留；幂等，无残留时不写盘以免触发云同步 */
 if((S.todos||[]).some(t=>t.src==='unfinished')){S.todos=(S.todos||[]).filter(t=>t.src!=='unfinished');save();}
-if(!S.seeded||S.seedVer!==SEED_VER){seed();}save();
+if(!S.seeded||S.seedVer!==SEED_VER){seed();migrateTrueArchives();}save();
 /* r117i：刷新/重开停留在当前页（不再强制回首页）——原 r106「启动清残留 hash」撤销，
    保留 location.hash 让 router 首渲直接恢复原视图；iOS 重开标签页恢复上次 URL 即为此行为。 */
 applyTheme();buildNav();maybeAutoReview();cleanupPendingSubs();
