@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1399</title>
+<title>工作E · v20260902-r1405</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1973,7 +1973,7 @@ function router(){
 
 /* ============ helpers ============ */
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800);}
-function emptyState(ic,txt,cls){return `<div class="empty${cls?(' '+cls):''}"><div class="em-ic">${ic}</div>${esc(txt)}</div>`;}
+function emptyState(ic,txt,cls){/* r1405：全应用空态统一渲染「空态托盘」，ic 参数废弃仅保留签名兼容 */return `<div class="empty${cls?(' '+cls):''}"><div class="em-ic">${iconSvg('空态托盘',32)}</div>${esc(txt)}</div>`;}
 function emptyStateCard(ic,txt){return emptyState(ic,txt);}
 function priTag(p){return `<span class="pri ${p}">${p}</span>`;}
 function clsDatalist(){return `<datalist id="cls_dl"><option value="全部班级">全部班级</option>${S.classes.filter(c=>!c.archived&&c.name!=='全部班级').map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('')}</datalist>`;}
@@ -2106,7 +2106,7 @@ function viewTeach(){
   const tabs=cats.map((c,i)=>`<button class="tab${i===idx?' active':''}" data-action="teach-tab" data-r="${c.r}"><span class="ic">${iconSvg(c.ic,24)}</span><span class="nm">${c.t}</span></button>`).join('');
   /* 鲁棒 try/catch：单个 panel 抛错只在该 panel 内显示错误，不影响兄弟 panel、不让整页空白 */
   function safeRender(fn,name){
-    try{const h=fn();return h||`<div class="empty">${esc(name)}：内容为空</div>`;}
+    try{const h=fn();return h||emptyState('',name+'：内容为空');}
     catch(e){return `<div class="empty" style="color:var(--danger);font-size:12px">${esc(name)}渲染失败：${esc((e&&e.message)||String(e))}</div>`;}
   }
   const bodies={todos:safeRender(viewTodos,'教学待办'),courses:safeRender(viewCourses,'教学进度'),notes:safeRender(viewNotes,'备课笔记'),reviews:safeRender(viewReviews,'每周复盘')};
@@ -3312,6 +3312,8 @@ function iconSvg(name,size){
   p['minus-circle']='<circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/>';
   /* r1352 课程弹层取消键候选3「开口叉」Feather x（2026-12-05 用户改选候选3，path 原样落库，禁止加工）：取消键全线换用（课程/课节/待办/班级/学生/考试/学生对比） */
   p['取消叉']='<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>';
+  /* r1405 全应用空态图标（用户从七批 84 个候选中选定第一批第 10 款「收纳托盘 inbox」，path 原样落库，禁止加工）：emptyState 统一渲染 */
+  p['空态托盘']='<path d="M22 12 h-6 l-2 3 h-4 l-2-3 H2"/><path d="M5 5 h14 l3 7 v7 a1 1 0 0 1 -1 1 H3 a1 1 0 0 1 -1-1 v-7 Z"/>';
   /* r1358 教学待办归档分组标题（用户各从六款候选中选定第 3 款，path 原样落库，禁止加工）：已完成=Lucide circle-check 开口圆环勾；未完成或放弃=同族开口圆环叉 */
   p['归档已完成']='<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>';
   p['归档未完成']='<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>';
@@ -3728,7 +3730,7 @@ function openStuStat(id,type){const s=stu(id);if(!s)return;const range=stuTimeRa
     const total=todo.length+cis.length;
     const summary=`<div class="statsq" style="margin-bottom:10px"><div class="sq"><div class="n ok">${total}</div><div class="l">处理次数</div></div></div>`;
     rows=mk(todo,'待办','var(--ok)','📌').concat(mk(cis,'沟通','var(--primary)','💬'));
-    openModal('处理 · '+esc(s.name),rows.length?summary+`<div class="timeline">${rows.join('')}</div>`:'<div class="empty"><div class="em-ic">📭</div>该时间范围内暂无待办与沟通</div>');
+    openModal('处理 · '+esc(s.name),rows.length?summary+`<div class="timeline">${rows.join('')}</div>`:'<div class="empty"><div class="em-ic">'+iconSvg('空态托盘',32)+'</div>该时间范围内暂无待办与沟通</div>');
     return;
   }
   else if(type==='ans'){
@@ -3739,11 +3741,11 @@ function openStuStat(id,type){const s=stu(id);if(!s)return;const range=stuTimeRa
     const summary=`<div class="statsq" style="margin-bottom:10px"><div class="sq"><div class="n ok">${total}</div><div class="l">答题次数</div></div><div class="sq"><div class="n ok">${correct}</div><div class="l">答对</div></div><div class="sq"><div class="n warn">${wrong}</div><div class="l">答错</div></div><div class="sq"><div class="n">${other}</div><div class="l">自定义</div></div></div>`;
     const resName=r=>r==='correct'?'答对':r==='wrong'?'答错':r==='other'?'自定义':'不答';
     rows=S.answers.filter(a=>a.studentId===id&&inRange(a.date,range)).map(a=>`<div class="rec"><div class="ic" style="background:${a.delta>=0?'var(--ok)':'var(--danger)'}">${iconSvg('答题',16)}</div><div class="rc-body"><div class="rc-title">${resName(a.result)}${a.note?'（'+esc(a.note)+'）':''}</div></div><div style="text-align:right"><div class="rc-date">${esc(a.date)}</div><div class="rc-delta" style="color:${a.delta>=0?'var(--ok)':'var(--danger)'}">${a.delta>0?'+':''}${a.delta} 分</div></div></div>`);
-    openModal('答题 · '+esc(s.name),rows.length?summary+`<div class="timeline">${rows.join('')}</div>`:'<div class="empty"><div class="em-ic">📭</div>该时间范围内暂无答题记录</div>');
+    openModal('答题 · '+esc(s.name),rows.length?summary+`<div class="timeline">${rows.join('')}</div>`:'<div class="empty"><div class="em-ic">'+iconSvg('空态托盘',32)+'</div>该时间范围内暂无答题记录</div>');
     return;
   }
   else{rows=S.answers.filter(a=>a.studentId===id&&a.result==='other'&&inRange(a.date,range)).map(a=>`<div class="rec"><div class="ic" style="background:var(--primary)">✨</div><div class="rc-body"><div class="rc-title">${esc(a.note||'自定义')}</div></div><div style="text-align:right"><div class="rc-date">${esc(a.date)}</div><div class="rc-delta" style="color:${a.delta>=0?'var(--ok)':'var(--danger)'}">${a.delta>0?'+':''}${a.delta} 分</div></div></div>`);}
-  openModal((labels[type]||'记录')+' · '+esc(s.name),rows.length?`<div class="timeline">${rows.join('')}</div>`:'<div class="empty"><div class="em-ic">📭</div>该时间范围内暂无此类记录</div>');}
+  openModal((labels[type]||'记录')+' · '+esc(s.name),rows.length?`<div class="timeline">${rows.join('')}</div>`:'<div class="empty"><div class="em-ic">'+iconSvg('空态托盘',32)+'</div>该时间范围内暂无此类记录</div>');}
 function openStuExam(id,eid){const s=stu(id);const e=S.exams.find(x=>x.id===eid);if(!s||!e)return;const sc=e.scores[s.name];const rank=examClassRank(e)[s.name];
   const sorted=Object.keys(e.scores).slice().sort((a,b)=>e.scores[b]-e.scores[a]);const idx=sorted.indexOf(s.name);const prevIdx=sorted.length-2;
   const prev=prevIdx>=0?sorted[prevIdx]:null;const delta=prev!=null?sc-e.scores[prev]:0;
@@ -3855,14 +3857,15 @@ function reviewOverlapHtml(rv){
 }
 function reviewCard(rv){
   const open=COL_OPEN['rev_'+rv.id]!==undefined?COL_OPEN['rev_'+rv.id]:REV_RECENT_OPEN.has(rv.id);
-  const body=`<p style="margin:4px 0;display:flex;align-items:flex-start;gap:8px"><strong style="flex:none"><span class="rdot dot-ok"></span>完成：</strong><span style="flex:1">${esc(rv.done||'—')}</span></p>
-    <p style="margin:4px 0;display:flex;align-items:flex-start;gap:8px"><strong style="flex:none"><span class="rdot dot-warn"></span>卡住：</strong><span style="flex:1">${esc(rv.stuck||'—')}</span></p>
-    <p style="margin:4px 0;display:flex;align-items:flex-start;gap:8px"><strong style="flex:none"><span class="rdot dot-pri"></span>下周改：</strong><span style="flex:1">${esc(rv.next||'—')}</span></p>
+  /* r1403：空区块整行不显示（原空值显示「—」） */
+  const body=`${rv.done?`<p style="margin:4px 0;display:flex;align-items:flex-start;gap:8px"><strong style="flex:none"><span class="rdot dot-ok"></span>完成：</strong><span style="flex:1">${esc(rv.done)}</span></p>`:''}
+    ${rv.stuck?`<p style="margin:4px 0;display:flex;align-items:flex-start;gap:8px"><strong style="flex:none"><span class="rdot dot-warn"></span>卡住：</strong><span style="flex:1">${esc(rv.stuck)}</span></p>`:''}
+    ${rv.next?`<p style="margin:4px 0;display:flex;align-items:flex-start;gap:8px"><strong style="flex:none"><span class="rdot dot-pri"></span>下周改：</strong><span style="flex:1">${esc(rv.next)}</span></p>`:''}
     ${rv.highlight?`<p style="margin:4px 0;display:flex;align-items:flex-start"><strong style="flex:none"><span class="rdot dot-gold"></span>高光：</strong><span>${esc(rv.highlight)}</span></p>`:''}
     ${rv.autoTasks!=null?reviewOverlapHtml(rv):''}`;
   return `<div class="card collapsible review-card" id="rev_${rv.id}" data-id="${rv.id}" style="margin-bottom:12px">
     <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;margin:0">
-      <span class="clickable" onclick="toggleCollapse('rev_${rv.id}')" style="cursor:pointer;display:flex;gap:8px;align-items:center;font-size:18px">${esc(rv.week)} <span class="chev ${open?'open':''}"></span></span>
+      <span class="clickable" onclick="toggleCollapse('rev_${rv.id}')" style="cursor:pointer;display:flex;gap:8px;align-items:center;font-size:18px">${esc(rv.week)}${(()=>{const wn=reviewWeekNo(rv);return wn?`<span style="font-size:13px;font-weight:400;color:var(--text-2);background:none;white-space:nowrap">第${wn}周</span>`:'';})()} <span class="chev ${open?'open':''}"></span></span>
       <div class="row-actions" style="opacity:1;margin:0;gap:12px"><button class="ic-btn-del" type="button" data-action="del-review" data-id="${rv.id}" title="删除" aria-label="删除">${iconSvg('x',10)}</button><button class="ic-btn" type="button" data-action="edit-review" data-id="${rv.id}" title="编辑" aria-label="编辑">${iconSvg('edit',10)}</button></div>
     </div>
     <div class="collapse-body" style="display:${open?'block':'none'};padding-top:8px">${body}</div></div>`;
@@ -3876,6 +3879,17 @@ function reviewGroupBlock(id, title, bodyHtml, defaultOpen){
     <div class="collapse-body" style="display:${open?'block':'none'};padding-top:10px">${bodyHtml}</div></div>`;
 }
 function reviewSemOf(rv){const ws=(rv.week||'').match(/(\d{4}-\d{2}-\d{2})/);return ws?semOfDate(ws[1]):null;}
+/* r1404：复盘周次徽标——按所属学期开始日算第 N 周（开学周=第1周，周一为首；学期前负数周/无学期不显示） */
+function reviewWeekNo(rv){const ds=(rv.week||'').match(/\d{4}-\d{2}-\d{2}/g);if(!ds||!ds.length)return null;
+  /* 周一可能在学期开始日前一天（开学周），扫描周内所有日期找归属学期 */
+  let sem=null,mon=ds[0];for(let i=0;i<ds.length;i++){const sm=semOfDate(ds[i]);if(sm){sem=sm;mon=ds[i];break;}}
+  if(!sem){/* 开学周兜底：周一在开始日前一天且周内有开始日（标签第二日期无年份抓不到） */
+    const f0=iso=>{const q=iso.split('-').map(Number);const d=new Date(q[0],q[1]-1,q[2]);d.setDate(d.getDate()-(d.getDay()+6)%7);return d;};
+    const m0=f0(ds[0]);sem=(S.semesters||[]).find(s=>{if(!s.start)return false;const b=f0(s.start);return !isNaN(b)&&b.getTime()===m0.getTime();});}
+  if(!sem||!sem.start)return null;
+  const f=iso=>{const q=iso.split('-').map(Number);const d=new Date(q[0],q[1]-1,q[2]);d.setDate(d.getDate()-(d.getDay()+6)%7);return d;};
+  const a=f(mon),b=f(sem.start);if(isNaN(b))return null;
+  const n=Math.floor((a-b)/604800000)+1;return n>=1?n:null;}
 function viewReviews(){
   if(!S.reviews.length)return `<div class="page-head" style="margin:0 0 16px"><h1>每周复盘</h1><p>这周上了什么、卡在哪、下周怎么调。</p></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:16px">
@@ -4361,7 +4375,7 @@ function openSubjStuHistory(name,sidOverride){
     rows.push({e,sc,rk,delta,arrow,col,
       html:`<tr data-score="${sc}" data-rank="${rk!=null?rk:''}" data-delta="${delta}" data-date="${e.date}"><td style="text-align:left;white-space:normal;word-break:break-all">${esc(e.name)}</td><td style="text-align:center"><b>${sc}</b></td><td style="text-align:center">${rk!=null?rk:'—'}</td><td style="text-align:center;color:${col}">${arrow}</td><td style="color:var(--text-2);white-space:nowrap;font-size:9px">${esc(e.date)}</td></tr>`});
   }
-  if(!rows.length){openModal(name+' · '+sub.name+' · 历次成绩','<div class="empty"><div class="em-ic">📭</div>该科目暂无 '+esc(name)+' 的成绩</div>');return;}
+  if(!rows.length){openModal(name+' · '+sub.name+' · 历次成绩','<div class="empty"><div class="em-ic">'+iconSvg('空态托盘',32)+'</div>该科目暂无 '+esc(name)+' 的成绩</div>');return;}
   /* 排序：按 _historySort 切（name/score/rank/delta/date），默认 date desc */
   const st=_historySort;
   rows.sort((a,b)=>{
@@ -5351,7 +5365,7 @@ function gradeMgmtHtml(){
   const ONE_YEAR=365*86400000;const _nowT=Date.now();
   const isOld=e=>{const t=new Date(e.date).getTime();return !isNaN(t)&&(_nowT-t>=ONE_YEAR);};
   const recent=exams.filter(e=>!isOld(e));const older=exams.filter(e=>isOld(e));
-  const recentRows=recent.length?recent.map(rowHtml).join(''):(exams.length?'<div class="sub" style="margin:0 16px;padding:11px 0;color:var(--text-2)">近一年暂无考试</div>':'<div class="empty"><div class="em-ic">📋</div>还没有成绩，点上方「新增」录入第一场考试</div>');
+  const recentRows=recent.length?recent.map(rowHtml).join(''):(exams.length?'<div class="sub" style="margin:0 16px;padding:11px 0;color:var(--text-2)">近一年暂无考试</div>':'<div class="empty"><div class="em-ic">'+iconSvg('空态托盘',32)+'</div>还没有成绩，点上方「新增」录入第一场考试</div>');
   const olderRows=older.map(rowHtml).join('');
   const olderOpen=!!GRADE_IE_MODE;
   const olderBlock=older.length?`<div class="collapsible" id="grade_old" style="margin-top:8px"><div class="section-title clickable" onclick="toggleCollapse('grade_old')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:inline-flex;align-items:center;gap:8px"><span style="display:inline-flex;color:var(--text-2)">${iconSvg('一年前',22)}</span>一年前（${older.length}）</span><span class="chev ${olderOpen?'open':''}"></span></div><div class="collapse-body" style="${olderOpen?'':'display:none'}"><div class="timeline">${olderRows}</div></div></div>`:'';
@@ -5627,7 +5641,7 @@ function gradeRankMatrix(exams){
     <table style="margin-top:8px"><thead>${header}</thead><tbody>${rows}</tbody></table></div>`;
 }
 function openProgTop(dir){const list=dir==='up'?_topUp:_topDown;const title=dir==='up'?'进步最大 · Top 10':'退步最大 · Top 10';
-  if(!list.length){openModal(title,'<div class="empty"><div class="em-ic">📭</div>暂无符合条件的记录</div>',290);return;}
+  if(!list.length){openModal(title,'<div class="empty"><div class="em-ic">'+iconSvg('空态托盘',32)+'</div>暂无符合条件的记录</div>',290);return;}
   const html=list.map(x=>`<div class="rec" data-action="real-prog-detail" data-name="${esc(x.n)}" data-score="${x.s}" data-delta="${x.d}" data-dir="${dir}" style="cursor:pointer;align-items:center;display:flex;gap:10px">
     <div style="flex:0 0 50px;width:50px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.n)}</div>
     <div style="flex:1;min-width:0;font-weight:600;color:${dir==='up'?'var(--ok)':'var(--danger)'}"><span>${dir==='up'?'▲':'▼'}</span> ${dir==='up'?'进步':'退步'} ${x.d>0?'+'+x.d:x.d}</div>
@@ -5695,31 +5709,31 @@ function gradeSubjStatNames(type){
   const scopeLbl=S._gradeEvent?(evTitle(gradeEventById(S._gradeEvent))||''):'全部考试';
   if(type==='fail'){const _lo=Math.round(_fs*0.6);const list=recs.filter(x=>x.sc<_lo).sort((a,b)=>byNameExam(a,b));
     const html=list.map(rowHtml).join('');
-    openModal((sub?sub.name+' · ':'')+'不及格（<'+_lo+'）· '+esc(scopeLbl),list.length?`<div class="timeline">${html}</div>`:'<div class="empty"><div class="em-ic">📭</div>没有符合条件的学生</div>',290);}
+    openModal((sub?sub.name+' · ':'')+'不及格（<'+_lo+'）· '+esc(scopeLbl),list.length?`<div class="timeline">${html}</div>`:'<div class="empty"><div class="em-ic">'+iconSvg('空态托盘',32)+'</div>没有符合条件的学生</div>',290);}
   else{const _hi=Math.round(_fs*0.8);const list=recs.filter(x=>x.sc>=_hi).sort((a,b)=>byNameExam(a,b));
     const html=list.map(rowHtml).join('');
-    openModal((sub?sub.name+' · ':'')+'优秀（≥'+_hi+'）· '+esc(scopeLbl),list.length?`<div class="timeline">${html}</div>`:'<div class="empty"><div class="em-ic">📭</div>没有符合条件的学生</div>',290);}
+    openModal((sub?sub.name+' · ':'')+'优秀（≥'+_hi+'）· '+esc(scopeLbl),list.length?`<div class="timeline">${html}</div>`:'<div class="empty"><div class="em-ic">'+iconSvg('空态托盘',32)+'</div>没有符合条件的学生</div>',290);}
 }
 function gradeStatNames(eid,type){const e=S.exams.find(x=>x.id===eid);if(!e)return;const f=gradeClassFilter();  const names=Object.keys(e.scores).filter(n=>!f||f.has(n));let list=[],title='';
   if(type==='avg'){const avg=names.length?names.reduce((a,n)=>a+e.scores[n],0)/names.length:0;title='平均分 '+avg.toFixed(1);list=names.slice().sort((a,b)=>e.scores[b]-e.scores[a]).map(n=>`<div class="rec"><div class="rc-body"><div class="rc-title">${esc(n)}</div></div><div style="text-align:right"><div class="rc-delta">${e.scores[n]}</div></div></div>`);}
   else if(type==='fail'){const _fs=fullScore(examStage(e),subjName(S._gradeSub));const _lo=Math.round(_fs*0.6);title='不及格人数（<'+_lo+'）';list=names.filter(n=>e.scores[n]<_lo).map(n=>`<div class="rec"><div class="rc-body"><div class="rc-title">${esc(n)}</div></div><div style="text-align:right"><div class="rc-delta" style="color:var(--danger)">${e.scores[n]}</div></div></div>`);}
   else if(type==='below70'){title='70分以下人数';list=names.filter(n=>e.scores[n]<70).map(n=>`<div class="rec"><div class="rc-body"><div class="rc-title">${esc(n)}</div></div><div style="text-align:right"><div class="rc-delta" style="color:var(--warn)">${e.scores[n]}</div></div></div>`);}
   else{const _fs=fullScore(examStage(e),subjName(S._gradeSub));const _hi=Math.round(_fs*0.8);title='优秀人数（≥'+_hi+'）';list=names.filter(n=>e.scores[n]>=_hi).map(n=>`<div class="rec"><div class="rc-body"><div class="rc-title">${esc(n)}</div></div><div style="text-align:right"><div class="rc-delta" style="color:var(--ok)">${e.scores[n]}</div></div></div>`);}
-  openModal(title,list.length?`<div class="timeline">${list.join('')}</div>`:'<div class="empty"><div class="em-ic">📭</div>没有符合条件的学生</div>');}
+  openModal(title,list.length?`<div class="timeline">${list.join('')}</div>`:'<div class="empty"><div class="em-ic">'+iconSvg('空态托盘',32)+'</div>没有符合条件的学生</div>');}
 function gradeEventStatNames(evId,type){
   const ev=gradeEventById(evId);if(!ev)return;
   /* r1201：选了具体科目只列该科目（_gradeSubCol，''=全部科目） */
   const subSel=S._gradeSubCol||'';
   const exs=ev.exams.filter(e=>(!subSel||e.subjectId===subSel)&&examClsOk(e));
   const f=gradeClassFilter();const names=new Set();exs.forEach(e=>Object.keys(e.scores).forEach(n=>{if(!f||f.has(n))names.add(n);}));
-  if(!names.size){openModal(type==='fail'?'未及格':'优秀','<div class="empty"><div class="em-ic">📭</div>没有成绩数据</div>');return;}
+  if(!names.size){openModal(type==='fail'?'未及格':'优秀','<div class="empty"><div class="em-ic">'+iconSvg('空态托盘',32)+'</div>没有成绩数据</div>');return;}
   /* r1200：逐条成绩明细，阈值按各科满分（与方块人数同口径）；行=姓名-考试-科目-分数 */
   const recs=[];names.forEach(n=>exs.forEach(e=>{const sc=e.scores[n];if(sc==null)return;const _fs=fullScore(examStage(e),subjName(e.subjectId));recs.push({n,e,sc,hi:Math.round(_fs*0.8),lo:Math.round(_fs*0.6)});}));
   const rows=(type==='fail'?recs.filter(r=>r.sc<r.lo):recs.filter(r=>r.sc>=r.hi))
     .sort((a,b)=>a.n.localeCompare(b.n,'zh')||a.e.date.localeCompare(b.e.date)||b.sc-a.sc);
   const rowHtml=o=>`<div class="rec" style="display:flex;align-items:center;gap:8px"><div style="flex:0 0 50px;width:50px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.n)}</div><div style="flex:1;min-width:0;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.e.name||'')}</div><div style="flex:0 0 40px;width:40px;text-align:center;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(subjName(o.e.subjectId)||'')}</div><div style="flex:0 0 40px;width:40px;text-align:center;font-weight:600;color:${type==='fail'?'var(--danger)':'var(--ok)'}">${o.sc}</div></div>`;
   const title=(type==='fail'?'未及格':'优秀')+(subSel?' · '+esc(subjName(subSel)||''):'')+' · '+esc(ev.name||'');
-  openModal(title,rows.length?`<div class="timeline">${rows.map(rowHtml).join('')}</div>`:'<div class="empty"><div class="em-ic">📭</div>没有符合条件的学生</div>',290);}
+  openModal(title,rows.length?`<div class="timeline">${rows.map(rowHtml).join('')}</div>`:'<div class="empty"><div class="em-ic">'+iconSvg('空态托盘',32)+'</div>没有符合条件的学生</div>',290);}
 function editScore(eid,name){const e=S.exams.find(x=>x.id===eid);if(!e)return;const cur=e.scores[name];
   openModal('修改成绩 · '+esc(name),`<form data-form="edit-score" data-eid="${eid}" data-name="${esc(name)}">
   ${field('分数','<input type="number" name="sc" value="'+(cur!=null?cur:'')+'">')}
@@ -7128,12 +7142,6 @@ function initTagInput(){const wrap=document.getElementById('tag_input_wrap');if(
   render();}
 function isoOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function weekRange(){const now=new Date();const wd=(now.getDay()+6)%7;const mon=new Date(now);mon.setDate(now.getDate()-wd);const sun=new Date(mon);sun.setDate(mon.getDate()+6);return {f:isoOf(mon),t:isoOf(sun)};}
-function reviewWeekSummary(){const {f,t}=weekRange();
-  const taught=[...new Set(S.timetable.map(x=>esc(x.subject)+'·'+classNameOf(x.classId)))].filter(Boolean);
-  const donePlan=S.plan.filter(p=>p.done&&p.doneDate>=f&&p.doneDate<=t).map(p=>p.title);
-  const doneTasks=S.todos.filter(x=>x.status==='done'&&x.doneDate>=f&&x.doneDate<=t).map(x=>x.title);
-  const exams=S.exams.filter(e=>e.date>=f&&e.date<=t).map(e=>e.name);
-  return `本周上课：${taught.length?taught.join('、'):'（课表为空）'}\n完成教学任务：${donePlan.length?donePlan.join('、'):'（本周无标记完成的教学任务）'}\n完成待办：${doneTasks.length?doneTasks.slice(0,20).join('、'):'（本周无已完成待办）'}\n完成考试：${exams.length?exams.join('、'):'（本周无考试）'}`;}
 function weekMondayISO(){return weekRange().f;}
 function weekLabel(mon){const p=mon.split('-').map(Number);const e=new Date(p[0],p[1]-1,p[2]+6);return mon+' ~ '+isoOf(e);}
 /* 计算「学期内」应自动生成的周区间：仅在学期范围内生成；
@@ -7246,11 +7254,11 @@ function viewReview(id){
   const delItem=isNew?'':`<div class="note-edit-menu-item" data-action="review-edit-del" data-id="${esc(r.id)}">${iconSvg('trash',16)}<span>删除</span></div>`;
   const autoBlock=(r.autoTasks!=null)?`<div class="rv-auto">
       <div class="rv-auto-head"><span class="t">${iconSvg('系统汇总',18)}系统汇总</span><span class="s">本周自动生成 · 可编辑</span></div>
-      <div class="rv-block"><div class="rv-label">${iconSvg('本周进度',18)}本周进度</div><textarea class="rv-input" id="rv_autoTasks" rows="2">${esc(r.autoTasks||'')}</textarea></div>
       <div class="rv-block"><div class="rv-label">${iconSvg('教学进度',18)}教学进度</div><textarea class="rv-input" id="rv_autoProgress" rows="2">${esc(r.autoProgress||'')}</textarea></div>
+      <div class="rv-block"><div class="rv-label">${iconSvg('本周进度',18)}本周进度</div><textarea class="rv-input" id="rv_autoTasks" rows="2">${esc(r.autoTasks||'')}</textarea></div>
       <div class="rv-block"><div class="rv-label">${iconSvg('完成待办',18)}完成待办</div><textarea class="rv-input" id="rv_autoTodos" rows="1">${esc(r.autoTodos||'')}</textarea></div>
-      <div class="rv-block"><div class="rv-label">${iconSvg('备课笔记',18)}备课笔记</div><textarea class="rv-input" id="rv_autoNotes" rows="1">${esc(r.autoNotes||'')}</textarea></div>
-      <div class="rv-block last"><div class="rv-label">${iconSvg('考试汇总',18)}考试汇总</div><textarea class="rv-input" id="rv_autoExams" rows="1">${esc(r.autoExams||'')}</textarea></div>
+      <div class="rv-block"><div class="rv-label">${iconSvg('考试汇总',18)}考试汇总</div><textarea class="rv-input" id="rv_autoExams" rows="1">${esc(r.autoExams||'')}</textarea></div>
+      <div class="rv-block last"><div class="rv-label">${iconSvg('备课笔记',18)}备课笔记</div><textarea class="rv-input" id="rv_autoNotes" rows="1">${esc(r.autoNotes||'')}</textarea></div>
     </div>`:'';
   return `<div class="review-edit-page">
     <div class="note-edit-bar">
@@ -7263,7 +7271,7 @@ function viewReview(id){
     <div class="note-edit-menu" id="review_edit_menu" style="display:none">${delItem}</div>
     <div class="review-edit-body">
       <input class="ne-title" id="rv_week" placeholder="2026-08-10 ~ 08-16" value="${esc(isNew?defWeek:(r.week||''))}">
-      <div class="rv-sec"><div class="rv-label"><span class="rdot dot-ok"></span>完成</div><textarea class="rv-input" id="rv_done" rows="2">${esc(isNew?reviewWeekSummary():(r.done||''))}</textarea></div>
+      <div class="rv-sec"><div class="rv-label"><span class="rdot dot-ok"></span>完成</div><textarea class="rv-input" id="rv_done" rows="2">${esc(r.done||'')}</textarea></div>
       <div class="rv-sec"><div class="rv-label"><span class="rdot dot-warn"></span>卡住</div><textarea class="rv-input" id="rv_stuck" rows="2">${esc(r.stuck||'')}</textarea></div>
       <div class="rv-sec"><div class="rv-label"><span class="rdot dot-pri"></span>下周改</div><textarea class="rv-input" id="rv_next" rows="2">${esc(r.next||'')}</textarea></div>
       <div class="rv-sec last"><div class="rv-label"><span class="rdot dot-gold"></span>高光</div><input class="rv-input" id="rv_highlight" value="${esc(r.highlight||'')}"></div>
@@ -7285,6 +7293,7 @@ function saveReviewEdit(){_editLeaveAt=Date.now();
     r._at=Date.now();}}
   else{S.reviews.push({id:uid(),...o,_at:Date.now()});foldAutoIntoManual(reviewDate(o));}
   save();location.hash=_reviewFrom;toast('已保存');}
+function reviewEditCancel(){_editLeaveAt=Date.now();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();location.hash=_reviewFrom||'reviews';} /* r1402：取消=不保存返回 */
 function reviewEditToggleMenu(){const m=document.getElementById('review_edit_menu');if(m)m.style.display=m.style.display==='none'?'block':'none';}
 function reviewEditDelete(id){S.reviews=S.reviews.filter(y=>y.id!==id);save();_editLeaveAt=Date.now();location.hash=_reviewFrom;toast('已删除');}
 function modalClass(id){const c=cls(id)||{};
@@ -7749,7 +7758,7 @@ document.body.addEventListener('click',e=>{
   else if(a==='note-menu'){noteEditToggleMenu();}
   else if(a==='note-edit-del'){noteEditDelete(id);}
   else if(a==='review-back'){saveReviewEdit();}
-  else if(a==='review-done'){noteEditDone();}
+  else if(a==='review-done'){reviewEditCancel();}
   else if(a==='review-menu'){reviewEditToggleMenu();}
   else if(a==='review-edit-del'){reviewEditDelete(id);}
   else if(a==='del-note'){S.notes=S.notes.filter(y=>y.id!==id);save();if(!reloadPanelInHub('notes'))viewReload('notes');}
