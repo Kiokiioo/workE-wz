@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1395</title>
+<title>工作E · v20260902-r1399</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -437,6 +437,8 @@ th{color:var(--text-2);font-weight:600;font-size:13px}
 .score-fixed{table-layout:auto;width:max-content!important;margin-left:16px;margin-right:16px} /* r1388：auto 布局列宽=最小宽随内容变宽；横向内缩改表 margin（容器去 padding，保 sticky 贴边无残影） */
 .score-fixed th,.score-fixed td{padding:10px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .score-fixed th,.score-fixed td{border-bottom:1px dashed var(--border)} /* r1390：灰线改虚线（与课表 tt-table 同款） */
+.g-lcover{position:sticky;left:0;top:0;display:block;width:16px;height:0;z-index:5;pointer-events:none} /* r1397：左滑残影盖片——钉在滚动容器左缘，遮住 0~16px 滑过内容 */
+.g-lcover::before{content:"";position:absolute;left:0;top:0;width:16px;height:200vh;background:var(--surface)}
 .score-fixed.score-center th,.score-fixed.score-center td{text-align:center}
 .score-fixed col.c-cls{width:52px} /* r1388：65→52（11px 内容收紧） */
 .score-fixed col.c-name{width:50px} /* r1389：60→50（最小宽，长名仍随内容撑宽） */
@@ -445,7 +447,7 @@ th{color:var(--text-2);font-weight:600;font-size:13px}
 .score-fixed col.c-total{width:80px}
 .score-fixed col.c-trk{width:40px} /* r1388：60→40（用户拍板） */
 /* r1388：学生列固定首列（左对齐、sticky 白底）；班级内容 11px（居中由 score-center 继承）；排名/进退内容 11px */
-.score-fixed th.c-name,.score-fixed td.c-name{position:sticky;left:0;z-index:2;background:var(--surface);text-align:left}
+.score-fixed th.c-name,.score-fixed td.c-name{position:sticky;left:16px;z-index:2;background:var(--surface);text-align:left} /* r1397：左滑也保持 16px 间距 */
 .score-fixed td.c-cls{font-size:11px}
 .score-fixed td.c-rk,.score-fixed td.c-trk,.score-fixed td.c-ark,.score-fixed td.c-jb{font-size:11px}
 /* 科目视图（历次考试）：考试名 / 进退步 / 均分 列宽 */
@@ -1646,6 +1648,7 @@ function save(){
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const shiftDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const shiftMonths=n=>{const d=new Date();d.setMonth(d.getMonth()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 /* 归档/备份的范围维度；教学待办/备课笔记/每周复盘 不受班级限制（选中后班级自动空白） */
 const BK_RANGES=[{k:'all',label:'全部内容'},{k:'progress',label:'教学进度'},{k:'follow',label:'学情跟进'},{k:'grades',label:'成绩统计'},{k:'sem',label:'学期设置'},{k:'todo',label:'教学待办'},{k:'note',label:'备课笔记'},{k:'review',label:'每周复盘'}];
 const BK_CLASS_FREE=['todo','note','review'];
@@ -4126,8 +4129,8 @@ function gradeScoreHtml(ev){
   /* r86：长按绑定「姓名 / 分数 / 总分」三处；整行 <tr> 不绑（防左右滑误触）。
      班级/单科排名/总排名 格保持无长按。 */
   return `<div class="card" style="padding:0"><div style="padding:16px 16px 8px"><div class="section-title" style="padding:0;display:flex;align-items:center;gap:4px"><span style="color:#5b6675;display:inline-flex">${iconSvg('网格汇总',22)}</span><span>${esc(ev.name)} · 成绩汇总${hint}</span><input type="checkbox" class="sw warn-sw" ${belowAvgOn()?'checked':''} onchange="toggleBelowAvg(this.checked)" onclick="event.stopPropagation()" aria-label="低于班级均分橙色标记"></div></div>
-    <div id="scoreHScroll" class="g-top-hscroll" style="display:none;position:sticky;top:0;z-index:10;background:var(--surface);padding:6px 16px;border-bottom:1px dashed var(--border);box-shadow:0 1px 0 rgba(0,0,0,.02)"><div class="g-hscroll-bar" style="height:6px;background:var(--bg-2);border-radius:3px;position:relative;cursor:pointer;overflow:hidden"><div class="g-hscroll-thumb" style="position:absolute;top:0;left:0;height:100%;width:30%;background:var(--primary);border-radius:3px;min-width:32px;will-change:transform"></div></div></div>
-    <div id="scoreScroll" style="padding:0 0 16px;overflow-x:auto;overflow-y:visible">
+    <div id="scoreHScroll" class="g-top-hscroll" style="display:none;position:sticky;top:0;z-index:10;background:var(--surface);padding:6px 16px;box-shadow:0 1px 0 rgba(0,0,0,.02)"><div class="g-hscroll-bar" style="height:6px;background:var(--bg-2);border-radius:3px;position:relative;cursor:pointer;overflow:hidden"><div class="g-hscroll-thumb" style="position:absolute;top:0;left:0;height:100%;width:30%;background:var(--primary);border-radius:3px;min-width:32px;will-change:transform"></div></div></div>
+    <div id="scoreScroll" style="padding:0 0 16px;overflow-x:auto;overflow-y:visible"><i class="g-lcover"></i>
       <table class="score-fixed score-center" style="margin-top:8px">${cols}<thead>${header}</thead><tbody>${rows}</tbody></table>
     </div></div>`;
 }
@@ -4246,8 +4249,8 @@ function gradeSubjectHtml(ev){
      该条 bar 跟随 subjScroll 的 scrollLeft 同步更新，thumb 拖拽后亦同步写入 scrollLeft；
      overflow 不溢出时不显示（hidden via attachTopHScroll）。 */
   return `<div class="card" style="padding:0"><div style="padding:16px 16px 8px"><div class="section-title" style="padding:0;display:flex;align-items:center;gap:6px"><span style="color:#5b6675;display:inline-flex">${iconSvg('单科折线',22)}</span><span>${esc(ev.name)} · ${esc(sub.name)} · ${esc(classNameOf(S._gradeClass)||'全部班级')} 成绩</span><input type="checkbox" class="sw warn-sw" ${belowAvgOn()?'checked':''} onchange="toggleBelowAvg(this.checked)" onclick="event.stopPropagation()" aria-label="低于班级均分橙色标记"></div></div>
-    <div id="subjHScroll" class="g-top-hscroll" style="display:none;position:sticky;top:0;z-index:10;background:var(--surface);padding:6px 16px;border-bottom:1px dashed var(--border);box-shadow:0 1px 0 rgba(0,0,0,.02)"><div class="g-hscroll-bar" style="height:6px;background:var(--bg-2);border-radius:3px;position:relative;cursor:pointer;overflow:hidden"><div class="g-hscroll-thumb" style="position:absolute;top:0;left:0;height:100%;width:30%;background:var(--primary);border-radius:3px;min-width:32px;will-change:transform"></div></div></div>
-    <div id="subjScroll" style="padding:0 0 16px;overflow-x:auto;overflow-y:visible">
+    <div id="subjHScroll" class="g-top-hscroll" style="display:none;position:sticky;top:0;z-index:10;background:var(--surface);padding:6px 16px;box-shadow:0 1px 0 rgba(0,0,0,.02)"><div class="g-hscroll-bar" style="height:6px;background:var(--bg-2);border-radius:3px;position:relative;cursor:pointer;overflow:hidden"><div class="g-hscroll-thumb" style="position:absolute;top:0;left:0;height:100%;width:30%;background:var(--primary);border-radius:3px;min-width:32px;will-change:transform"></div></div></div>
+    <div id="subjScroll" style="padding:0 0 16px;overflow-x:auto;overflow-y:visible"><i class="g-lcover"></i>
       <table class="score-fixed score-center" style="margin-top:8px">${cols}<thead>${header}</thead><tbody>${rows}</tbody></table>
     </div></div>`;
 }
@@ -6819,7 +6822,7 @@ function planAddSubjPick(v){const f=document.querySelector('form[data-form="plan
 function modalSemester(id){const s=id?S.semesters.find(x=>x.id===id):{};
   openModal(id?'编辑学期':'新增学期',`<form data-form="semester" data-id="${id||''}">
   ${field('学期名称','<input name="name" value="'+esc(s.name||'')+'" placeholder="如 2026秋季学期">')}
-  <div style="display:flex;gap:12px;margin-bottom:13px"><div class="field" style="flex:1;min-width:0;margin-bottom:0"><label>开始</label><input type="date" name="start" value="'+(s.start||todayISO())+'"></div><div class="field" style="flex:1;min-width:0;margin-bottom:0"><label>结束</label><input type="date" name="end" value="'+(s.end||shiftDays(150))+'"></div></div>
+  <div style="display:flex;gap:12px;margin-bottom:13px"><div class="field" style="flex:1;min-width:0;margin-bottom:0"><label>开始</label><input type="date" name="start" value="${s.start||todayISO()}"></div><div class="field" style="flex:1;min-width:0;margin-bottom:0"><label>结束</label><input type="date" name="end" value="${s.end||shiftMonths(4)}"></div></div>
   <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:14px"><button type="button" class="btn" onclick="closeModal()" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center" aria-label="取消">${iconSvg('取消叉',22)}</button><button type="submit" class="btn primary" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center" aria-label="${id?'保存学期':'新增学期'}">${iconSvg('保存勾',22)}</button></div></form>`);}
 
 /* ============ modal ============ */
@@ -7159,11 +7162,16 @@ function autoReviewData(wFrom,wTo){
   const plan=S.plan||[];
   /* r1214：本周进度=本周内完成（doneDate 落在本周）的进度，按班级分组标注；班级按 classes 管理顺序 */
   const inWk=d=>d&&wFrom&&d>=wFrom&&d<=wTo;
-  const doneWk=plan.filter(p=>p.done&&inWk(p.doneDate));
+  /* r1396：完成统计兼容双模型——r1336 起勾选完成写 doneClasses/doneDates（逐班日期），旧 p.done/p.doneDate 仅遗留数据；两者都计入本周进度 */
+  const doneWk=[];
+  plan.forEach(p=>{
+    if(p.doneDates){Object.keys(p.doneDates).forEach(cid=>{const d=p.doneDates[cid];if(inWk(d))doneWk.push({classId:cid,title:p.title});});}
+    else if(p.done&&inWk(p.doneDate))doneWk.push({classId:p.classId,title:p.title});
+  });
   let tasks;
   if(doneWk.length){
     const byCls={};
-    doneWk.forEach(p=>{const c=cls(p.classId);const k=(c&&c.name)||'未分班';(byCls[k]=byCls[k]||[]).push(p.title);});
+    doneWk.forEach(it=>{const c=cls(it.classId);const k=(c&&c.name)||'未分班';(byCls[k]=byCls[k]||[]).push(it.title);});
     /* r1218：分组排序与班级卡片一致——年级(一~九)→班级名拼音；未分班排最后 */
     const GORD={'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
     const cmeta={};(S.classes||[]).forEach(c=>{cmeta[c.name]=c;});
