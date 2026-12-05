@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1410</title>
+<title>工作E · v20260902-r1411</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1266,7 +1266,7 @@ input.ck:checked{background:var(--primary);border-color:var(--primary)}
 input.ck:checked::after{content:'';position:absolute;left:0;top:0;right:0;bottom:0;width:auto;height:auto;border:none;transform:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 11.85l3.8 3.8L17.5 8.35'/%3E%3C/svg%3E") no-repeat center/13px 13px}
 .bk-range-opt input.ck{margin:0 8px 0 0}
 /* r1410 归档行图标按键：28px ghost 圆键（恢复=loop / 导出=upload / 删除=trash） */
-.ick{width:28px;height:28px;border-radius:50%;border:none;background:transparent;display:inline-flex;align-items:center;justify-content:center;color:var(--text-2);flex:none;transition:.15s;cursor:pointer;padding:0}
+.ick{width:20px;height:20px;border-radius:50%;border:none;background:transparent;display:inline-flex;align-items:center;justify-content:center;color:var(--text-2);flex:none;transition:.15s;cursor:pointer;padding:0}
 .ick:hover{background:var(--surface-2);color:var(--text)}
 .ick.danger{color:rgba(224,83,61,.65)}
 .ick.danger:hover{color:var(--danger);background:rgba(224,83,61,.1)}
@@ -3072,7 +3072,7 @@ function stuClassView(){
   if(archived.length){
     const hc=archived.map(c=>{const n=S.students.filter(s=>s.classId===c.id).length;return `
     <div class="sch-row"><div><strong style="line-height:1">${esc(clsArcName(c))}</strong> <span class="sch-chip semarc-info">${n} 名学生（已归档）</span></div>
-    <div style="display:flex;gap:4px;align-items:center">
+    <div style="display:flex;gap:8px;align-items:center">
       <button class="ick" data-action="restore-class" data-id="${c.id}" title="恢复">${iconSvg('loop',15)}</button>
       <button class="ick danger" data-action="del-class" data-id="${c.id}" title="删除">${iconSvg('trash',15)}</button></div></div>`;}).join('');
     hist=`<div class="card collapsible" id="hist_classes" style="margin-top:16px">
@@ -6235,9 +6235,9 @@ function viewSettings(){
     }
   }
   const ttMatrix=ttMatrixHtml();const ttCards=ttCardsHtml();
-  const classTrueArcRows=(S.classArchives||[]).map(c=>{const n=S.students.filter(s=>s.classId===c.id).length;return '<div class="sch-row"><div><strong style="line-height:1">'+esc(clsArcName(c))+'</strong> <span class="sch-chip semarc-info">'+n+' 名学生（已归档）</span></div><div style="display:flex;gap:4px;align-items:center"><button class="ick" data-action="restore-class" data-id="'+c.id+'" title="恢复">'+iconSvg('loop',15)+'</button><button class="ick danger" data-action="del-class" data-id="'+c.id+'" title="删除">'+iconSvg('trash',15)+'</button></div></div>';}).join('');
+  const classTrueArcRows=(S.classArchives||[]).map(c=>{const n=S.students.filter(s=>s.classId===c.id).length;return '<div class="sch-row"><div><strong style="line-height:1">'+esc(clsArcName(c))+'</strong> <span class="sch-chip semarc-info">'+n+' 名学生（已归档）</span></div><div style="display:flex;gap:8px;align-items:center"><button class="ick" data-action="restore-class" data-id="'+c.id+'" title="恢复">'+iconSvg('loop',15)+'</button><button class="ick danger" data-action="del-class" data-id="'+c.id+'" title="删除">'+iconSvg('trash',15)+'</button></div></div>';}).join('');
   const arcRows=(S.archives||[]).map(a=>{const clsList=classArcList(a);return `<div class="sch-row"><div><strong style="line-height:1">${esc(classArcName(a))}</strong> ${a.auto?'<span class="sch-chip" style="background:var(--primary-soft);color:var(--primary)">自动</span>':''} ${clsList?'<span class="sch-chip semarc-info">'+esc(clsList)+'</span>':''}</div>
-    <div style="display:flex;gap:4px;align-items:center"><button class="ick" data-action="res-arc" data-id="${a.id}" title="恢复">${iconSvg('loop',15)}</button>
+    <div style="display:flex;gap:8px;align-items:center"><button class="ick" data-action="res-arc" data-id="${a.id}" title="恢复">${iconSvg('loop',15)}</button>
     <button class="ick" data-action="exp-arc" data-id="${a.id}" title="导出">${iconSvg('upload',15)}</button>
     <button class="ick danger" data-action="del-arc" data-id="${a.id}" title="删除">${iconSvg('trash',15)}</button></div></div>`;}).join('');
   const gArc=(S.gradeArchives=S.gradeArchives||[]);
@@ -6246,11 +6246,11 @@ function viewSettings(){
   const teachCount=(S.courseArchives||[]).length;
   const semA=(S.semArchives=S.semArchives||[]);
   const semArcRows=semA.length?semA.map(a=>`<div class="sch-row"><div><strong style="line-height:1">${esc(a.semName||'')}归档</strong> ${a.auto?'<span class="sch-chip" style="background:var(--primary-soft);color:var(--primary)">自动</span>':''} <span class="sch-chip semarc-info">课表 ${a.timetable?a.timetable.length:0} 节 · 任务 ${a.plan?a.plan.length:0} 条 · ${esc(a.archivedAt)}</span></div>
-    <div style="display:flex;gap:4px;align-items:center"><button class="ick" data-action="restore-sem-arc" data-id="${a.id}" title="恢复">${iconSvg('loop',15)}</button>
+    <div style="display:flex;gap:8px;align-items:center"><button class="ick" data-action="restore-sem-arc" data-id="${a.id}" title="恢复">${iconSvg('loop',15)}</button>
     <button class="ick" data-action="exp-sem-arc" data-id="${a.id}" title="导出">${iconSvg('upload',15)}</button>
     <button class="ick danger" data-action="del-sem-arc" data-id="${a.id}" title="删除">${iconSvg('trash',15)}</button></div></div>`).join(''):'';
   const oldSemArc=S.semesters.filter(x=>x.archived&&!semA.some(a=>a.sem===x.id));
-  const oldSemRows=oldSemArc.length?oldSemArc.map(s=>`<div class="sch-row"><div><strong>${esc(s.name)}</strong> <span class="sch-chip">${esc(s.start)}~${esc(s.end)} · 已归档</span></div><div style="display:flex;gap:4px;align-items:center"><button class="ick" data-action="undo-sem-arc" data-id="${s.id}" title="恢复">${iconSvg('loop',15)}</button><button class="ick" data-action="exp-sem" data-id="${s.id}" title="导出">${iconSvg('upload',15)}</button><button class="ick danger" data-action="del-sem" data-id="${s.id}" title="删除">${iconSvg('trash',15)}</button></div></div>`).join(''):'';
+  const oldSemRows=oldSemArc.length?oldSemArc.map(s=>`<div class="sch-row"><div><strong>${esc(s.name)}</strong> <span class="sch-chip">${esc(s.start)}~${esc(s.end)} · 已归档</span></div><div style="display:flex;gap:8px;align-items:center"><button class="ick" data-action="undo-sem-arc" data-id="${s.id}" title="恢复">${iconSvg('loop',15)}</button><button class="ick" data-action="exp-sem" data-id="${s.id}" title="导出">${iconSvg('upload',15)}</button><button class="ick danger" data-action="del-sem" data-id="${s.id}" title="删除">${iconSvg('trash',15)}</button></div></div>`).join(''):'';
   const semCount=semA.length+oldSemArc.length;
   return `<div class="view-settings"><div class="page-head"><h1>教学设置</h1></div>
 
@@ -8558,12 +8558,12 @@ function courseArcRowsHtml(){const courseArc=(S.courseArchives||[]);
     if(isAll){
       const auto=list.every(c=>c.autoArc);
       return `<div class="sch-row"><div><strong style="line-height:1">${esc(sName)}归档</strong> ${auto?'<span class="sch-chip" style="background:var(--primary-soft);color:var(--primary)">自动</span>':''} <span class="sch-chip">${list.length} 条教学进度</span></div>
-        <div style="display:flex;gap:4px;align-items:center"><button class="ick" data-action="restore-course-sem" data-sem="${k}" title="恢复">${iconSvg('loop',15)}</button>
+        <div style="display:flex;gap:8px;align-items:center"><button class="ick" data-action="restore-course-sem" data-sem="${k}" title="恢复">${iconSvg('loop',15)}</button>
         <button class="ick" data-action="exp-course-arc-sem" data-sem="${k}" title="导出">${iconSvg('upload',15)}</button>
         <button class="ick danger" data-action="del-course-sem-perm" data-sem="${k}" title="删除">${iconSvg('trash',15)}</button></div></div>`;
     }
     return list.map(c=>`<div class="sch-row"><div><strong style="line-height:1">${esc(sName)}-${esc(c.name)}归档</strong> ${c.autoArc?'<span class="sch-chip" style="background:var(--primary-soft);color:var(--primary)">自动</span>':''} <span class="sch-chip semarc-info">${esc(c.cls||'')} · ${courseProgress(c)}%</span></div>
-      <div style="display:flex;gap:4px;align-items:center"><button class="ick" data-action="restore-course" data-id="${c.id}" title="恢复">${iconSvg('loop',15)}</button>
+      <div style="display:flex;gap:8px;align-items:center"><button class="ick" data-action="restore-course" data-id="${c.id}" title="恢复">${iconSvg('loop',15)}</button>
       <button class="ick" data-action="exp-course-arc" data-id="${c.id}" title="导出">${iconSvg('upload',15)}</button>
       <button class="ick danger" data-action="del-course-perm" data-id="${c.id}" title="删除">${iconSvg('trash',15)}</button></div></div>`).join('');
   }).join('');
@@ -8577,7 +8577,7 @@ function gradeArcRowsHtml(){const gArc=(S.gradeArchives=S.gradeArchives||[]);
     if(isAll){
       const subs=list.map(a=>a.subjectName).join('、');const tot=list.reduce((n,a)=>n+(a.exams?a.exams.length:0),0);const auto=list.every(a=>a.auto);
       return `<div class="sch-row"><div><strong style="line-height:1">${esc(sName)}归档</strong> ${auto?'<span class="sch-chip" style="background:var(--primary-soft);color:var(--primary)">自动</span>':''} <span class="sch-chip">${list.length} 个科目 · 共 ${tot} 场考试</span> <span class="sch-chip semarc-info">${esc(subs)} · ${esc(list[0].archivedAt)}</span></div>
-        <div style="display:flex;gap:4px;align-items:center"><button class="ick" data-action="restore-grade-sem" data-sem="${k}" title="恢复">${iconSvg('loop',15)}</button>
+        <div style="display:flex;gap:8px;align-items:center"><button class="ick" data-action="restore-grade-sem" data-sem="${k}" title="恢复">${iconSvg('loop',15)}</button>
         <button class="ick" data-action="exp-grade-arc-sem" data-sem="${k}" title="导出">${iconSvg('upload',15)}</button>
         <button class="ick danger" data-action="del-grade-sem-perm" data-sem="${k}" title="删除">${iconSvg('trash',15)}</button></div></div>`;
     }
@@ -8585,7 +8585,7 @@ function gradeArcRowsHtml(){const gArc=(S.gradeArchives=S.gradeArchives||[]);
       const clsTxt=(a.classId===ALL_CLASS||!a.classId)?'':(esc(classNameOf(a.classId))+'-');
       const nm=cross?(esc(a.archivedAt||'')+'-'+clsTxt+esc(a.subjectName)+'归档'):(esc(sName)+'-'+clsTxt+esc(a.subjectName)+'归档');
       return `<div class="sch-row"><div><strong style="line-height:1">${nm}</strong> ${a.auto?'<span class="sch-chip" style="background:var(--primary-soft);color:var(--primary)">自动</span>':''} <span class="sch-chip semarc-info">${a.exams?a.exams.length:0} 场考试 · ${esc(a.archivedAt)}</span></div>
-      <div style="display:flex;gap:4px;align-items:center"><button class="ick" data-action="restore-grade" data-id="${a.id}" title="恢复">${iconSvg('loop',15)}</button>
+      <div style="display:flex;gap:8px;align-items:center"><button class="ick" data-action="restore-grade" data-id="${a.id}" title="恢复">${iconSvg('loop',15)}</button>
       <button class="ick" data-action="exp-grade-arc" data-id="${a.id}" title="导出">${iconSvg('upload',15)}</button>
       <button class="ick danger" data-action="del-grade-perm" data-id="${a.id}" title="删除">${iconSvg('trash',15)}</button></div></div>`;}).join('');
   }).join('');
@@ -8951,13 +8951,13 @@ function runResetScope(){closeModal();const st=bkState();const out=bkCollect(st)
   save();viewReload('settings');toast('已清空 '+n+' 项内容');}
 function bkLibHtml(){const auto=(S.fullArchives=S.fullArchives||[]);
   const autoRows=auto.length?auto.map(a=>`<div class="sch-row"><div><strong style="line-height:1">${esc(autoBkName(a))}</strong> <span class="sch-chip" style="background:var(--primary-soft);color:var(--primary)">自动</span> <span class="sch-chip semarc-info">${esc(a.archivedAt)}</span></div>
-    <div style="display:flex;gap:4px"><button class="btn sm" data-action="restore-auto" data-id="${a.id}" title="恢复" style="padding:2px 7px;border-color:transparent;background:transparent">↩</button>
-    <button class="btn sm danger" data-action="del-auto" data-id="${a.id}" title="删除" style="padding:2px 7px;border-color:transparent;background:transparent">✕</button></div></div>`).join(''):emptyState(iconSvg('自动备份',32),'还没有自动备份');
+    <div style="display:flex;gap:8px;align-items:center"><button class="ick" data-action="restore-auto" data-id="${a.id}" title="恢复">${iconSvg('loop',15)}</button>
+    <button class="ick danger" data-action="del-auto" data-id="${a.id}" title="删除">${iconSvg('trash',15)}</button></div></div>`).join(''):emptyState(iconSvg('自动备份',32),'还没有自动备份');
   const man=(S.backups=S.backups||[]);
   const manRows=man.length?man.map(a=>`<div class="sch-row"><div><strong>${esc(a.name)}</strong> <span class="sch-chip" style="background:var(--primary-soft);color:var(--primary)">选择备份</span> <span class="sch-chip semarc-info">${esc(a.createdAt)}</span></div>
-    <div style="display:flex;gap:4px"><button class="btn sm" data-action="restore-manual" data-id="${a.id}" title="恢复" style="padding:2px 7px;border-color:transparent;background:transparent">↩</button>
-    <button class="btn sm" data-action="exp-manual" data-id="${a.id}" title="导出" style="padding:2px 7px;border-color:transparent;background:transparent">⇪</button>
-    <button class="btn sm danger" data-action="del-manual" data-id="${a.id}" title="删除" style="padding:2px 7px;border-color:transparent;background:transparent">✕</button></div></div>`).join(''):emptyStateCard(iconSvg('选择备份',32),'还没有选择备份');
+    <div style="display:flex;gap:8px;align-items:center"><button class="ick" data-action="restore-manual" data-id="${a.id}" title="恢复">${iconSvg('loop',15)}</button>
+    <button class="ick" data-action="exp-manual" data-id="${a.id}" title="导出">${iconSvg('upload',15)}</button>
+    <button class="ick danger" data-action="del-manual" data-id="${a.id}" title="删除">${iconSvg('trash',15)}</button></div></div>`).join(''):emptyStateCard(iconSvg('选择备份',32),'还没有选择备份');
   return `<div class="collapsible" id="bk_auto" style="margin-top:2px">
       <div class="section-title clickable" onclick="toggleCollapse('bk_auto')" style="font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0">
         <span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('自动备份',22)}自动备份(${auto.length})<input type="checkbox" ${S.settings.autoArchive===true?'checked':''} onchange="toggleAutoArchive(this.checked)" onclick="event.stopPropagation()" class="sw"></span>
