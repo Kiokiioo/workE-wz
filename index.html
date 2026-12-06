@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1411</title>
+<title>工作E · v20260902-r1414</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1717,6 +1717,7 @@ function normalizeCurSem(st){
 function activeClasses(){return S.classes.filter(c=>!c.archived);}
 function resolveClass(name){const n=(name||'').trim();if(!n)return '';
   let c=S.classes.find(x=>x.name===n);if(c)return c.id;
+  c=(S.classArchives||[]).find(x=>x.name===n);if(c)return c.id; /* r1414：真归档班级按名命中直接返回 id，勿自动重建 0 学生幽灵班 */
   c={id:uid(),name:n,icon:Math.floor(Math.random()*CLASS_AVATAR_ICONS.length)};S.classes.push(c);save();return c.id;} /* r117m：自动建班也随机获得图标 */
 function shortClass(name){const m=(name||'').match(/[（(](.+?)[)）]/);return m?m[1]+'班':name;}
 function autoSemName(start,end){if(!start)return '未命名学期';const y=start.slice(0,4);const m=parseInt(start.slice(5,7));
@@ -3339,6 +3340,7 @@ function iconSvg(name,size){
   p['取消']='<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>';
   /* 备份/导出（软盘 emoji 💾 替换，path 取 bak_fullreplace 字典 p['保存/导出']） */
   p['保存/导出']='<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>';
+  p['云闪电']='<path d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973"/><path d="m13 12-3 5h4l-3 5"/>';
   /* 归档备份（方案F：星标文件夹，emoji 🗂️ 替换） */
   p['归档备份']='<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 9.4l1.25 2.55 2.8.4-2.05 2 .5 2.8-2.5-1.35-2.5 1.35.5-2.8-2.05-2 2.8-.4z"/>';
   /* 归档库（方案D：列表文件夹，emoji 🗂️ 替换） */
@@ -6341,21 +6343,21 @@ function viewSettings(){
       <div class="section-title clickable" onclick="toggleCollapse('arc_lib')" style="font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('归档库',22)}归档库</span><span class="chev"></span></div>
       <div class="collapse-body" style="display:none">
         <div class="collapsible" id="arc_semlist" style="margin-top:2px">
-          <div class="section-title clickable" onclick="toggleCollapse('arc_semlist')" style="font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:flex;align-items:center;gap:4px">${iconSvg('📅',22)}学期归档(${semCount})<input type="checkbox" ${(S.settings.autoCats||{}).sem===true?'checked':''} onchange="toggleAutoCat('sem',this.checked)" onclick="event.stopPropagation()" class="sw"></span><span class="chev"></span></div>
+          <div class="section-title clickable" onclick="toggleCollapse('arc_semlist')" style="font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:flex;align-items:center;gap:8px;margin-left:11px"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('📅',22)}学期归档(${semCount})</span><input type="checkbox" ${(S.settings.autoCats||{}).sem===true?'checked':''} onchange="toggleAutoCat('sem',this.checked)" onclick="event.stopPropagation()" class="sw"></span><span class="chev"></span></div>
           <div class="collapse-body" style="display:none">
             ${(semArcRows+oldSemRows)||emptyState(iconSvg('📅',32),'还没有归档的学期')}
           </div>
         </div>
         <div class="collapsible" id="arc_teach" style="margin-top:8px">
-          <div class="section-title clickable" onclick="toggleCollapse('arc_teach')" style="font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:flex;align-items:center;gap:8px"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('教学归档',22)}教学归档(${teachCount})</span><input type="checkbox" ${(S.settings.autoCats||{}).teach===true?'checked':''} onchange="toggleAutoCat('teach',this.checked)" onclick="event.stopPropagation()" class="sw"></span><span class="chev"></span></div>
+          <div class="section-title clickable" onclick="toggleCollapse('arc_teach')" style="font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:flex;align-items:center;gap:8px;margin-left:11px"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('教学归档',22)}教学归档(${teachCount})</span><input type="checkbox" ${(S.settings.autoCats||{}).teach===true?'checked':''} onchange="toggleAutoCat('teach',this.checked)" onclick="event.stopPropagation()" class="sw"></span><span class="chev"></span></div>
           <div class="collapse-body" style="display:none">${teachInner}</div>
         </div>
         <div class="collapsible" id="arc_class_list" style="margin-top:8px">
-          <div class="section-title clickable" onclick="toggleCollapse('arc_class_list')" style="font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:flex;align-items:center;gap:8px"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('班级归档',22)}班级归档(${(S.classArchives||[]).length+S.archives.length})</span><input type="checkbox" ${(S.settings.autoCats||{}).class===true?'checked':''} onchange="toggleAutoCat('class',this.checked)" onclick="event.stopPropagation()" class="sw"></span><span class="chev"></span></div>
+          <div class="section-title clickable" onclick="toggleCollapse('arc_class_list')" style="font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:flex;align-items:center;gap:8px;margin-left:11px"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('班级归档',22)}班级归档(${(S.classArchives||[]).length+S.archives.length})</span><input type="checkbox" ${(S.settings.autoCats||{}).class===true?'checked':''} onchange="toggleAutoCat('class',this.checked)" onclick="event.stopPropagation()" class="sw"></span><span class="chev"></span></div>
           <div class="collapse-body" style="display:none">${(classTrueArcRows+(arcRows||''))||emptyState(iconSvg('班级归档',32),'还没有归档的班级')}</div>
         </div>
         <div class="collapsible" id="arc_grade_list" style="margin-top:8px">
-          <div class="section-title clickable" onclick="toggleCollapse('arc_grade_list')" style="font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:flex;align-items:center;gap:8px"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('成绩归档',22)}成绩归档(${gArc.length})</span><input type="checkbox" ${(S.settings.autoCats||{}).grade===true?'checked':''} onchange="toggleAutoCat('grade',this.checked)" onclick="event.stopPropagation()" class="sw"></span><span class="chev"></span></div>
+          <div class="section-title clickable" onclick="toggleCollapse('arc_grade_list')" style="font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:flex;align-items:center;gap:8px;margin-left:11px"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('成绩归档',22)}成绩归档(${gArc.length})</span><input type="checkbox" ${(S.settings.autoCats||{}).grade===true?'checked':''} onchange="toggleAutoCat('grade',this.checked)" onclick="event.stopPropagation()" class="sw"></span><span class="chev"></span></div>
           <div class="collapse-body" style="display:none">${gRows||emptyState(iconSvg('成绩归档',32),'还没有归档的成绩')}</div>
         </div>
       </div>
@@ -8532,7 +8534,7 @@ function applyImportClass(sheets,cid){
 function modalArchiveClass(cid){const c=cls(cid);if(!c)return;
   openModal('归档班级 · '+esc(c.name),
     `<p style="margin:0 0 6px;color:var(--text-2);font-size:14px">该班将移入「班级归档」，数据保留、可随时恢复；归档后不计入成绩分析与学生列表。</p>
-     <div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">取消</button><button type="button" class="btn primary" data-action="confirm-arc" data-id="${cid}">确认归档</button></div>`);}
+     <div class="modal-foot"><button type="button" onclick="closeModal()" title="取消" aria-label="取消" style="width:38px;height:38px;border-radius:99px;border:1px solid var(--border);background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#444441;flex:none">${iconSvg('取消叉',20)}</button><button type="button" class="btn" data-action="confirm-arc" data-id="${cid}" title="确认归档" aria-label="确认归档" style="flex:none;width:38px;height:38px;border-radius:99px;border:none;background:var(--primary);color:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center">${iconSvg('保存勾',22)}</button></div>`);}
 /* r1409 真归档迁移：历史 archived 条目搬入独立归档数组（幂等；旧版本端同步复活的条目下次启动再次搬移，最终一致） */
 function migrateTrueArchives(){let m=0;
   S.classArchives=S.classArchives||[];S.courseArchives=S.courseArchives||[];
@@ -8960,12 +8962,12 @@ function bkLibHtml(){const auto=(S.fullArchives=S.fullArchives||[]);
     <button class="ick danger" data-action="del-manual" data-id="${a.id}" title="删除">${iconSvg('trash',15)}</button></div></div>`).join(''):emptyStateCard(iconSvg('选择备份',32),'还没有选择备份');
   return `<div class="collapsible" id="bk_auto" style="margin-top:2px">
       <div class="section-title clickable" onclick="toggleCollapse('bk_auto')" style="font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0">
-        <span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('自动备份',22)}自动备份(${auto.length})<input type="checkbox" ${S.settings.autoArchive===true?'checked':''} onchange="toggleAutoArchive(this.checked)" onclick="event.stopPropagation()" class="sw"></span>
+        <span style="display:inline-flex;align-items:center;gap:4px;margin-left:11px">${iconSvg('自动备份',22)}自动备份(${auto.length})<input type="checkbox" ${S.settings.autoArchive===true?'checked':''} onchange="toggleAutoArchive(this.checked)" onclick="event.stopPropagation()" class="sw"></span>
         <span class="chev"></span>
       </div>
       <div class="collapse-body" style="display:none">${autoRows}</div></div>
     <div class="collapsible" id="bk_manual" style="margin-top:8px">
-      <div class="section-title clickable" onclick="toggleCollapse('bk_manual')" style="font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('选择备份',22)}选择备份(${man.length})</span><span class="chev"></span></div>
+      <div class="section-title clickable" onclick="toggleCollapse('bk_manual')" style="font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:inline-flex;align-items:center;gap:4px;margin-left:11px">${iconSvg('选择备份',22)}选择备份(${man.length})</span><span class="chev"></span></div>
       <div class="collapse-body" style="display:none">${manRows}</div></div>`;}
 
 /* ===== 云端同步（GitHub Contents API） ===== */
@@ -9206,7 +9208,7 @@ function cloudSyncHtml(){
   const c=cloudCfg();const on=!!c.enabled;
   const diss=on?'':'style="opacity:.55;pointer-events:none"';
   return `<div class="collapsible" id="cloud_card" style="margin-top:16px">
-    <div class="section-title clickable" onclick="toggleCollapse('cloud_card')" style="font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('保存/导出',22)}云端同步</span><span class="chev"></span></div>
+    <div class="section-title clickable" onclick="toggleCollapse('cloud_card')" style="font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('云闪电',22)}云端同步</span><span class="chev"></span></div>
     <div class="collapse-body" style="display:none">
       <div class="sub" style="margin-bottom:10px">通过 GitHub 仓库多端同步全部资料。代码留本地，仅数据上云。两端各自新增的内容都会保留，任一侧删除也会同步删除（按条目合并，不再互相覆盖）。</div>
       <div class="field row" style="align-items:center"><span style="display:inline-flex;align-items:center;gap:4px;flex:none"><label style="margin:0">启用同步</label><input type="checkbox" ${on?'checked':''} onchange="cloudToggle(this.checked)" onclick="event.stopPropagation()" class="sw"></span></div>
