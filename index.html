@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1414</title>
+<title>工作E · v20260902-r1416</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1699,7 +1699,7 @@ function planDoneDateOf(p,cid){return (p.doneDates&&p.doneDates[cid])||(planDone
 function planWithDone(p,cid){if(!p||!p.doneClasses)return p;const done=planDoneBy(p,cid);
   return Object.assign({},p,{done:done,doneDate:planDoneDateOf(p,cid)});}
 function classPlan(cid,subj){return S.plan.filter(p=>(p.classId===cid||p.classId===ALL_CLASS||!p.classId)&&(!subj||(p.subject||'')===subj)).map(p=>planWithDone(p,cid)).sort((a,b)=>a.order-b.order);}
-function coursePlan(c){if(!c)return [];const cid=resolveClass(c.cls);const subj=(c.subject||'').trim();
+function coursePlan(c){if(!c)return [];const cid=classIdOfName(c.cls);const subj=(c.subject||'').trim();
   const sem=semIdOfName(c.sem)||'';
   return S.plan.filter(p=>(!p.classId||p.classId===cid||p.classId===ALL_CLASS)&&(!subj||(p.subject||'')===subj)
     &&(!p.sem||!sem||p.sem===sem)).map(p=>planWithDone(p,cid)).sort((a,b)=>a.order-b.order);}
@@ -1715,10 +1715,12 @@ function normalizeCurSem(st){
   return n;
 }
 function activeClasses(){return S.classes.filter(c=>!c.archived);}
-function resolveClass(name){const n=(name||'').trim();if(!n)return '';
-  let c=S.classes.find(x=>x.name===n);if(c)return c.id;
-  c=(S.classArchives||[]).find(x=>x.name===n);if(c)return c.id; /* r1414：真归档班级按名命中直接返回 id，勿自动重建 0 学生幽灵班 */
-  c={id:uid(),name:n,icon:Math.floor(Math.random()*CLASS_AVATAR_ICONS.length)};S.classes.push(c);save();return c.id;} /* r117m：自动建班也随机获得图标 */
+function classIdOfName(name){const n=(name||'').trim();if(!n)return '';
+  const c=S.classes.find(x=>x.name===n);if(c)return c.id;
+  const a=(S.classArchives||[]).find(x=>x.name===n);return a?a.id:'';} /* r1414b：只查不建（含真归档班）——渲染/统计路径专用，杜绝幽灵班 */
+function resolveClass(name){const id=classIdOfName(name);if(id)return id;
+  const n=(name||'').trim();if(!n)return '';
+  const c={id:uid(),name:n,icon:Math.floor(Math.random()*CLASS_AVATAR_ICONS.length)};S.classes.push(c);save();return c.id;} /* r117m：自动建班也随机获得图标；r1414b 仅限显式动作路径（导入等），读取路径走 classIdOfName */
 function shortClass(name){const m=(name||'').match(/[（(](.+?)[)）]/);return m?m[1]+'班':name;}
 function autoSemName(start,end){if(!start)return '未命名学期';const y=start.slice(0,4);const m=parseInt(start.slice(5,7));
   return y+'年'+(m<8?'上学期':'下学期');}
@@ -6811,7 +6813,7 @@ function planSubjectClassIds(subj){
   const s=(subj||'').trim();if(!s)return [];
   const out=[];
   (S.courses||[]).forEach(c=>{if(c.archived)return;if((c.subject||'').trim()!==s)return;
-    const cid=resolveClass(c.cls);if(cid&&classNameOf(cid)&&out.indexOf(cid)<0)out.push(cid);});
+    const cid=classIdOfName(c.cls);if(cid&&classNameOf(cid)&&out.indexOf(cid)<0)out.push(cid);});
   return out;
 }
 function planClassTagsHtml(subj,doneClasses,p){
@@ -7897,7 +7899,7 @@ document.body.addEventListener('click',e=>{
     /* r1340：全局任务按「本班」投射完成态（cpview / clview 同口径），删除只撤销当前班级这一次完成 */
     let ctx='';
     if(/^#clview(\/|$)/.test(location.hash||'')&&S._clId)ctx=S._clId;
-    else if(/^#cpview(\/|$)/.test(location.hash||'')&&S._cpId){const cc=course(S._cpId);if(cc)ctx=resolveClass(cc.cls);}
+    else if(/^#cpview(\/|$)/.test(location.hash||'')&&S._cpId){const cc=course(S._cpId);if(cc)ctx=classIdOfName(cc.cls);}
     if(!ctx&&p0.classId!==ALL_CLASS)ctx=p0.classId;
     const when=planWithDone(p0,ctx).doneDate||p0.doneDate;const cid=p0.classId;const subj=(p0.subject||'');
     let maxOrd=p0.order;let nRev=0;
@@ -8841,7 +8843,7 @@ function bkOpenTimeMenu(e){e.stopPropagation();const p=document.getElementById('
 function bkTimePick(v){bkTimeSel(v);viewReload('settings');}
 function bkSemIn(ts,semId){if(!semId)return false;if(ts.mode==='all')return true;const s=S.semesters.find(x=>x.id===semId);if(!s)return false;if(ts.mode==='sem')return semId===ts.sem;const w=bkWindow(ts);return w&&s.start<=w.to&&s.end>=w.from;}
 function bkActiveClassIds(){const ts=bkState().time;const win=bkWindow(ts);const set=new Set();
-  (S.courses||[]).forEach(c=>{if(c.archived)return;if(bkSemIn(ts,c.sem)){const cid=resolveClass(c.cls);if(cid)set.add(cid);}});
+  (S.courses||[]).forEach(c=>{if(c.archived)return;if(bkSemIn(ts,c.sem)){const cid=classIdOfName(c.cls);if(cid)set.add(cid);}});
   (S.plan||[]).forEach(p=>{if(p.classId&&p.classId!==ALL_CLASS&&bkSemIn(ts,p.sem))set.add(p.classId);});
   (S.exams||[]).forEach(e=>{if(bkIn(win,e.date))Object.keys(e.scores||{}).forEach(nm=>{const s=stu(nm);if(s&&s.classId)set.add(s.classId);});});
   ['violations','homeworks','answers'].forEach(k=>{(S[k]||[]).forEach(v=>{if(v.cls&&bkIn(win,v.date))set.add(v.cls);});});
@@ -9257,7 +9259,7 @@ function parseScoreRows(rows){const out=[];if(!rows.length)return out;
   rows.slice(start).forEach(r=>{const nm=String(r[nameIdx]||'').trim();const sc=parseFloat(String(r[scoreIdx]||'').replace(/["'\u201C\u201D]/g,''));if(nm&&!isNaN(sc))out.push([nm,sc]);});return out;}
 /* r70：学生姓名 → 班级 id（供没有班级列的文件按花名册反查分班；同名取首个匹配） */
 function stuClassMap(){const m={};(S.students||[]).forEach(s=>{if(s&&s.name&&s.classId&&!m[s.name])m[s.name]=s.classId;});return m;}
-/* r70：文件里的班级文本 → 系统 classId。依次尝试：精确名 → 去空格/去「班」后缀 → 唯一编号 → （可选）自动新建班级。返回 {id,created} */
+/* r70：文件里的班级文本 → 系统 classId。依次尝试：精确名 → 去空格/去「班」后缀 → 唯一编号 → 归档班精确名（r1416 认回）→ （可选）自动新建班级。返回 {id,created} */
 function gradeClassIdOf(t,autoCreate){
   const s=String(t==null?'':t).replace(/\s/g,'').trim();
   if(!s)return {id:'',created:false};
@@ -9269,6 +9271,7 @@ function gradeClassIdOf(t,autoCreate){
   if(!c){const ns=norm(s);if(ns)c=act.find(x=>norm(x.name)===ns);}
   if(!c){const ns=num(s);if(ns){const hit=act.filter(x=>num(x.name)===ns);if(hit.length===1)c=hit[0];}}
   if(c)return {id:c.id,created:false};
+  const a=(S.classArchives||[]).find(x=>x&&x.name===s);if(a)return {id:a.id,created:false}; /* r1416：精确同名命中归档班 → 认回归档班（模糊/编号匹配仍只看在读，避免成绩误录进归档班） */
   if(!autoCreate)return {id:'',created:false};
   const nc={id:uid(),name:s};S.classes.push(nc);return {id:nc.id,created:true};}
 /* r70：把一张表的行解析成「按班级分组」的成绩块（纯函数，便于单测）。
@@ -9704,7 +9707,7 @@ function importTimetable(){pickTable(sheets=>{const rows=(sheets[0].rows||[]).fi
     const biweekly=/是|yes|1|true|隔周/i.test(biweeklyRaw);
     if(!day||!subject)return;
     let clsObj=S.classes.find(c=>c.name===cn);
-    if(!clsObj&&cn){clsObj={id:uid(),name:cn};S.classes.push(clsObj);}
+    if(!clsObj&&cn){const a=(S.classArchives||[]).find(x=>x.name===cn);if(a)clsObj=a;else{clsObj={id:uid(),name:cn};S.classes.push(clsObj);}} /* r1416：归档班名精确命中 → 认回 */
     const entry={id:uid(),day,part,pnum,period,time,subject,classId:clsObj?clsObj.id:'',classroom};
     if(biweekly){entry.biweekly=true;entry.biweeklyRefWeek=isoWeekOfYear(new Date());}
     S.timetable.push(entry);added++;});
