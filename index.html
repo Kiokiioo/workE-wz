@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1416</title>
+<title>工作E · v20260902-r1417</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -2175,7 +2175,10 @@ function classNextTask(cid,subj){const cl=cls(cid);if(!cl)return '';
   // 当指定 subject 时：仅在该 classId 下找同 subject 的未完成计划；不回落 ALL_CLASS
   // 这样「课后服务」等非教学科目不会被生物的计划污染
   const undone=ss?classPlan(cid,ss).filter(p=>!p.done):classPlan(cid).filter(p=>!p.done);
-  return undone.length?undone[0].title:'';
+  /* r1417：▶ 下节课任务优先显示「老任务」——记录进度新增条目(temp)置顶后会让本行总显示新任务，跳过 temp 回落到既有未完成；全部为新增时才显示新任务 */
+  const oldUndone=undone.filter(p=>!p.temp);
+  const first=oldUndone.length?oldUndone:undone;
+  return first.length?first[0].title:'';
 }
 function classDoneToday(cid,subj){return classPlan(cid,subj).filter(p=>p.done&&p.doneDate===todayISO()).map(p=>p.title);}
 function classUnfinished(cid,subj){const cl=cls(cid);if(!cl)return [];
@@ -7077,9 +7080,8 @@ function saveProgressForm(f){
   }
   const nts=v('nextTask').split('\n').map(x=>x.trim()).filter(Boolean);
   const extra=v('extraDone').split('\n').map(x=>x.trim()).filter(Boolean);
-  // 插入位置：最近一次完成任务的下一列（在标记完成之后计算）
-  const cp=coursePlan(c);const doneCp=cp.filter(p=>p.done);
-  const ins=doneCp.length?Math.max(...doneCp.map(p=>p.order)):(cp.length?Math.max(...cp.map(p=>p.order)):0);
+  /* r1417：新任务置顶——插入位置固定最前，本课程既有条目全部下移（原：插在最近完成任务下一列，被跳过的老任务在前致新增置底） */
+  const ins=0;
   const bumpN=extra.length+nts.length;
   /* r107：被挪位的条目也要盖 _at（旧写法只改 order 不盖戳 → 对端旧值可反压） */
   if(bumpN){const bumped=[];S.plan.forEach(p=>{if((p.classId===cl||p.classId===ALL_CLASS)&&(!subj||(p.subject||'')===subj)&&p.order>ins){p.order+=bumpN;bumped.push(p);}});touchPlan(bumped);}
@@ -7087,7 +7089,7 @@ function saveProgressForm(f){
   /* r1351：超额完成/待完成只挂当前班级（classId:cl），不再 ALL_CLASS 全局——避免进入其他班级的课程进度 */
   extra.forEach(t=>{S.plan.push({id:uid(),classId:cl,subject:subj,title:t,order:ord++,done:false,doneClasses:[cl],doneDates:{[cl]:when},temp:true,tag:'额外',sem:c.sem?semIdOfName(c.sem):'',_at:Date.now()});});
   nts.forEach(t=>{S.plan.push({id:uid(),classId:cl,subject:subj,title:t,order:ord++,done:false,doneClasses:[],doneDates:{},temp:true,tag:'新增',sem:c.sem?semIdOfName(c.sem):'',_at:Date.now()});});
-  c.unfinished=v('unfinished').split('\n').map(x=>x.trim()).filter(Boolean);
+  c.unfinished=nts.slice(); /* r1417：待完成 textarea 实为 name=nextTask（v('unfinished') 字段不存在恒空，⚠待完成行因此失效）；存本次记录的待完成，下次记录自动更新，未记录则为空即隐藏 */
   const plan=coursePlan(c);const tot=plan.length,dn=plan.filter(p=>p.done).length;
   c.progress=tot?Math.round(dn/tot*100):0;
   const doneTitles=plan.filter(p=>p.done).map(p=>p.title);
