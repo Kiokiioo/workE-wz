@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1417</title>
+<title>工作E · v20260902-r1419</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -7080,8 +7080,9 @@ function saveProgressForm(f){
   }
   const nts=v('nextTask').split('\n').map(x=>x.trim()).filter(Boolean);
   const extra=v('extraDone').split('\n').map(x=>x.trim()).filter(Boolean);
-  /* r1417：新任务置顶——插入位置固定最前，本课程既有条目全部下移（原：插在最近完成任务下一列，被跳过的老任务在前致新增置底） */
-  const ins=0;
+  /* 插入位置：最近一次完成任务的下一列（r1418 恢复原设计：先补老任务再上新任务；r1417 曾短暂改为置顶） */
+  const cp=coursePlan(c);const doneCp=cp.filter(p=>p.done);
+  const ins=doneCp.length?Math.max(...doneCp.map(p=>p.order)):(cp.length?Math.max(...cp.map(p=>p.order)):0);
   const bumpN=extra.length+nts.length;
   /* r107：被挪位的条目也要盖 _at（旧写法只改 order 不盖戳 → 对端旧值可反压） */
   if(bumpN){const bumped=[];S.plan.forEach(p=>{if((p.classId===cl||p.classId===ALL_CLASS)&&(!subj||(p.subject||'')===subj)&&p.order>ins){p.order+=bumpN;bumped.push(p);}});touchPlan(bumped);}
@@ -7877,7 +7878,7 @@ document.body.addEventListener('click',e=>{
   else if(a==='imp-plan'){if(planLocked()){toast('请先解锁排序');return;}modalImportPlan();}
   else if(a==='plan-add-modal'){if(planLocked()){toast('请先解锁排序');return;}modalPlanNew();} /* r1337：+ 号圆形图标即新增按钮 */
   else if(a==='plan-edit'){modalPlanAdd(id);}
-  else if(a==='plan-del'){const p=S.plan.find(x=>x.id===id);if(p){_pendingPlanDel=id;confirmModal('删除教学任务','确定删除「'+esc(p.title)+'」？','do-plan-del','danger');}}
+  else if(a==='plan-del'){const p=S.plan.find(x=>x.id===id);if(p){_pendingPlanDel=id;openModal('删除教学任务',`<p style="margin:0 0 12px;color:var(--text-2);font-size:14px">确定删除「${esc(p.title)}」？</p><div class="modal-foot"><button type="button" onclick="closeModal()" title="取消" aria-label="取消" style="width:38px;height:38px;border-radius:99px;border:1px solid var(--border);background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#444441;flex:none">${iconSvg('取消叉',20)}</button><button type="button" class="btn" data-action="do-plan-del" title="确认删除" aria-label="确认删除" style="flex:none;width:38px;height:38px;border-radius:99px;border:none;background:var(--danger);color:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center">${iconSvg('trash',20)}</button></div>`);}} /* r1419：取消/确认文字键→38px 图标圆键（方案A：确认=红底垃圾桶），仅删除教学任务弹层；通用 confirmModal 不动 */
   /* r107：删除不再全表重编 order（展示按 order 相对排序，留空洞无碍）——旧写法 forEach(p,k)=>p.order=k+1
      会按数组位置改写所有班条目的 order，把其他班 ↑/↓/拖拽造成的排序改动一并打回数组旧序。 */
   else if(a==='do-plan-del'){S.plan=S.plan.filter(x=>x.id!==_pendingPlanDel);_pendingPlanDel='';save();closeModal();planRender();toast('已删除');}
