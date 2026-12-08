@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1424</title>
+<title>工作E · v20260902-r1427</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -692,8 +692,8 @@ input[type="date"]{appearance:none;-webkit-appearance:none;border-radius:99px}
 .cr-del{position:absolute;top:2px;right:2px;border:0;background:transparent;color:var(--danger);font-size:15px;line-height:1;cursor:pointer;padding:2px 5px;border-radius:6px}
 .cr-del:hover,.cr-del:focus{background:var(--danger-soft,#E5484D1F)}
 /* 标题内的"添加规则"图标：圆形加号，浅灰软底（38×38，与添加对比按钮同款去掉 .solid） */
-.rule-add-btn{width:38px;height:38px;border-radius:50%;padding:0;border:0;background:var(--surface-2);color:#444441;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;line-height:0;-webkit-tap-highlight-color:transparent;transition:background .12s ease,transform .08s ease}
-.rule-add-btn:hover{background:var(--border);color:#2C2C2A}
+.rule-add-btn{width:38px;height:38px;border-radius:50%;padding:0;border:0;background:var(--primary);color:var(--primary-text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;line-height:0;-webkit-tap-highlight-color:transparent;transition:background .12s ease,transform .08s ease} /* r1426：浅灰软底→实色蓝底白图标（同 38px 图标键家族） */
+.rule-add-btn:hover{filter:brightness(1.05);color:var(--primary-text)}
 .rule-add-btn:active{transform:scale(.92)}
 .rule-add-btn svg{width:22px;height:22px}
 /* 通用小图标按钮：16×16 软灰圆 + 暗色图标 10×10（卡片行内 编辑/归档/记录 等操作） */
@@ -720,9 +720,11 @@ input[type="date"]{appearance:none;-webkit-appearance:none;border-radius:99px}
 .cl-metric{background:var(--surface-2);border-radius:10px;padding:10px 4px;text-align:center}
 .cl-metric-n{font-size:19px;font-weight:600;line-height:1.2;color:var(--text)}
 .cl-metric-l{font-size:11px;color:var(--text-2);margin-top:2px}
-.cl-tabbar{display:flex;gap:4px;margin-bottom:14px;background:var(--surface-2);border-radius:99px;padding:4px}
-.cl-tab{flex:1;padding:9px 0;border:0;border-radius:99px;background:transparent;color:var(--text-2);font-size:13px;font-family:inherit;cursor:pointer;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent}
-.cl-tab.active{background:var(--primary);color:#fff}
+.cl-tabbar{position:relative;display:flex;gap:4px;margin-bottom:14px;background:var(--surface-2);border-radius:99px;padding:4px}
+.cl-tab{flex:1;padding:9px 0;border:0;border-radius:99px;background:transparent;color:var(--text-2);font-size:13px;font-family:inherit;cursor:pointer;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;position:relative;z-index:1;transition:color .2s ease}
+.cl-tab.active{color:#fff}
+/* r1427：班级详情分段控件滑动蓝 pill（与学情跟进/成绩分析 grade-tabs 同源样式） */
+.cl-tab-thumb{position:absolute;z-index:0;top:4px;bottom:4px;left:0;border-radius:99px;background:var(--primary);box-shadow:0 2px 8px rgba(79,107,237,.28);transform:translateX(0);width:0;transition:transform .26s cubic-bezier(.4,0,.2,1),width .26s cubic-bezier(.4,0,.2,1)}
 /* r1329 班级详情页四个胶囊 tab 内容区去边框（外层卡片融入页面背景） */
 .cl-view-page #clBody .card{border:0;box-shadow:none}
 .note-edit-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;flex:none}
@@ -1983,6 +1985,7 @@ function router(){
   if(r==='grades'){if((S._gradeView||'trend')==='trend')scrollTrendRight();if(S._gradeView==='subject')scrollSubjectRight();gradeTabsThumb();if((S._gradeView||'trend')==='score')attachTopHScroll('scoreScroll','scoreHScroll');if((S._gradeView||'trend')==='subject')attachTopHScroll('subjScroll','subjHScroll');}
   if(r==='settings')planScrollToLastDone();
   if(r==='students')stuTabsThumb();
+  if(r==='clview')clTabsThumb(); /* r1427：班级详情渲染后初始化 thumb 位置 */
   if(r==='teach'){teachHubThumb();syncTeachPages();}
 }
 
@@ -2831,9 +2834,33 @@ function clViewGoBack(){
   location.hash=_clFrom;
 }
 function clTabTo(t){
+  const wrap=document.querySelector('.cl-view-page .cl-tabbar');
+  const old=wrap&&wrap.querySelector('.cl-tab.active');
+  if(old&&t!==old.dataset.t){const wr=wrap.getBoundingClientRect();const or=old.getBoundingClientRect();_clThumbPrev={left:or.left-wr.left,width:or.width};} /* r1427：切换前捕获旧位，thumb 从旧位滑向新位 */
   _clTab=t;
   document.querySelectorAll('.cl-tab').forEach(b=>b.classList.toggle('active',b.dataset.t===t));
   const b=document.getElementById('clBody');if(b)b.innerHTML=clBodyHtml(S._clId,t);
+  clTabsThumb();
+}
+/* r1427：班级详情分段控件滑动 thumb（与 stuTabsThumb/teachHubThumb 同源算法） */
+let _clThumbPrev=null;
+function clTabsThumb(){
+  const wrap=document.querySelector('.cl-view-page .cl-tabbar');if(!wrap)return;
+  let thumb=wrap.querySelector('.cl-tab-thumb');
+  const active=wrap.querySelector('.cl-tab.active');if(!active)return;
+  if(!thumb){thumb=document.createElement('span');thumb.className='cl-tab-thumb';wrap.appendChild(thumb);}
+  const wr=wrap.getBoundingClientRect();const ar=active.getBoundingClientRect();
+  const left=ar.left-wr.left, width=ar.width;
+  /* r1284 同源：iOS Safari 下 flex 内 absolute 子元素 top/bottom 拉伸失效高度塌陷，显式定高 */
+  thumb.style.top='4px';thumb.style.bottom='auto';thumb.style.height=ar.height+'px';
+  const prev=_clThumbPrev;
+  thumb.style.transition='none';
+  if(prev){thumb.style.transform='translateX('+prev.left+'px)';thumb.style.width=prev.width+'px';}
+  else{thumb.style.transform='translateX('+left+'px)';thumb.style.width=width+'px';}
+  void thumb.offsetWidth;
+  thumb.style.transition='';
+  thumb.style.transform='translateX('+left+'px)';thumb.style.width=width+'px';
+  _clThumbPrev={left,width};
 }
 /* r1340：班级详情进度 tab 原地刷新（编辑保存/删除回退后），保留外层滚动位置 */
 function clProgRefresh(){
@@ -3005,7 +3032,7 @@ function viewClassDetail(cid){
         <div class="cl-metric"><div class="cl-metric-n">${avg==null?'\u2014':avg}</div><div class="cl-metric-l">\u6700\u8fd1\u5747\u5206</div></div>
         <div class="cl-metric"><div class="cl-metric-n">${recN}</div><div class="cl-metric-l">\u8bb0\u5f55\u6761\u6570</div></div>
       </div>
-      <div class="cl-tabbar">${tabs.map(t=>`<button type="button" class="cl-tab ${_clTab===t[0]?'active':''}" data-action="cl-tab" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
+      <div class="cl-tabbar">${tabs.map(t=>`<button type="button" class="cl-tab ${_clTab===t[0]?'active':''}" data-action="cl-tab" data-t="${t[0]}">${t[1]}</button>`).join('')}<span class="cl-tab-thumb"></span></div>
       <div id="clBody">${clBodyHtml(cid,_clTab)}</div>
     </div>
   </div>`;
@@ -3561,7 +3588,7 @@ function openAddRule(){const typeDl=customRuleOpts();
   openModal('添加规则',`<form data-form="addrule">
   <div class="field row"><div class="field" style="width:80px;flex:none;margin-bottom:0"><label>积分</label><input type="number" name="points" value="1"></div>
   <div class="field" style="flex:1;min-width:0;margin-bottom:0"><label>类型</label><input name="type" list="addrule_type_dl" placeholder="如 课堂表现" maxlength="12" required>${typeDl?'<datalist id="addrule_type_dl">'+typeDl+'</datalist>':''}</div></div>
-  <div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">取消</button><button type="submit" class="btn primary">保存</button></div></form>`);}
+  <div class="modal-foot"><button type="button" onclick="closeModal()" title="取消" aria-label="取消" style="width:38px;height:38px;border-radius:99px;border:1px solid var(--border);background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#444441;flex:none">${iconSvg('取消叉',20)}</button><button type="submit" title="保存" aria-label="保存" style="width:38px;height:38px;border-radius:99px;border:none;background:var(--primary);color:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none">${iconSvg('保存勾',22)}</button></div></form>`);}
 function delCustomRule(id){S.customRules=(S.customRules||[]).filter(c=>c.id!==id);save();viewReload('students');toast('已删除规则');}
 
 /* ---- student detail ---- */
@@ -5772,7 +5799,7 @@ function editExam(id){const e=S.exams.find(x=>x.id===id);if(!e)return;
     ${field('考试名称','<input name="name" required value="'+esc(e.name)+'">')}
     ${field('考试时间','<input type="date" name="date" value="'+esc(e.date)+'">')}
     ${field('成绩（每行 姓名,分数）','<textarea name="scores">'+esc(lines)+'</textarea>')}
-    <div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">取消</button><button type="submit" class="btn primary">保存</button></div></form>`);}
+    <div class="modal-foot"><button type="button" onclick="closeModal()" title="取消" aria-label="取消" style="width:38px;height:38px;border-radius:99px;border:1px solid var(--border);background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#444441;flex:none">${iconSvg('取消叉',20)}</button><button type="submit" title="保存" aria-label="保存" style="width:38px;height:38px;border-radius:99px;border:none;background:var(--primary);color:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none">${iconSvg('保存勾',22)}</button></div></form>`);}
 /* 成绩管理-编辑弹窗：时间/班级/科目 bk-range 弹层（与添加同款，科目按 id + 自定义；r116p） */
 function examEditSemOpts(){return S.semesters.map(s=>({k:'sem:'+s.id,l:s.name+'（'+s.start+'~'+s.end+'）'+(s.archived?' · 已归档':''),pick:'examEditSemPick'})).concat([{k:'__range__',l:'自定义时间范围…',pick:'examEditSemPick'}]);}
 function examEditSemLabel(v){return examAddSemLabel(v);}
@@ -6752,7 +6779,7 @@ function modalPlanNew(){
   openModal('添加教学进度',`<form data-form="plan-new">${body}
     <div style="display:flex;align-items:flex-end;gap:12px;margin-top:12px">
       <div style="flex:1;min-width:0;overflow:hidden"><input name="ptitle" placeholder="输入教学进度…" required style="width:100%"></div>
-      <button type="submit" class="btn sm add-spin" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center" aria-label="添加教学进度">${addIconSvg()}</button>
+      <button type="submit" class="btn sm add-spin" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--primary);border:none;color:var(--primary-text)" aria-label="添加教学进度">${addIconSvg()}</button>
     </div></form>`);
   var mh=document.querySelector('.modal-head');if(mh)mh.style.paddingBottom='0';
 }
@@ -6830,7 +6857,7 @@ function modalPlanAdd(id){const editing=!!id;const p=editing?S.plan.find(x=>x.id
     ${body}
     <div style="display:flex;align-items:flex-end;gap:12px;margin-top:12px">
       <div style="flex:1;min-width:0;overflow:hidden"><input name="ptitle" placeholder="输入教学进度…" required value="${esc(title)}" style="width:100%"></div>
-      <button type="submit" class="btn sm add-spin" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center" aria-label="${editing?'保存教学进度':'添加教学进度'}">${editing?iconSvg('保存勾',22):addIconSvg()}</button>
+      <button type="submit" class="btn sm add-spin" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--primary);border:none;color:var(--primary-text)" aria-label="${editing?'保存教学进度':'添加教学进度'}">${editing?iconSvg('保存勾',22):addIconSvg()}</button>
     </div>${tagHtml||'<div id="planClassTags"></div>'}</form>`);
   if(editing){const si=document.querySelector('#modal form[data-form="plan-add"] input[name="planedit_subj"]');
     if(si)si.addEventListener('input',function(){planAddRenderTags(this.value);});} /* r1344：手输科目也跟着换标签 */
