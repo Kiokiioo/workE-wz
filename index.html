@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1427</title>
+<title>工作E · v20260902-r1432</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -779,6 +779,8 @@ input[type="date"]{appearance:none;-webkit-appearance:none;border-radius:99px}
 .rv-block .rv-label{margin-bottom:4px}
 .rv-block textarea.rv-input{font-size:14px!important}
 .rv-block.last{margin-bottom:0}
+/* r1428：记录进度表单（弹层+全屏页）备注/超额/待完成块换 rv-block 同款灰底（方案A）；标签沿用 field label 13px/600 灰（效果图口径） */
+form[data-form="progress"] .rv-block .rv-label{font-size:13px;font-weight:600;color:var(--text-2)}
 /* 添加规则弹窗：类型-积分同排，两个框统一 高度38 + 圆角99 */
 form[data-form="addrule"] .field input{height:38px;border-radius:99px;box-sizing:border-box}
 form[data-form="addrule"] .field input[name="type"]{padding:0 14px}
@@ -816,6 +818,12 @@ form[data-form="addrule"] .field input[name="points"]{padding:0 6px;text-align:c
 /* r1290：归档备份四键改纵排——图标一排+文字一排，图标/文字间距4px，文字10px */
 .view-settings .bk-ops .btn.bk-v{flex-direction:column;gap:4px;padding:9px 4px 8px}
 .view-settings .bk-ops .btn.bk-v>span{font-size:10px;line-height:1}
+/* r1432：归档备份四键改圆形（方案B 用户拍板）——重置红实底白图标白字，其余三键软灰底灰图标灰字，图标+9px文字（底部导航同款字号）装进圆内，四键均匀分布 */
+.view-settings .bk-ops{justify-content:space-between;padding:0 2px}
+.view-settings .bk-ops .bk-c{width:48px;height:48px;border-radius:50%;border:none;padding:0;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font-family:inherit;flex:none;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent}
+.view-settings .bk-ops .bk-c>span{font-size:9px;line-height:1.2;font-weight:600}
+.view-settings .bk-ops .bk-c.rst{background:var(--danger);color:#fff}
+.view-settings .bk-ops .bk-c.dim{background:var(--surface-2);color:var(--text-2)}
 .bk-chip{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:99px;padding:5px 12px;font-size:13px;cursor:pointer;font-family:inherit}
 .bk-chip:hover{border-color:var(--primary)}
 .bk-chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
@@ -6366,10 +6374,10 @@ function viewSettings(){
       </div>
     </div>
     <div class="field row set-act bk-ops" style="margin-bottom:12px">
-      <button class="btn bk-v danger" data-action="confirm-reset-all" title="重置：清空文件所有数据并恢复示例（不受条件范围限制）" aria-label="重置" style="border-color:var(--danger);background:var(--surface)">${iconSvg('清除',20)}<span>重置</span></button><!-- r117a：重置=清空文件全部资料（不受条件范围局限）；r1290：四键改纵排 图标+文字 -->
-      <button class="btn bk-v" data-action="do-arc-archive" title="归档" aria-label="归档">${iconSvg('package',20)}<span>归档</span></button>
-      <button class="btn bk-v" data-action="confirm-export-all" title="导出：下载整个工作台的 JSON 备份">${iconSvg('upload',20)}<span>导出</span></button>
-      <button class="btn bk-v" data-action="confirm-import-all" title="导入：用备份文件覆盖当前全部资料">${iconSvg('download',20)}<span>导入</span></button>
+      <button class="bk-c rst" data-action="confirm-reset-all" title="重置：清空文件所有数据并恢复示例（不受条件范围限制）" aria-label="重置">${iconSvg('清除',18)}<span>重置</span></button><!-- r1432：方案B 重置红实底圆 / 其余三键软灰圆，图标+9px文字入圆（用户拍板） -->
+      <button class="bk-c dim" data-action="do-arc-archive" title="归档" aria-label="归档">${iconSvg('package',18)}<span>归档</span></button>
+      <button class="bk-c dim" data-action="confirm-export-all" title="导出：下载整个工作台的 JSON 备份">${iconSvg('upload',18)}<span>导出</span></button>
+      <button class="bk-c dim" data-action="confirm-import-all" title="导入：用备份文件覆盖当前全部资料">${iconSvg('download',18)}<span>导入</span></button>
     </div>
     <div class="collapsible" id="arc_lib" style="margin-top:8px">
       <div class="section-title clickable" onclick="toggleCollapse('arc_lib')" style="font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('归档库',22)}归档库</span><span class="chev"></span></div>
@@ -7100,9 +7108,9 @@ function modalProgress(id,pid){const c=course(id);if(!c)return;S._progCourse=id;
     <div class="field"><label>完成时间</label>
       <div class="field row" style="margin-top:4px;gap:8px"><input type="date" name="whenDate" value="${whenDateV}" style="flex:1;min-width:0">${selHtml('prog_whenTime', whenTimeV||'选择时间', bkOpts(progTimeOpts(cl).map(t=>({k:t.k,l:t.l,pick:'progWhenTimePick'})), whenTimeV))}<input type="hidden" name="whenTime" value="${whenTimeV}"></div></div>
     <div class="field"><label>今日任务</label><div id="prog_today_wrap" style="max-height:200px;overflow:auto">${planChecks}</div></div>
-    <div class="field"><label>备注</label><textarea name="note" class="prog-ta" placeholder="写下本节课的备注，关联本次勾选的教学进度">${esc(noteV)}</textarea></div>
-    <div class="field"><label>超额完成</label><textarea name="extraDone" class="prog-ta" placeholder="每行一项，自动同步">${esc(extraV)}</textarea></div>
-    <div class="field"><label>待完成</label><textarea name="nextTask" class="prog-ta" placeholder="每行一项，自动同步">${esc(ntV)}</textarea></div>
+    <div class="rv-block"><div class="rv-label">备注</div><textarea name="note" class="rv-input" rows="2" placeholder="写下本次进度的备注">${esc(noteV)}</textarea></div>
+    <div class="rv-block"><div class="rv-label">超额完成</div><textarea name="extraDone" class="rv-input" rows="2" placeholder="每行一项，自动同步">${esc(extraV)}</textarea></div>
+    <div class="rv-block"><div class="rv-label">待完成</div><textarea name="nextTask" class="rv-input" rows="2" placeholder="每行一项，自动同步">${esc(ntV)}</textarea></div>
     <div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">取消</button><button type="submit" class="btn primary">${pid?'保存修改':'保存'}</button></div></form>`);
   setTimeout(()=>{
     const form=document.querySelector('form[data-form="progress"]');if(!form)return;
@@ -7183,9 +7191,9 @@ function viewProgEdit(cid){
         <div class="field"><label>完成时间</label>
           <div class="field row prog-when-row" style="margin-top:4px"><input type="date" name="whenDate" value="${todayISO()}" style="flex:1;min-width:0">${selHtml('prog_whenTime', defTime||'选择时间', bkOpts(progTimeOpts(cl).map(t=>({k:t.k,l:t.l,pick:'progWhenTimePick'})), defTime))}<input type="hidden" name="whenTime" value="${defTime}"></div></div>
         <div class="field"><label>今日任务</label><div id="prog_today_wrap" style="max-height:200px;overflow:auto">${planChecks}</div></div>
-        <div class="field"><label>备注</label><textarea name="note" class="prog-ta" placeholder="写下本节课的备注，关联本次勾选的教学进度"></textarea></div>
-        <div class="field"><label>超额完成</label><textarea name="extraDone" class="prog-ta" placeholder="每行一项，自动同步"></textarea></div>
-        <div class="field"><label>待完成</label><textarea name="nextTask" class="prog-ta" placeholder="每行一项，自动同步">${esc(c.nextTask||'')}</textarea></div>
+        <div class="rv-block"><div class="rv-label">备注</div><textarea name="note" class="rv-input" rows="2" placeholder="写下本次进度的备注"></textarea></div>
+        <div class="rv-block"><div class="rv-label">超额完成</div><textarea name="extraDone" class="rv-input" rows="2" placeholder="每行一项，自动同步"></textarea></div>
+        <div class="rv-block"><div class="rv-label">待完成</div><textarea name="nextTask" class="rv-input" rows="2" placeholder="每行一项，自动同步">${esc(c.nextTask||'')}</textarea></div>
       </form>
     </div>
   </div>`;
@@ -7744,9 +7752,9 @@ document.body.addEventListener('click',e=>{
   else if(a==='cl-grade-analyze'){clGradeAnalyze();}
   else if(a==='toggle-theme'){toggleTheme();}
   else if(a==='reset-data'){if(confirm('确定重置为示例数据？当前数据将被清空。')){doReset();}}
-  else if(a==='confirm-export-all'){confirmModal('导出','将下载当前文件的全部资料（含所有班级、学生、成绩、积分、教学进度、课表、归档等）为一个 JSON 备份文件。','do-export-all');}
-  else if(a==='confirm-import-all'){confirmModal('导入','将用选中的备份文件覆盖当前全部资料，覆盖后不可撤销；若当前有未备份的重要资料请先「导出」。','do-import-all');}
-  else if(a==='confirm-reset-all'){confirmModal('一键重置','此操作将清空当前文件全部资料并恢复为示例数据，且不可撤销！','do-reset-all','danger');}
+  else if(a==='confirm-export-all'){confirmIconModal('导出','将下载当前文件的全部资料（含所有班级、学生、成绩、积分、教学进度、课表、归档等）为一个 JSON 备份文件。','do-export-all','upload');}
+  else if(a==='confirm-import-all'){confirmIconModal('导入','将用选中的备份文件覆盖当前全部资料，覆盖后不可撤销；若当前有未备份的重要资料请先「导出」。','do-import-all','download');}
+  else if(a==='confirm-reset-all'){confirmIconModal('一键重置','此操作将清空当前文件全部资料并恢复为示例数据，且不可撤销！','do-reset-all','restart',true);}
   else if(a==='do-export-all'){closeModal();exportAll();}
   else if(a==='do-import-all'){closeModal();importAll();}
   else if(a==='do-reset-all'){closeModal();resetAllData();}
@@ -8961,7 +8969,7 @@ function doArcArchive(){const st=bkState();if(!st.ranges.length){toast('请选�
   const clsTxt=st.classScope==='all'?'全部班':(st.classScope?classNameOf(st.classScope):'不按班级');
   const timeTxt=st.time.mode==='all'?'全部时间':st.time.mode==='sem'?semNameOfId(st.time.sem):'自定义时间';
   const rngTxt=st.ranges.map(k=>(BK_RANGES.find(r=>r.k===k)||{}).label).join('、');
-  confirmModal('确认归档','将把【'+clsTxt+' · '+timeTxt+'】的「'+rngTxt+'」移出当前列表并存入归档库（可随时恢复）。确定继续？','run-arc-scope','danger');}
+  confirmIconModal('确认归档','将把【'+clsTxt+' · '+timeTxt+'】的「'+rngTxt+'」移出当前列表并存入归档库（可随时恢复）。确定继续？','run-arc-scope','保存勾');}
 function runArcScope(){closeModal();const st=bkState();const out=bkCollect(st);let n=0;
   if(out.courses.length){out.courses.forEach(c=>{if(!c.archived){c.archived=true;c.sem=c.sem||(curSem()?curSem().id:'');c.arcName=archiveName(c.sem,c.cls,'教学进度',c.name);n++;}});S.courseArchives=(S.courseArchives||[]).concat(S.courses.filter(c=>c.archived));S.courses=S.courses.filter(c=>!c.archived);}
   if(out.semesters.length){out.semesters.forEach(s=>{if(!s.archived){s.archived=true;if(s.current){const nx=S.semesters.find(x=>!x.archived&&x.id!==s.id);S.ttBySem=S.ttBySem||{};S.ttBySem[s.id]=S.timetable.slice();if(nx){S.semesters.forEach(x=>x.current=(x.id===nx.id));S.timetable=S.ttBySem[nx.id]?S.ttBySem[nx.id].slice():[];}else{S.semesters.forEach(x=>x.current=false);S.timetable=[];}syncSemSettings();}n++;}});}
@@ -9027,7 +9035,7 @@ function bkLibHtml(){const auto=(S.fullArchives=S.fullArchives||[]);
     <button class="ick danger" data-action="del-manual" data-id="${a.id}" title="删除">${iconSvg('trash',15)}</button></div></div>`).join(''):emptyStateCard(iconSvg('选择备份',32),'还没有选择备份');
   return `<div class="collapsible" id="bk_auto" style="margin-top:2px">
       <div class="section-title clickable" onclick="toggleCollapse('bk_auto')" style="font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0">
-        <span style="display:inline-flex;align-items:center;gap:4px;margin-left:11px">${iconSvg('自动备份',22)}自动备份(${auto.length})<input type="checkbox" ${S.settings.autoArchive===true?'checked':''} onchange="toggleAutoArchive(this.checked)" onclick="event.stopPropagation()" class="sw"></span>
+        <span style="display:flex;align-items:center;gap:8px;margin-left:11px"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('自动备份',22)}自动备份(${auto.length})</span><input type="checkbox" ${S.settings.autoArchive===true?'checked':''} onchange="toggleAutoArchive(this.checked)" onclick="event.stopPropagation()" class="sw"></span>
         <span class="chev"></span>
       </div>
       <div class="collapse-body" style="display:none">${autoRows}</div></div>
@@ -9842,6 +9850,8 @@ function exportAll(){const data=JSON.stringify(S);downloadText('工作E_全部�
 function importAll(){const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const data=JSON.parse(rd.result);const oldIds=syncIdsSnapshot(S);Object.assign(S,data);S.examPoints=S.examPoints||[];DATA_COLLS.forEach(k=>{const cur=(S[k]||[]).filter(x=>x&&x.id).map(x=>x.id);(oldIds[k]||[]).forEach(oid=>{if(cur.indexOf(oid)<0)S._tomb[k]=(S._tomb[k]||[]).concat(oid);});});for(const k in S._tomb)S._tomb[k]=[...new Set(S._tomb[k])];migrateTrueArchives();save();router();toast('已导入全部资料');}catch(e){toast('文件解析失败，请选择导出的备份 JSON');}};rd.readAsText(f);};inp.click();}
 function resetAllData(){localStorage.removeItem(PREFIX+'seeded');for(const k in DEFAULTS)localStorage.removeItem(PREFIX+k);UI_LOCAL_KEYS.forEach(k=>localStorage.removeItem(PREFIX+k));load();seed();save();applyTheme();router();toast('已清空并恢复为示例数据');}
 function confirmModal(title,bodyHtml,action,cls){openModal(title,`<p style="margin:0 0 12px;color:var(--text-2);font-size:14px">${bodyHtml}</p><div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">取消</button><button type="button" class="btn ${cls||''}" data-action="${action}">确认</button></div>`);}
+/* r1429：归档备份四确认弹层图标键（确认归档/导出/导入/重置）——38px 家族：取消叉20 白底描边 + 语义确认图标（蓝底，danger 红底）；通用 confirmModal 保留不动 */
+function confirmIconModal(title,bodyHtml,action,icon,danger){openModal(title,`<p style="margin:0 0 12px;color:var(--text-2);font-size:14px">${bodyHtml}</p><div class="modal-foot"><button type="button" class="btn" onclick="closeModal()" title="取消" aria-label="取消" style="width:38px;height:38px;border-radius:99px;border:1px solid var(--border);background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#444441;flex:none">${iconSvg('取消叉',20)}</button><button type="button" data-action="${action}" title="确认" aria-label="确认" style="width:38px;height:38px;border-radius:99px;border:none;background:${danger?'var(--danger)':'var(--primary)'};color:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none">${iconSvg(icon,22)}</button></div>`);}
 
 /* ============ reload current ============ */
 function viewReload(r){if(location.hash.slice(1)===r||(r==='home'&&!location.hash))router();else{location.hash=r;}}
