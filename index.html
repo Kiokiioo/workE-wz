@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1421</title>
+<title>工作E · v20260902-r1422</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -6763,12 +6763,17 @@ function planRenameInLogs(oldTitle,newTitle){
   oldTitle=String(oldTitle||'').trim();newTitle=String(newTitle||'').trim();
   if(!oldTitle||!newTitle||oldTitle===newTitle)return;
   (S.courses||[]).forEach(c=>{(c.progressLog||[]).forEach(r=>{
-    ['doneTasks','extraDone','nextTask'].forEach(k=>{const a=r[k];
+    ['doneTasks','extraDone','nextTask','unfinished'].forEach(k=>{const a=r[k]; /* r1422：补 unfinished——教学进度安排改名后进度记录里「待完成」仍显示第一版 */
       if(Array.isArray(a)){let ch=false;
         for(let i=0;i<a.length;i++)if(String(a[i])===oldTitle){a[i]=newTitle;ch=true;}
         if(ch)r._at=Date.now();}
     });
-  });});
+  });
+  /* r1422：同步课程级待完成快照 c.unfinished——今日课表「⚠ 待完成」行读它，改名后原样显示第一版内容 */
+  if(Array.isArray(c.unfinished)){let ch=false;
+    for(let i=0;i<c.unfinished.length;i++)if(String(c.unfinished[i])===oldTitle){c.unfinished[i]=newTitle;ch=true;}
+    if(ch)c._at=Date.now();}
+  });
 }
 function planLogToggleClass(cid,subj,title,on){
   const cn=(cls(cid)||{}).name||'';
@@ -7090,7 +7095,7 @@ function saveProgressForm(f){
   /* r1351：超额完成/待完成只挂当前班级（classId:cl），不再 ALL_CLASS 全局——避免进入其他班级的课程进度 */
   extra.forEach(t=>{S.plan.push({id:uid(),classId:cl,subject:subj,title:t,order:ord++,done:false,doneClasses:[cl],doneDates:{[cl]:when},temp:true,tag:'额外',sem:c.sem?semIdOfName(c.sem):'',_at:Date.now()});});
   nts.forEach(t=>{S.plan.push({id:uid(),classId:cl,subject:subj,title:t,order:ord++,done:false,doneClasses:[],doneDates:{},temp:true,tag:'新增',sem:c.sem?semIdOfName(c.sem):'',_at:Date.now()});});
-  c.unfinished=nts.slice(); /* r1417：待完成 textarea 实为 name=nextTask（v('unfinished') 字段不存在恒空，⚠待完成行因此失效）；存本次记录的待完成，下次记录自动更新，未记录则为空即隐藏 */
+  c.unfinished=nts.slice();c._at=Date.now(); /* r1417：待完成 textarea 实为 name=nextTask（v('unfinished') 字段不存在恒空，⚠待完成行因此失效）；存本次记录的待完成，下次记录自动更新，未记录则为空即隐藏。r1422：补盖 _at——课程字段改动不盖戳会被跨端旧值反压 */
   const plan=coursePlan(c);const tot=plan.length,dn=plan.filter(p=>p.done).length;
   c.progress=tot?Math.round(dn/tot*100):0;
   const doneTitles=plan.filter(p=>p.done).map(p=>p.title);
