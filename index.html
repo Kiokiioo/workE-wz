@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1422</title>
+<title>工作E · v20260902-r1423</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -6758,11 +6758,15 @@ function modalPlanNew(){
 }
 function fld2(label,inner){return `<div class="field" style="flex:1;min-width:0;margin:0"><label>${label}</label>${inner}</div>`;}
 /* r1348：编辑保存后同步课程进度记录——班级详情列表读 progressLog（按标题映射），
-   改名/完成标签切换若只写全局任务，班级详情列表不会动，故在此写回。 */
-function planRenameInLogs(oldTitle,newTitle){
+   改名/完成标签切换若只写全局任务，班级详情列表不会动，故在此写回。
+   r1423：scope={clsName,subject} 限定单班单科——超额/待完成（temp）任务只属于单班单科（r1351），
+   全局按标题替换会把其他班同名待完成误改（2524改「1」→「123」，2528班的「1」也被误改成「123」）。 */
+function planRenameInLogs(oldTitle,newTitle,scope){
   oldTitle=String(oldTitle||'').trim();newTitle=String(newTitle||'').trim();
   if(!oldTitle||!newTitle||oldTitle===newTitle)return;
-  (S.courses||[]).forEach(c=>{(c.progressLog||[]).forEach(r=>{
+  (S.courses||[]).forEach(c=>{
+    if(scope&&(String(c.cls||'').trim()!==String(scope.clsName||'').trim()||String(c.subject||'')!==String(scope.subject||'')))return;
+    (c.progressLog||[]).forEach(r=>{
     ['doneTasks','extraDone','nextTask','unfinished'].forEach(k=>{const a=r[k]; /* r1422：补 unfinished——教学进度安排改名后进度记录里「待完成」仍显示第一版 */
       if(Array.isArray(a)){let ch=false;
         for(let i=0;i<a.length;i++)if(String(a[i])===oldTitle){a[i]=newTitle;ch=true;}
@@ -7645,7 +7649,7 @@ modal.addEventListener('submit',e=>{
     if(f.dataset.id){const p=S.plan.find(x=>x.id===f.dataset.id);if(p){
       /* r1341：新布局只改标题/科目/学段-年级-册别；classId/sem/done/note 原样保留
          r1344：班级标签双向切换——点蓝的取消完成、点灰的标记完成，保存后写 doneClasses/doneDates */
-      const oldTitle=p.title;
+      const oldTitle=p.title;const oldSubj=p.subject||''; /* r1423：改名同步范围须用旧科目——下行会覆盖 p.subject */
       p.title=title;p.subject=subj;p.stage=v('pstage')||'';p.grade=v('pgrade')||'';p.volume=v('pvol')||'';
       const tagStates=[...f.querySelectorAll('.plan-class-tag')].map(el=>({cid:el.dataset.cid,on:el.dataset.done==='1'})).filter(t=>t.cid);
       if(!Array.isArray(p.doneClasses)&&tagStates.length&&p.done){ /* 旧模型任务首次保存：按原 done/doneDate 迁移到 doneClasses */
@@ -7660,7 +7664,10 @@ modal.addEventListener('submit',e=>{
         if(t.on){if(p.doneClasses.indexOf(t.cid)<0){p.doneClasses.push(t.cid);p.doneDates[t.cid]=todayISO();}}
         else{p.doneClasses=p.doneClasses.filter(cid=>cid!==t.cid);delete p.doneDates[t.cid];}
       });
-      planRenameInLogs(oldTitle,title);
+      /* r1423：超额/待完成（temp）任务只属于单班单科（r1351），改名同步限定到该班该科——
+         基础任务（全局/多班共用）保持全局替换（标题出现在各班 progressLog 属正常映射） */
+      const _rnScope=(p.temp&&p.classId&&p.classId!==ALL_CLASS)?{clsName:(cls(p.classId)||{}).name||'',subject:oldSubj}:null;
+      planRenameInLogs(oldTitle,title,_rnScope);
       tagStates.forEach(t=>{if(t.on!==!!wasDone[t.cid])planLogToggleClass(t.cid,subj,title,t.on);});
       touchPlan(p);save();closeModal();
       /* r1310/r1340：cpview/clview 打开时原地刷新，不跳设置页 */
