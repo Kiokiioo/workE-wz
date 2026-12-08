@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1432</title>
+<title>工作E · v20260902-r1434</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -812,14 +812,15 @@ form[data-form="addrule"] .field input[name="points"]{padding:0 6px;text-align:c
 .view-settings .set-act .btn{height:38px !important;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:99px} /* r117i：文字水平+垂直居中 */
 /* 归档备份操作按钮：始终同一排；flex 子项 min-width:0 允许收缩 + 不换行，避免溢出错位；字号不变；按钮间距 8px（高特异性覆盖 .field.row gap:10px） */
 .view-settings .bk-ops{display:flex;flex-wrap:nowrap}
-.view-settings .field.row.bk-ops{gap:8px}
+.view-settings .field.row.bk-ops{gap:0} /* r1434：列间无缝，键间距全部来自半列留白（与效果图 1:2 比例一致） */
 .view-settings .bk-ops .btn{flex:1;min-width:0;padding:0 10px;white-space:nowrap;justify-content:center}
 @media(max-width:640px){.view-settings .bk-ops .btn{padding:0 4px}}
 /* r1290：归档备份四键改纵排——图标一排+文字一排，图标/文字间距4px，文字10px */
 .view-settings .bk-ops .btn.bk-v{flex-direction:column;gap:4px;padding:9px 4px 8px}
 .view-settings .bk-ops .btn.bk-v>span{font-size:10px;line-height:1}
 /* r1432：归档备份四键改圆形（方案B 用户拍板）——重置红实底白图标白字，其余三键软灰底灰图标灰字，图标+9px文字（底部导航同款字号）装进圆内，四键均匀分布 */
-.view-settings .bk-ops{justify-content:space-between;padding:0 2px}
+.view-settings .bk-ops{padding:0 2px}
+.view-settings .bk-ops .bk-op{flex:1;display:flex;justify-content:center} /* r1434：bk-ops 改效果图同款四等宽列居中（弃 space-between 贴边），对齐 __r1432e 效果图间距 */
 .view-settings .bk-ops .bk-c{width:48px;height:48px;border-radius:50%;border:none;padding:0;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font-family:inherit;flex:none;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent}
 .view-settings .bk-ops .bk-c>span{font-size:9px;line-height:1.2;font-weight:600}
 .view-settings .bk-ops .bk-c.rst{background:var(--danger);color:#fff}
@@ -6374,10 +6375,10 @@ function viewSettings(){
       </div>
     </div>
     <div class="field row set-act bk-ops" style="margin-bottom:12px">
-      <button class="bk-c rst" data-action="confirm-reset-all" title="重置：清空文件所有数据并恢复示例（不受条件范围限制）" aria-label="重置">${iconSvg('清除',18)}<span>重置</span></button><!-- r1432：方案B 重置红实底圆 / 其余三键软灰圆，图标+9px文字入圆（用户拍板） -->
-      <button class="bk-c dim" data-action="do-arc-archive" title="归档" aria-label="归档">${iconSvg('package',18)}<span>归档</span></button>
-      <button class="bk-c dim" data-action="confirm-export-all" title="导出：下载整个工作台的 JSON 备份">${iconSvg('upload',18)}<span>导出</span></button>
-      <button class="bk-c dim" data-action="confirm-import-all" title="导入：用备份文件覆盖当前全部资料">${iconSvg('download',18)}<span>导入</span></button>
+      <div class="bk-op"><button class="bk-c rst" data-action="confirm-reset-all" title="重置：清空文件所有数据并恢复示例（不受条件范围限制）" aria-label="重置">${iconSvg('清除',18)}<span>重置</span></button></div><!-- r1434：四键各套 .bk-op 等宽列居中，间距对齐效果图 -->
+      <div class="bk-op"><button class="bk-c dim" data-action="do-arc-archive" title="归档" aria-label="归档">${iconSvg('package',18)}<span>归档</span></button></div>
+      <div class="bk-op"><button class="bk-c dim" data-action="confirm-export-all" title="导出：下载整个工作台的 JSON 备份">${iconSvg('upload',18)}<span>导出</span></button></div>
+      <div class="bk-op"><button class="bk-c dim" data-action="confirm-import-all" title="导入：用备份文件覆盖当前全部资料">${iconSvg('download',18)}<span>导入</span></button></div>
     </div>
     <div class="collapsible" id="arc_lib" style="margin-top:8px">
       <div class="section-title clickable" onclick="toggleCollapse('arc_lib')" style="font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('归档库',22)}归档库</span><span class="chev"></span></div>
