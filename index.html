@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1435</title>
+<title>工作E · v20260902-r1436</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -2188,15 +2188,19 @@ function classNextTask(cid,subj){const cl=cls(cid);if(!cl)return '';
   // 这样「课后服务」等非教学科目不会被生物的计划污染
   const undone=ss?classPlan(cid,ss).filter(p=>!p.done):classPlan(cid).filter(p=>!p.done);
   /* r1417：▶ 下节课任务优先显示「老任务」——记录进度新增条目(temp)置顶后会让本行总显示新任务，跳过 temp 回落到既有未完成；全部为新增时才显示新任务 */
-  const oldUndone=undone.filter(p=>!p.temp);
+  /* r1436：temp 跳过改为「当天限定」——记录当天的待完成条目（unfinishedDate===今天）当天不计入下节课（⚠ 行已单独展示，显示 B）；
+     隔天起不再跳过，昨日待完成按计划顺序浮顶接棒成为下节课（讲完 E 后回到 B）。旧 temp（历史记录的）同理按计划顺序参与。 */
+  const ufToday=new Set();cs.forEach(c=>{if(c.unfinishedDate===todayISO())(c.unfinished||[]).forEach(t=>ufToday.add(t));});
+  const oldUndone=undone.filter(p=>!(p.temp&&ufToday.has(p.title)));
   const first=oldUndone.length?oldUndone:undone;
   return first.length?first[0].title:'';
 }
 function classDoneToday(cid,subj){return classPlan(cid,subj).filter(p=>p.done&&p.doneDate===todayISO()).map(p=>p.title);}
+/* r1436：⚠ 待完成行仅记录当天显示（unfinishedDate===今天的课程才纳入）；次日该行消失，由「下节课任务」按计划顺序接棒（昨日待完成浮顶）。仅首页今日课表在用本函数，其他视图不受影响 */
 function classUnfinished(cid,subj){const cl=cls(cid);if(!cl)return [];
-  const ss=(subj||'').trim();
+  const ss=(subj||'').trim();const td=todayISO();
   const arr=[];
-  S.courses.filter(c=>{if(c.cls!==cl.name)return false;if(ss&&c.subject!==ss)return false;return true;}).forEach(c=>(c.unfinished||[]).forEach(t=>arr.push(t)));return arr;}
+  S.courses.filter(c=>{if(c.cls!==cl.name)return false;if(ss&&c.subject!==ss)return false;if(c.unfinishedDate!==td)return false;return true;}).forEach(c=>(c.unfinished||[]).forEach(t=>arr.push(t)));return arr;}
 /* 首页 hero 4 项统计：教学待办/今日课节/学生待办/沟通（学情跟进-学生 用） */
 function homeTodayClassCount(){const d=jsDay();return ttForDay(d).length;}
 function homeStuTodoCount(){let n=0;(S.students||[]).forEach(s=>{(s.todoItems||[]).forEach(x=>{if(!x.processed)n++;});});return n;}
@@ -7151,7 +7155,7 @@ function saveProgressForm(f){
   /* r1351：超额完成/待完成只挂当前班级（classId:cl），不再 ALL_CLASS 全局——避免进入其他班级的课程进度 */
   extra.forEach(t=>{S.plan.push({id:uid(),classId:cl,subject:subj,title:t,order:ord++,done:false,doneClasses:[cl],doneDates:{[cl]:when},temp:true,tag:'额外',sem:c.sem?semIdOfName(c.sem):'',_at:Date.now()});});
   nts.forEach(t=>{S.plan.push({id:uid(),classId:cl,subject:subj,title:t,order:ord++,done:false,doneClasses:[],doneDates:{},temp:true,tag:'新增',sem:c.sem?semIdOfName(c.sem):'',_at:Date.now()});});
-  c.unfinished=nts.slice();c._at=Date.now(); /* r1417：待完成 textarea 实为 name=nextTask（v('unfinished') 字段不存在恒空，⚠待完成行因此失效）；存本次记录的待完成，下次记录自动更新，未记录则为空即隐藏。r1422：补盖 _at——课程字段改动不盖戳会被跨端旧值反压 */
+  c.unfinished=nts.slice();c.unfinishedDate=when;c._at=Date.now(); /* r1417：待完成 textarea 实为 name=nextTask（v('unfinished') 字段不存在恒空，⚠待完成行因此失效）；存本次记录的待完成，下次记录自动更新，未记录则为空即隐藏。r1422：补盖 _at——课程字段改动不盖戳会被跨端旧值反压。r1436：补 unfinishedDate=记录日期——⚠行仅记录当天显示、下节课浮顶判断均依赖它 */
   const plan=coursePlan(c);const tot=plan.length,dn=plan.filter(p=>p.done).length;
   c.progress=tot?Math.round(dn/tot*100):0;
   const doneTitles=plan.filter(p=>p.done).map(p=>p.title);
