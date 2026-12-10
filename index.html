@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1438</title>
+<title>工作E · v20260902-r1439</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1210,6 +1210,7 @@ html[data-theme="dark"] .cmp-cards{--danger-soft:#3b2323;--ok-soft:#1d352a;--cal
 .cmp-seg .sa{background:#4f6bed}.cmp-seg .sy{background:#1faa6b}.cmp-seg .sh{background:#e8a33d}
 .cmp-lab{display:flex;justify-content:space-between;font-size:9.5px;color:var(--text-2)}
 .cmp-lab b{color:var(--text);font-weight:800;cursor:pointer}
+.cmp-lab em{font-style:normal;color:var(--text);font-weight:800;cursor:pointer}
 .cmp-thr{width:40px;padding:1px 3px;font-size:12px;line-height:1.4;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);text-align:center}
 .cmp-pop{position:fixed;z-index:1200;background:var(--bg);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:10px 12px;max-width:260px;font-size:12px;color:var(--text)}
 .cmp-pop-title{font-size:12px;font-weight:600;color:var(--primary);margin-bottom:6px}
@@ -1221,16 +1222,17 @@ html[data-theme="dark"] .cmp-cards{--danger-soft:#3b2323;--ok-soft:#1d352a;--cal
   .cmp-rank.g{color:#c88a13}.cmp-rank.s{color:#8b96a5}.cmp-rank.b{color:#b06a3b}
   .cmp-name{font-size:14px}
   .cmp-dp{font-size:10px;padding:2px 7px}
-  .cmp-score{font-size:23px}
+  .cmp-score{font-size:18px}
   .cmp-score i{font-size:9px;vertical-align:4px}
   .cmp-row3{gap:6px}
-  .cmp-cell{flex:0 0 42px;height:42px;padding:4px 6px}
+  .cmp-cell{flex:0 0 40px;height:40px;padding:4px 6px}
   .cmp-cell .cl{display:none}
-  .cmp-cell .cv{font-size:20px;margin-top:0}
-  .cmp-bar{height:42px;padding:5px 8px;background:#fff}
+  .cmp-cell.a{background:var(--ok-soft);color:var(--ok)}
+  .cmp-cell .cv{font-size:18px;margin-top:0}
+  .cmp-bar{height:40px;padding:5px 8px;background:#fff}
   .cmp-seg{height:10px;margin-bottom:4px}
   .cmp-seg i{font-size:0}
-  .cmp-lab{font-size:7px;gap:3px;white-space:nowrap}
+  .cmp-lab{font-size:10px;gap:3px;white-space:nowrap}
   .cmp-lab .c1{color:#4f6bed}.cmp-lab .c2{color:#1faa6b}.cmp-lab .c3{color:#e8a33d}
 }
 .showing-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--chip);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:12px}
@@ -4589,9 +4591,9 @@ function cmpClassCard(ev,classId,th,meanAll,score,rank){
         <i class="sh" style="width:${f2(score.c)}%" data-cls="${classId}" data-kind="pass" data-cmp-detail>合格 ${f2(score.c)}/40</i>
       </div>
       <div class="cmp-lab">
-        <span>平均 <b class="c1" data-cls="${classId}" data-kind="avg" data-cmp-detail>${m.mean.toFixed(1)}/${f2(score.a)}</b></span>
-        <span>优秀 <b class="c2" data-cls="${classId}" data-kind="excel" data-cmp-detail>${m.pct(m.excel)}/${f2(score.b)}</b></span>
-        <span>合格 <b class="c3" data-cls="${classId}" data-kind="pass" data-cmp-detail>${m.pct(m.pass)}/${f2(score.c)}</b></span>
+        <span>平均 <em data-cls="${classId}" data-kind="avg" data-cmp-detail>${m.mean.toFixed(1)}</em>/<b class="c1" data-cls="${classId}" data-kind="avg" data-cmp-detail>${f2(score.a)}</b></span>
+        <span>优秀 <em data-cls="${classId}" data-kind="excel" data-cmp-detail>${m.pct(m.excel)}</em>/<b class="c2" data-cls="${classId}" data-kind="excel" data-cmp-detail>${f2(score.b)}</b></span>
+        <span>合格 <em data-cls="${classId}" data-kind="pass" data-cmp-detail>${m.pct(m.pass)}</em>/<b class="c3" data-cls="${classId}" data-kind="pass" data-cmp-detail>${f2(score.c)}</b></span>
       </div>
     </div>
   </div></div>`;
