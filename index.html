@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1443</title>
+<title>工作E · v20260902-r1444</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1190,6 +1190,8 @@ form[data-form="rec"] .field.row input[type="text"]{width:100%;min-width:0}
 .cmp-cards{--danger-soft:#fdece8;--ok-soft:#e8f6ef;--cal-empty:#fafbfd;--cal-empty:color-mix(in srgb,var(--surface-2) 35%,var(--surface))}
 html[data-theme="dark"] .cmp-cards{--danger-soft:#3b2323;--ok-soft:#1d352a;--cal-empty:#232933}
 .cmp-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+/* r1444 对比区块独立 class：padding 从内联移入 class，手机端归 0 后各内容自带 padding */
+.cmp-main{padding:16px}
 .cmp-card{background:var(--cal-empty);border:none;border-radius:13px;padding:11px 13px}
 .cmp-card-top{display:flex;align-items:center;gap:9px;margin-bottom:10px}
 .cmp-rank{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 8px;border-radius:99px;background:var(--primary-soft);color:var(--primary);font-size:11px;font-weight:800;flex:none}
@@ -1216,7 +1218,8 @@ html[data-theme="dark"] .cmp-cards{--danger-soft:#3b2323;--ok-soft:#1d352a;--cal
 .cmp-pop-title{font-size:12px;font-weight:600;color:var(--primary);margin-bottom:6px}
 .cmp-pop-row{line-height:1.7;white-space:nowrap}
 @media(max-width:767px){
-  .cmp-cards{margin:0 -8px}.cmp-card{padding:10px 6px;border-radius:12px}
+  .cmp-main{padding-left:0;padding-right:0}.cmp-main .section-title{padding:0 16px}
+  .cmp-cards{margin:0 8px}.cmp-card{margin:0 2px;padding:10px 6px;border-radius:12px}
   .cmp-card-top{gap:7px;margin-bottom:9px}
   .cmp-rank{padding:0;background:none;min-width:0;height:auto;font-size:10px}
   .cmp-rank.g{color:#c88a13}.cmp-rank.s{color:#8b96a5}.cmp-rank.b{color:#b06a3b}
@@ -4533,7 +4536,7 @@ function gradeCompareHtml(ev){
   const sc=cmpScoreMap(ev,baseClasses,th);
   const meanAll=sc.meanAll;
   const cards=baseClasses.slice().sort((a,b)=>(sc.rank[a.id]||999)-(sc.rank[b.id]||999)).map(c=>cmpClassCard(ev,c.id,th,meanAll,sc.byClass[c.id]||null,sc.rank[c.id]||0)).join('');
-  const baseTable=`<div class="card" style="padding:16px;margin-bottom:14px"><div class="section-title" style="margin-bottom:10px">${esc(ev.name)}班级对比· 年级平均 ${meanAll?meanAll.toFixed(1):'—'}</div><div class="cmp-cards">${cards}</div></div>`;
+  const baseTable=`<div class="card cmp-main" style="margin-bottom:14px"><div class="section-title" style="margin-bottom:10px">${esc(ev.name)}班级对比· 年级平均 ${meanAll?meanAll.toFixed(1):'—'}</div><div class="cmp-cards">${cards}</div></div>`;
   const itemsHtml=items.length?items.map((it,i)=>cmpItemHtml(it,i)).join(''):'';
   const stuItems=(S._stuCmp=S._stuCmp||[]);
   const stuSection=`<div class="card" style="padding:16px;margin:14px 0"><div class="section-title" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center"><span>学生个人对比</span><div style="display:flex;gap:8px;align-items:center"><button class="btn sm stu-ie-btn" type="button" data-action="stucmp-clear" data-lp="stucmp-clear" id="stucmp_clear_btn" style="flex:none;width:38px;height:38px;border-radius:99px;border:1px solid var(--border);background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#444441" title="清除对比" aria-label="清除对比" ${stuItems.length?'':'disabled'}>${iconSvg('清除',22)}</button><button class="home-add-btn add-spin solid" type="button" data-action="stucmp-add" onclick="spinAddBtn(this)" title="添加对比" aria-label="添加对比" style="margin-left:0">${addIconSvg()}</button></div></div>${stuItems.length?stuItems.map((it,i)=>stuCmpItemHtml(it,i)).join(''):'<div class="sub" style="color:var(--text-2)">尚未添加学生对比项</div>'}</div>`;
