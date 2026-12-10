@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1442</title>
+<title>工作E · v20260902-r1443</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1189,7 +1189,7 @@ form[data-form="rec"] .field.row input[type="text"]{width:100%;min-width:0}
 /* 效果图用的 --danger-soft/--ok-soft/--cal-empty 在 App 全局未定义，这里只在卡片作用域补齐，避免影响其他模块 */
 .cmp-cards{--danger-soft:#fdece8;--ok-soft:#e8f6ef;--cal-empty:#fafbfd;--cal-empty:color-mix(in srgb,var(--surface-2) 35%,var(--surface))}
 html[data-theme="dark"] .cmp-cards{--danger-soft:#3b2323;--ok-soft:#1d352a;--cal-empty:#232933}
-.cmp-cards{display:grid;grid-template-columns:1fr;gap:10px}
+.cmp-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .cmp-card{background:var(--cal-empty);border:none;border-radius:13px;padding:11px 13px}
 .cmp-card-top{display:flex;align-items:center;gap:9px;margin-bottom:10px}
 .cmp-rank{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 8px;border-radius:99px;background:var(--primary-soft);color:var(--primary);font-size:11px;font-weight:800;flex:none}
@@ -1216,7 +1216,7 @@ html[data-theme="dark"] .cmp-cards{--danger-soft:#3b2323;--ok-soft:#1d352a;--cal
 .cmp-pop-title{font-size:12px;font-weight:600;color:var(--primary);margin-bottom:6px}
 .cmp-pop-row{line-height:1.7;white-space:nowrap}
 @media(max-width:767px){
-  .cmp-cards{margin:0 8px}.cmp-card{padding:10px 6px;border-radius:12px}
+  .cmp-cards{margin:0 -8px}.cmp-card{padding:10px 6px;border-radius:12px}
   .cmp-card-top{gap:7px;margin-bottom:9px}
   .cmp-rank{padding:0;background:none;min-width:0;height:auto;font-size:10px}
   .cmp-rank.g{color:#c88a13}.cmp-rank.s{color:#8b96a5}.cmp-rank.b{color:#b06a3b}
