@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1437</title>
+<title>工作E · v20260902-r1438</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1185,20 +1185,51 @@ form[data-form="rec"] .field.row input[type="text"]{width:100%;min-width:0}
   form[data-form="progress"] .prog-when-row input[type="date"]{width:123.08%!important;flex:none}
   form[data-form="progress"] .prog-when-row .bk-range-wrap{width:100%;min-width:0}
 }
-.cmp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.cmp-card{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface)}
-.cmp-card-name{font-weight:500;font-size:15px;margin-bottom:8px}
-.cmp-card-row{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--text-2);margin:3px 0}
-.cmp-card-row b{font-size:15px;color:var(--text);font-weight:700}
-.cmp-card-delta{margin-top:8px;font-size:12px;font-weight:500}
-.cmp-card-head{display:flex;flex-direction:column;gap:2px;font-size:13px;margin-bottom:8px}
-.cmp-card-head .cmp-card-name{margin-bottom:0;font-weight:600}
-.cmp-card-head .cmp-card-delta{margin-top:0;font-size:12px;font-weight:500}
+/* r1438 AM v4 班级对比卡片：一分两率综合分 + 金银铜排名 + 三格同行；网页/手机同一套 DOM，media query 压缩 */
+.cmp-cards{display:grid;grid-template-columns:1fr;gap:10px}
+.cmp-card{background:var(--cal-empty);border:none;border-radius:13px;padding:11px 13px}
+.cmp-card-top{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.cmp-rank{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 8px;border-radius:99px;background:var(--primary-soft);color:var(--primary);font-size:11px;font-weight:800;flex:none}
+.cmp-rank.g{background:#fff4d6;color:#c88a13}.cmp-rank.s{background:#eceff4;color:#8b96a5}.cmp-rank.b{background:#f6e8de;color:#b06a3b}
+.cmp-name{font-size:15px;font-weight:800}
+.cmp-dp{font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;white-space:nowrap}
+.cmp-dp.up{background:var(--ok-soft);color:var(--ok)}.cmp-dp.dn{background:var(--danger-soft);color:var(--danger)}
+.cmp-score{margin-left:auto;font-size:29px;font-weight:900;color:var(--primary);line-height:1;cursor:pointer}
+.cmp-score i{font-style:normal;font-size:10px;font-weight:600;color:var(--text-3);margin-right:3px;vertical-align:6px}
+.cmp-row3{display:flex;gap:10px;align-items:stretch}
+.cmp-cell{flex:0 0 74px;border-radius:10px;padding:8px 9px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer}
+.cmp-cell.a{background:var(--primary-soft);color:var(--primary)}.cmp-cell.b{background:var(--danger-soft);color:var(--danger)}
+.cmp-cell .cl{font-size:10.5px;color:var(--text-2)}
+.cmp-cell .cv{font-size:23px;font-weight:900;line-height:1.1;margin-top:2px}
+.cmp-bar{flex:1;min-width:0;border-radius:10px;padding:9px 12px;background:var(--surface-2);display:flex;flex-direction:column;justify-content:center}
+.cmp-seg{display:flex;height:18px;border-radius:99px;overflow:hidden;margin-bottom:5px}
+.cmp-seg i{height:100%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;font-style:normal;cursor:pointer}
+.cmp-seg .sa{background:#4f6bed}.cmp-seg .sy{background:#1faa6b}.cmp-seg .sh{background:#e8a33d}
+.cmp-lab{display:flex;justify-content:space-between;font-size:9.5px;color:var(--text-2)}
+.cmp-lab b{color:var(--text);font-weight:800;cursor:pointer}
 .cmp-thr{width:40px;padding:1px 3px;font-size:12px;line-height:1.4;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);text-align:center}
 .cmp-pop{position:fixed;z-index:1200;background:var(--bg);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:10px 12px;max-width:260px;font-size:12px;color:var(--text)}
 .cmp-pop-title{font-size:12px;font-weight:600;color:var(--primary);margin-bottom:6px}
 .cmp-pop-row{line-height:1.7;white-space:nowrap}
-.cmp-card-row b[data-cmp-detail]{cursor:pointer}
+@media(max-width:767px){
+  .cmp-card{padding:10px 12px;border-radius:12px}
+  .cmp-card-top{gap:7px;margin-bottom:9px}
+  .cmp-rank{padding:0;background:none;min-width:0;height:auto;font-size:10px}
+  .cmp-rank.g{color:#c88a13}.cmp-rank.s{color:#8b96a5}.cmp-rank.b{color:#b06a3b}
+  .cmp-name{font-size:14px}
+  .cmp-dp{font-size:10px;padding:2px 7px}
+  .cmp-score{font-size:23px}
+  .cmp-score i{font-size:9px;vertical-align:4px}
+  .cmp-row3{gap:6px}
+  .cmp-cell{flex:0 0 42px;height:42px;padding:4px 6px}
+  .cmp-cell .cl{display:none}
+  .cmp-cell .cv{font-size:20px;margin-top:0}
+  .cmp-bar{height:42px;padding:5px 8px;background:#fff}
+  .cmp-seg{height:10px;margin-bottom:4px}
+  .cmp-seg i{font-size:0}
+  .cmp-lab{font-size:7px;gap:3px;white-space:nowrap}
+  .cmp-lab .c1{color:#4f6bed}.cmp-lab .c2{color:#1faa6b}.cmp-lab .c3{color:#e8a33d}
+}
 .showing-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--chip);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:12px}
 .showing-tag{font-size:12px;color:var(--text-2)}
 .showing-sub{font-size:13px;font-weight:600;color:var(--primary);background:var(--primary-soft);padding:2px 10px;border-radius:20px}
@@ -4494,9 +4525,9 @@ function gradeCompareHtml(ev){
   window.__cmpDetail={};
   const th=S._cmpThresh||{pass:70,low:40};const items=(S._cmpItems=S._cmpItems||[]);
   const baseClasses=S.classes.filter(c=>!isArchivedClass(c.id)&&c.name!=='全部班级');
-  const means=baseClasses.map(c=>cmpMetrics(ev,c.id,th)).filter(Boolean).map(m=>m.mean);
-  const meanAll=means.length?means.reduce((a,b)=>a+b,0)/means.length:0;
-  const cards=baseClasses.map(c=>cmpClassCard(ev,c.id,th,meanAll)).join('');
+  const sc=cmpScoreMap(ev,baseClasses,th);
+  const meanAll=sc.meanAll;
+  const cards=baseClasses.slice().sort((a,b)=>(sc.rank[a.id]||999)-(sc.rank[b.id]||999)).map(c=>cmpClassCard(ev,c.id,th,meanAll,sc.byClass[c.id]||null,sc.rank[c.id]||0)).join('');
   const baseTable=`<div class="card" style="padding:16px;margin-bottom:14px"><div class="section-title" style="margin-bottom:10px">${esc(ev.name)}班级对比· 年级平均 ${meanAll?meanAll.toFixed(1):'—'}</div><div class="cmp-cards">${cards}</div></div>`;
   const itemsHtml=items.length?items.map((it,i)=>cmpItemHtml(it,i)).join(''):'';
   const stuItems=(S._stuCmp=S._stuCmp||[]);
@@ -4513,19 +4544,73 @@ function cmpMetrics(ev,classId,th){
   const pct=x=>uniq.length?Math.round(x/uniq.length*100)+'%':'0%';
   return {mean,excel,pass,p70,below40,uniq,avgArr,pct};
 }
-function cmpClassCard(ev,classId,th,meanAll){
+/* r1438：一分两率综合分 = 平均分/最高均分×30 + 优生率/最高优生率×30 + 合格率/最高合格率×40（基准=本次对比各班） */
+function cmpScoreMap(ev,classes,th){
+  const rows=classes.map(c=>({c,m:cmpMetrics(ev,c.id,th)})).filter(x=>x.m);
+  const meanAll=rows.length?rows.reduce((a,b)=>a+b.m.mean,0)/rows.length:0;
+  const maxMean=Math.max(1,...rows.map(x=>x.m.mean));
+  const maxEx=Math.max(1,...rows.map(x=>x.m.excel/x.m.uniq.length*100));
+  const maxPass=Math.max(1,...rows.map(x=>x.m.pass/x.m.uniq.length*100));
+  const byClass={};
+  rows.forEach(x=>{
+    const m=x.m,exR=m.excel/m.uniq.length*100,passR=m.pass/m.uniq.length*100;
+    const a=m.mean/maxMean*30,b=exR/maxEx*30,c=passR/maxPass*40;
+    byClass[x.c.id]={mean:m.mean,meanFmt:m.mean.toFixed(1),exR,passR,a,b,c,total:a+b+c};
+  });
+  const rank={};rows.slice().sort((x,y)=>byClass[y.c.id].total-byClass[x.c.id].total).forEach((x,i)=>rank[x.c.id]=i+1);
+  return {byClass,rank,meanAll,maxMean,maxEx,maxPass};
+}
+/* r1438 AM v4 卡片：金银铜排名 + Δ + 一分两率小标签 + 两格人数 + 三色贡献条；两格点击弹层调阈值 */
+function cmpClassCard(ev,classId,th,meanAll,score,rank){
   const m=cmpMetrics(ev,classId,th);const cl=classNameOf(classId);
-  if(!m)return `<div class="cmp-card"><div class="cmp-card-name">${esc(cl)}</div><div class="cmp-card-row" style="color:var(--text-2)">无数据</div></div>`;
-  const d=m.mean-meanAll;const ds=(d>=0?'+':'')+d.toFixed(1);const dc=d>0?'var(--ok)':d<0?'var(--danger)':'var(--text-2)';
+  if(!m||!score)return `<div class="cmp-card"><div class="cmp-card-top"><span class="cmp-name">${esc(cl)}</span><span style="color:var(--text-2)">无数据</span></div></div>`;
+  const d=m.mean-meanAll;const ds=(d>=0?'+':'')+d.toFixed(1);
+  const rk=rank<=3?['g','s','b'][rank-1]:'';
   const pairs=m.uniq.map((n,i)=>({name:n,avg:m.avgArr[i]}));
-  const det={meta:{pass:th.pass,low:th.low},avg:pairs.slice().sort((a,b)=>b.avg-a.avg),pass:pairs.filter(p=>p.avg>=60),fail:pairs.filter(p=>p.avg<60),excel:pairs.filter(p=>p.avg>=80),p70:pairs.filter(p=>p.avg>=th.pass),below40:pairs.filter(p=>p.avg<th.low)};
+  const det={meta:{pass:th.pass,low:th.low,p70:m.p70,below40:m.below40},avg:pairs.slice().sort((a,b)=>b.avg-a.avg),pass:pairs.filter(p=>p.avg>=60),fail:pairs.filter(p=>p.avg<60),excel:pairs.filter(p=>p.avg>=80),p70:pairs.filter(p=>p.avg>=th.pass),below40:pairs.filter(p=>p.avg<th.low),score:score};
   (window.__cmpDetail=window.__cmpDetail||{})[classId]=det;
-  return `<div class="cmp-card"><div class="cmp-card-head"><span class="cmp-card-name">${esc(cl)}</span><span class="cmp-card-delta" style="color:${dc}">Δ ${ds} vs 年级</span></div>
-    <div class="cmp-card-row"><span>平均分</span><b data-cls="${classId}" data-kind="avg" data-cmp-detail>${m.mean.toFixed(1)}</b></div>
-    <div class="cmp-card-row"><span>合格率</span><b data-cls="${classId}" data-kind="pass" data-cmp-detail>${m.pct(m.pass)}</b></div>
-    <div class="cmp-card-row"><span>优生率</span><b data-cls="${classId}" data-kind="excel" data-cmp-detail>${m.pct(m.excel)}</b></div>
-    <div class="cmp-card-row"><span>≥<input class="cmp-thr" type="number" value="${th.pass}" data-k="pass" onchange="cmpThresh('pass',this.value)">分人数</span><b data-cls="${classId}" data-kind="p70" data-cmp-detail>${m.p70}</b></div>
-    <div class="cmp-card-row"><span>≤<input class="cmp-thr" type="number" value="${th.low}" data-k="low" onchange="cmpThresh('low',this.value)">分人数</span><b data-cls="${classId}" data-kind="below40" data-cmp-detail>${m.below40}</b></div></div>`;
+  const f2=x=>x.toFixed(2);
+  return `<div class="cmp-card"><div class="cmp-card-top">
+    <span class="cmp-rank ${rk}">第${rank}名</span>
+    <span class="cmp-name">${esc(cl)}</span>
+    <span class="cmp-dp ${d>=0?'up':'dn'}">Δ ${ds}</span>
+    <span class="cmp-score" data-cls="${classId}" data-kind="score" data-cmp-detail><i>一分两率</i>${f2(score.total)}</span>
+  </div>
+  <div class="cmp-row3">
+    <div class="cmp-cell a" onclick="cmpThrPop('pass','${classId}')"><span class="cl">大于 <u>${th.pass}</u> 分</span><b class="cv" data-cls="${classId}" data-kind="p70" data-cmp-detail>${m.p70}</b></div>
+    <div class="cmp-cell b" onclick="cmpThrPop('low','${classId}')"><span class="cl">小于 <u>${th.low}</u> 分</span><b class="cv" data-cls="${classId}" data-kind="below40" data-cmp-detail>${m.below40}</b></div>
+    <div class="cmp-bar">
+      <div class="cmp-seg">
+        <i class="sa" style="width:${f2(score.a)}%" data-cls="${classId}" data-kind="avg" data-cmp-detail>平均 ${f2(score.a)}/30</i>
+        <i class="sy" style="width:${f2(score.b)}%" data-cls="${classId}" data-kind="excel" data-cmp-detail>优秀 ${f2(score.b)}/30</i>
+        <i class="sh" style="width:${f2(score.c)}%" data-cls="${classId}" data-kind="pass" data-cmp-detail>合格 ${f2(score.c)}/40</i>
+      </div>
+      <div class="cmp-lab">
+        <span>平均 <b class="c1" data-cls="${classId}" data-kind="avg" data-cmp-detail>${m.mean.toFixed(1)}/${f2(score.a)}</b></span>
+        <span>优秀 <b class="c2" data-cls="${classId}" data-kind="excel" data-cmp-detail>${m.pct(m.excel)}/${f2(score.b)}</b></span>
+        <span>合格 <b class="c3" data-cls="${classId}" data-kind="pass" data-cmp-detail>${m.pct(m.pass)}/${f2(score.c)}</b></span>
+      </div>
+    </div>
+  </div></div>`;
+}
+/* r1438：两格点击 → 弹层改阈值（保留原 cmpThresh 输入逻辑） */
+function cmpThrPop(k,classId){
+  closeCmpPop();
+  const th=S._cmpThresh||{pass:70,low:40};
+  const label=k==='pass'?'大于':'小于';
+  const cls=classNameOf(classId);
+  const det=(window.__cmpDetail||{})[classId]||{};
+  const cnt=k==='pass'?(det.meta?det.meta.p70:0):(det.meta?det.meta.below40:0);
+  const tip=('当前 '+cls+' '+label+' '+th[k]+' 分人数：')+cnt;
+  openModal('调节「'+label+'」的数值',`<form data-form="cmp-thr" onsubmit="return false">
+    <div class="hint" style="font-size:11px;color:var(--text-3);margin-bottom:8px">点击修改下方数值，实时更新该分数人数</div>
+    <div class="field"><label>设定分数线的数值</label><div style="display:flex;align-items:center;gap:8px"><span>${label}</span><input class="cmp-thr" type="number" name="thrv" value="${th[k]}" style="width:74px;padding:6px 8px;font-size:15px;font-weight:800;color:var(--primary);text-align:center"><span>分</span></div></div>
+    <div class="hint" style="font-size:11px;color:var(--text-3);margin-top:6px">${esc(tip)} 人（随输入实时更新）</div>
+    <div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">取消</button><button type="button" class="btn primary" onclick="cmpThrApply('${k}',this.form)">确定</button></div></form>`);
+}
+function cmpThrApply(k,form){
+  const v=form&&form.querySelector('[name="thrv"]')?+form.querySelector('[name="thrv"]').value:0;
+  closeModal();cmpThresh(k,v||0);
 }
 function cmpClassRow(ev,classId,th){
   const f=new Set(S.students.filter(s=>s.classId===classId&&!s.archived).map(s=>s.name));
@@ -4575,7 +4660,8 @@ function cmpDetailPop(e){
   const cls=el.getAttribute('data-cls'),kind=el.getAttribute('data-kind');
   const det=(window.__cmpDetail||{})[cls];if(!det)return;
   const cn=classNameOf(cls);let title='',lines=[];
-  if(kind==='avg'){title=cn+' 学生平均分（高→低）';lines=det.avg.map(p=>esc(p.name)+'　'+p.avg.toFixed(1));}
+  if(kind==='score'&&det.score){const s=det.score;title=cn+' 一分两率综合分';lines=['平均分 '+s.meanFmt+' → '+s.a.toFixed(2)+'/30','优秀率 '+s.exR.toFixed(0)+'% → '+s.b.toFixed(2)+'/30','合格率 '+s.passR.toFixed(0)+'% → '+s.c.toFixed(2)+'/40','— 合计 '+s.total.toFixed(2)+' —'];}
+  else if(kind==='avg'){title=cn+' 学生平均分（高→低）';lines=det.avg.map(p=>esc(p.name)+'　'+p.avg.toFixed(1));}
   else if(kind==='pass'){title=cn+' 合格（平均分≥60）';lines=det.pass.map(p=>esc(p.name)+'　'+p.avg.toFixed(1));if(det.fail.length)lines=lines.concat(['— 未合格 —']).concat(det.fail.map(p=>esc(p.name)+'　'+p.avg.toFixed(1)));}
   else if(kind==='excel'){title=cn+' 优生（平均分≥80）';lines=det.excel.map(p=>esc(p.name)+'　'+p.avg.toFixed(1));}
   else if(kind==='p70'){title=cn+' ≥'+det.meta.pass+'分人数';lines=det.p70.map(p=>esc(p.name)+'　'+p.avg.toFixed(1));}
