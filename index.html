@@ -1186,6 +1186,9 @@ form[data-form="rec"] .field.row input[type="text"]{width:100%;min-width:0}
   form[data-form="progress"] .prog-when-row .bk-range-wrap{width:100%;min-width:0}
 }
 /* r1438 AM v4 班级对比卡片：一分两率综合分 + 金银铜排名 + 三格同行；网页/手机同一套 DOM，media query 压缩 */
+/* 效果图用的 --danger-soft/--ok-soft/--cal-empty 在 App 全局未定义，这里只在卡片作用域补齐，避免影响其他模块 */
+.cmp-cards{--danger-soft:#fdece8;--ok-soft:#e8f6ef;--cal-empty:#fafbfd;--cal-empty:color-mix(in srgb,var(--surface-2) 35%,var(--surface))}
+html[data-theme="dark"] .cmp-cards{--danger-soft:#3b2323;--ok-soft:#1d352a;--cal-empty:#232933}
 .cmp-cards{display:grid;grid-template-columns:1fr;gap:10px}
 .cmp-card{background:var(--cal-empty);border:none;border-radius:13px;padding:11px 13px}
 .cmp-card-top{display:flex;align-items:center;gap:9px;margin-bottom:10px}
