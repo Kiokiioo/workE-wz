@@ -4859,8 +4859,9 @@ function stuCmpFillCls(){
   const d=window._stuCmpDraft;
   const evs=stuCmpScopeEvents(d.semId,d.examId);
   const classIds=[...new Set([].concat.apply([],evs.map(e=>e.classIds)))].filter(Boolean);
+  const items=[{k:'all',l:'全部班级'},...classIds.map(cid=>({k:cid,l:classNameOf(cid)}))];
   const p=document.getElementById('stucmp_cls_pop');if(!p)return;
-  p.innerHTML=classIds.map(cid=>`<div class="bk-range-opt" data-v="${esc(cid)}" onclick="stuCmpPick('cls','${esc(cid)}')" style="${cid===d.classId?'background:var(--primary-soft);color:var(--primary);font-weight:600':''}">${esc(classNameOf(cid))}</div>`).join('')||'<div class="bk-range-opt" style="opacity:.5;cursor:default">无班级</div>';
+  p.innerHTML=items.map(o=>`<div class="bk-range-opt" data-v="${esc(o.k)}" onclick="stuCmpPick('cls','${esc(o.k)}')" style="${o.k===d.classId?'background:var(--primary-soft);color:var(--primary);font-weight:600':''}">${esc(o.l)}</div>`).join('')||'<div class="bk-range-opt" style="opacity:.5;cursor:default">无班级</div>';
 }
 /* r1285：科目下拉只列「当前学期/考试范围内有成绩的科目」——对齐 r1277 抽签 drawSubjScored 同款口径：
    该 subjectId 在范围事件里含 ≥1 个有效分数（非 null/''/NaN）才算；无名/无成绩科目不再出现（消除「?」项） */
@@ -4925,7 +4926,7 @@ function stuCmpRefreshSelectors(){
   const d=window._stuCmpDraft;if(!d)return;
   const semTxt=d.semId==='all'?'全部学期':((S.semesters.find(s=>s.id===d.semId)||{}).name||'全部学期');
   const examTxt=d.examId==='all'?'全部考试':((gradeEventById(d.examId)||{}).name||'全部考试');
-  const clsTxt=classNameOf(d.classId)||'选择班级';
+  const clsTxt=d.classId==='all'?'全部班级':(classNameOf(d.classId)||'选择班级');
   const subjTxt=(!d.subjId||d.subjId==='all')?'全部科目':(subj(d.subjId)?subj(d.subjId).name:'选择科目');
   const set=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
   set('stucmp_sem_txt',semTxt);set('stucmp_exam_txt',examTxt);set('stucmp_cls_txt',clsTxt);set('stucmp_subj_txt',subjTxt);
@@ -4937,7 +4938,8 @@ function stuCmpRefreshStudents(){
 }
 function stuCmpOptsHtml(){
   const classId=(window._stuCmpDraft&&window._stuCmpDraft.classId)||'';
-  const stus=S.students.filter(s=>!s.archived&&s.classId===classId);
+  /* r1446：班级选「全部班级」时学生候选列所有未归档学生（不再按班过滤） */
+  const stus=classId==='all'?S.students.filter(s=>!s.archived):S.students.filter(s=>!s.archived&&s.classId===classId);
   const sel=(window._stuCmpDraft&&window._stuCmpDraft.stuIds)||[];
   return stus.map(s=>{const done=sel.indexOf(s.id)>=0;return `<label class="bk-range-opt stu-cmp-opt" onclick="stuCmpToggleRow('${s.id}',event)"><span class="ht-check${done?' done':''}">${done?'✓':''}</span><span>${esc(s.name)}</span></label>`;}).join('')||'<div class="bk-range-opt" style="opacity:.5;cursor:default">无学生</div>';
 }
@@ -4993,11 +4995,13 @@ function stuCmpConfirm(){
   const classId=window._stuCmpDraft.classId||'';
   const subjId=window._stuCmpDraft.subjId||'';
   const subjIds=(subjId&&subjId!=='all')?[subjId]:[];
+  /* r1446：班级支持「全部班级」→ classIds 存空数组（scope 不过滤班级） */
+  const classIdsArr=(classId&&classId!=='all')?[classId]:[];
   const stuSel=stuCmpSelStu();
   if(!stuSel.length){toast('请至少选择一名学生');return;}
   const semName=semId==='all'?'全部学期':((S.semesters.find(s=>s.id===semId)||{}).name||'全部学期');
   const examName=examId==='all'?'全部考试':((gradeEventById(examId)||{}).name||'全部考试');
-  const clsName=classNameOf(classId)||'';
+  const clsName=classId==='all'?'全部班级':(classNameOf(classId)||'');
   const subName=(subjId&&subjId!=='all'&&subj(subjId))?subj(subjId).name:'全部科目';
   const label=semName+' · '+examName+' · '+clsName+' · '+subName+' · ';
   const items=S._stuCmp=S._stuCmp||[];
@@ -5009,13 +5013,14 @@ function stuCmpConfirm(){
     let added=0;
     stuSel.forEach(id=>{if(merged.indexOf(id)<0){merged.push(id);added++;}});
     same.stuIds=merged;
-    const cset=new Set(same.classIds||[]);if(classId)cset.add(classId);same.classIds=[...cset];
+    if(classId==='all'){same.classIds=[];} /* r1446：并入「全部班级」→ 该对比项放开班级过滤 */
+    else{const cset=new Set(same.classIds||[]);if(classId)cset.add(classId);same.classIds=[...cset];}
     const cNames=same.classIds.map(c=>classNameOf(c)).filter(Boolean);
-    const cLabel=cNames.length>1?'多班':(cNames[0]||'');
+    const cLabel=cNames.length>1?'多班':(cNames.length?cNames[0]:'全部班级');
     same.label=semName+' · '+examName+' · '+cLabel+' · '+subName+' · '+merged.length+'名学生';
     save();closeModal();renderGradesBody();toast('已并入同类对比（'+added+' 名新增）');return;
   }
-  items.push({id:uid(),semId,examId,classIds:classId?[classId]:[],subjIds:subjIds.slice(),stuIds:stuSel.slice(),label:label+stuSel.length+'名学生'});
+  items.push({id:uid(),semId,examId,classIds:classIdsArr,subjIds:subjIds.slice(),stuIds:stuSel.slice(),label:label+stuSel.length+'名学生'});
   save();closeModal();renderGradesBody();toast('已添加学生对比');
 }
 
@@ -5025,7 +5030,7 @@ function stuCmpDelStu(i,sid){
   const it=S._stuCmp&&S._stuCmp[i];if(!it)return;
   it.stuIds=(it.stuIds||[]).filter(id=>id!==sid);
   if(!it.stuIds.length){S._stuCmp.splice(i,1);}
-  else{const cNames=(it.classIds||[]).map(c=>classNameOf(c)).filter(Boolean);const cLabel=cNames.length>1?'多班':(cNames[0]||'');const evName=it.examId==='all'?'全部考试':((gradeEventById(it.examId)||{}).name||'全部考试');const semName=it.semId==='all'?'全部学期':((S.semesters.find(s=>s.id===it.semId)||{}).name||'全部学期');const subName=(it.subjIds&&it.subjIds[0]&&subj(it.subjIds[0]))?subj(it.subjIds[0]).name:'全部科目';it.label=semName+' · '+evName+' · '+cLabel+' · '+subName+' · '+it.stuIds.length+'名学生';}
+  else{const cNames=(it.classIds||[]).map(c=>classNameOf(c)).filter(Boolean);const cLabel=cNames.length>1?'多班':(cNames.length?cNames[0]:'全部班级');const evName=it.examId==='all'?'全部考试':((gradeEventById(it.examId)||{}).name||'全部考试');const semName=it.semId==='all'?'全部学期':((S.semesters.find(s=>s.id===it.semId)||{}).name||'全部学期');const subName=(it.subjIds&&it.subjIds[0]&&subj(it.subjIds[0]))?subj(it.subjIds[0]).name:'全部科目';it.label=semName+' · '+evName+' · '+cLabel+' · '+subName+' · '+it.stuIds.length+'名学生';}
   save();renderGradesBody();
 }
 /* 成绩分析：筛选状态归一化 —— 单一来源，三处共用：
