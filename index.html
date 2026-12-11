@@ -1443,7 +1443,23 @@ form[data-form="stucmp-add-form"] .btn{height:36px!important;line-height:1!impor
 .stu-foot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-2);border-top:1px dashed var(--border);padding-top:8px}
 .stu-tot b{font-size:15px;color:var(--text);font-weight:700}
 .stu-rk{font-variant-numeric:tabular-nums}
-@media(max-width:640px){.stu-cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.stu-card{padding:10px}}
+/* r1445：T 迷你量表版学生卡 —— 色条填充与数值同色（不及格红＞低于班均橙＞优秀绿＞原色深字灰条＞缺考灰—条空），
+   班均游标（黑色 2px 短线）+ 游标上方班均数字，卡底均分＝筛选成绩平均分（不再显示总分） */
+.stu-tcard{position:relative;border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.stu-t-h{display:flex;align-items:baseline;gap:4px;border-bottom:1px dashed var(--border);padding-bottom:8px;padding-right:22px}
+.stu-t-h .stu-name{font-size:13.5px;font-weight:700}
+.stu-t-rows{display:flex;flex-direction:column;gap:6px}
+.stu-t-rows.hasnum{gap:13px;margin-top:2px}
+.stu-t-row{display:flex;align-items:center;gap:6px}
+.stu-t-lab{font-size:10.5px;color:var(--text-3);width:64px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stu-t-track{flex:1;min-width:0;height:7px;border-radius:99px;background:var(--surface-2);position:relative}
+.stu-t-fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+.stu-t-mark{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#2C2C2A;border-radius:1px;z-index:1}
+.stu-t-num{position:absolute;top:-13px;transform:translateX(-50%);font-size:9px;font-weight:700;color:var(--text-3);line-height:1;font-variant-numeric:tabular-nums;z-index:1;white-space:nowrap}
+.stu-t-val{font-size:12px;font-weight:800;width:24px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.stu-t-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--border);padding-top:8px;font-size:11px;color:var(--text-2)}
+.stu-t-foot b{font-size:16px;font-weight:900;color:var(--text)}
+@media(max-width:640px){.stu-cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.stu-card{padding:10px}.stu-tcard{padding:10px}.stu-t-lab{font-size:10px;width:52px}.stu-t-val{font-size:11.5px}.stu-t-num{font-size:8px}.stu-t-foot b{font-size:15px}}
 
 </style>
 </head>
@@ -4740,19 +4756,38 @@ function stuCmpEvent(it){
   return {id:'stucmp',name:it.label||'学生对比',subjects,exams};
 }
 
-function stuCmpCard(sev,id,allNames,allTot,itemIdx){
+/* r1445：T 迷你量表版学生卡 —— 每场考试一根色条：填充与数值同色，规则（优先级从高到低）
+   ① 不及格(<60)红 ② 低于自己班级均分橙 var(--warn) ③ 优秀(≥80)绿 ④ 高于班均未优秀＝原色（数值深色+灰条 #8b96a5）⑤ 缺考灰「—」条空；
+   班均游标＝黑 2px 短线（同成绩页均分游标），游标上方 8/9px 灰字班均数字；卡底均分＝筛选成绩平均分（非总分） */
+function stuCmpCard(sev,id,itemIdx){
   const s=stu(id);const n=s?s.name:'';const cls=classNameOf(s?s.classId:'');
   const exams=sev.exams.slice().sort((a,b)=>a.date.localeCompare(b.date));
-  const rows=exams.map(e=>{const sc=e.scores[n];return `<div class="sc-cell"><span class="sc-name">${esc(e.name)}</span><span class="sc-val">${sc!=null?sc:'—'}</span></div>`;}).join('');
-  const tot=allTot[n]||0;
-  return `<div class="stu-card"><button class="stu-card-x" data-action="stucmp-delstu" data-i="${itemIdx}" data-sid="${id}" title="移除该学生" aria-label="移除该学生">×</button><div class="stu-card-h"><span class="stu-name">${esc(n)}</span><span class="stu-cls">${esc(cls)}</span></div><div class="stu-subject">${rows}</div><div class="stu-foot"><span class="stu-tot"><b>${tot}</b> 分 / ${exams.length} 场</span></div></div>`;
+  let sum=0,cnt=0,miss=0;
+  const rows=exams.map(e=>{
+    const sc=e.scores[n];
+    const full=fullScore(examStage(e),subjName(e.subjectId))||100;
+    const avg=examClassAvgOf(e,s?s.classId:'');
+    const pos=avg!=null?Math.max(0,Math.min(100,avg/full*100)):0;
+    let valStyle='',fill='#8b96a5';
+    if(sc==null){miss++;}
+    else{
+      sum+=sc;cnt++;
+      if(sc<60){valStyle=' style="color:var(--danger)"';fill='var(--danger)';}
+      else if(avg!=null&&sc<avg){valStyle=' style="color:var(--warn)"';fill='var(--warn)';}
+      else if(sc>=80){valStyle=' style="color:var(--ok)"';fill='var(--ok)';}
+    }
+    const lab=(subjName(e.subjectId)?subjName(e.subjectId)+' ':'')+(e.name||'');
+    const markHtml=avg!=null?`<span class="stu-t-mark" style="left:${pos}%"></span><span class="stu-t-num" style="left:${pos}%">${Math.round(avg)}</span>`:'';
+    return `<div class="stu-t-row"><span class="stu-t-lab">${esc(lab)}</span><div class="stu-t-track"><div class="stu-t-fill" style="width:${sc!=null?Math.max(0,Math.min(100,sc/full*100)):0}%;background:${fill}"></div>${markHtml}</div><span class="stu-t-val"${sc!=null?valStyle:' style="color:var(--text-3);font-weight:400"'}>${sc!=null?sc:'—'}</span></div>`;
+  }).join('');
+  const avgAll=cnt?sum/cnt:0;
+  const footL=miss>0?`缺 ${miss} 场`:`${exams.length} 场`;
+  return `<div class="stu-tcard"><button class="stu-card-x" data-action="stucmp-delstu" data-i="${itemIdx}" data-sid="${id}" title="移除该学生" aria-label="移除该学生">×</button><div class="stu-t-h"><span class="stu-name">${esc(n)}</span><span class="stu-cls">${esc(cls)}</span></div><div class="stu-t-rows hasnum">${rows}</div><div class="stu-t-foot"><span>${footL}</span><span>均分 <b>${cnt?avgAll.toFixed(1):'—'}</b></span></div></div>`;
 }
 
 function stuCmpItemHtml(it,i){
   const sev=stuCmpEvent(it);
-  const allNames=[...new Set(sev.exams.flatMap(e=>Object.keys(e.scores)))];
-  const allTot={};allNames.forEach(m=>{let s=0;sev.exams.forEach(e=>{if(e.scores[m]!=null)s+=e.scores[m];});allTot[m]=s;});
-  const cards=(it.stuIds||[]).map(id=>stuCmpCard(sev,id,allNames,allTot,i)).join('');
+  const cards=(it.stuIds||[]).map(id=>stuCmpCard(sev,id,i)).join('');
   const semTxt=it.semId==='all'?'全部学期':semNameOfId(it.semId);
   const examTxt=it.examId==='all'?'全部考试':((gradeEventById(it.examId)||{}).name||'全部考试');
   const subTxt=(it.subjIds&&it.subjIds.length)?it.subjIds.map(id=>subjName(id)).join('/'):'全部科目';
