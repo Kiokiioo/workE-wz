@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1447</title>
+<title>工作E · v20260902-r1448</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -3111,7 +3111,7 @@ function viewClassDetail(cid){
 /* ============ STUDENTS ============ */
 let stuTab='stu';
 function viewStudents(){
-  const tabs=[['stu','学生','学生·毕业帽'],['rec','记录','记录·剪贴板'],['draw','抽签','抽签·骰子'],['class','班级','班级·群体'],['rules','规则','规则·规约']];
+  const tabs=[['stu','学生','学生·毕业帽'],['rec','记录','记录·剪贴板'],['draw','抽签','抽签·五签'],['class','班级','班级·群体'],['rules','规则','规则·规约']];
   const tHtml=tabs.map(t=>`<button class="tab ${stuTab===t[0]?'active':''}" data-action="stu-tab" data-t="${t[0]}"><span class="ic">${iconSvg(t[2],24)}</span><span class="nm">${t[1]}</span></button>`).join('');
   let body='';
   if(stuTab==='class')body=stuClassView();
@@ -3527,6 +3527,10 @@ p['搜索']='<circle cx="10.5" cy="10.5" r="7"/><path d="M10.5 6.6a3.9 3.9 0 0 1
   p['学生·毕业帽']='<circle cx="12" cy="8" r="2.6"/><path d="M7 6 L12 4 L17 6 L12 8 Z"/><line x1="17" y1="6" x2="17" y2="10"/><path d="M7 20 c0 -4 2.5 -6.5 5 -6.5 s5 2.5 5 6.5"/>';
   p['记录·剪贴板']='<rect x="6" y="5" width="12" height="15" rx="1.5"/><rect x="9.5" y="3" width="5" height="3.5" rx="1"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="14.5" x2="15" y2="14.5"/>';
   p['抽签·骰子']='<rect x="5" y="5" width="14" height="14" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="9" cy="15" r="1.2"/><circle cx="15" cy="15" r="1.2"/>';
+  /* 学生-抽签 tab（r1448：用户从 36 款候选中选定第 18 款「签筒·五签」，path 原样落库，禁止加工） */
+  p['抽签·五签']='<rect x="8" y="11" width="8" height="10" rx="1.5"/><line x1="9" y1="11" x2="7.6" y2="5.5"/><line x1="10.5" y1="11" x2="9.8" y2="4.5"/><line x1="12" y1="11" x2="12" y2="3.5"/><line x1="13.5" y1="11" x2="14.2" y2="4.5"/><line x1="15" y1="11" x2="16.4" y2="5.5"/>';
+  /* 学生-抽签按键（r1448：用户选定第 15 款「骰子·滚动」，path 原样落库，禁止加工） */
+  p['骰子·滚动']='<g transform="rotate(15 13 11)"><rect x="6.5" y="4.5" width="13" height="13" rx="3"/><circle cx="13" cy="11" r="1.3" fill="currentColor" stroke="none"/></g><line x1="3" y1="17" x2="6" y2="17"/><line x1="4.5" y1="20" x2="8.5" y2="20"/>';
   p['班级·群体']='<circle cx="7" cy="9" r="2.4"/><path d="M4 18 L7 13.5 L10 18"/><circle cx="12" cy="8" r="2.6"/><path d="M8.8 18 L12 12.5 L15.2 18"/><circle cx="17" cy="9" r="2.4"/><path d="M14 18 L17 13.5 L20 18"/>';
   p['规则·规约']='<rect x="5" y="4" width="14" height="16" rx="1.5"/><polyline points="14 4 14 10 11 7 8 10 8 4"/><line x1="8" y1="14" x2="16" y2="14"/>';
   /* 备课笔记-全屏编辑页（r116）：返回箭头 / ··· 更多 / 分类下拉箭头 */
@@ -6082,7 +6086,7 @@ function viewDraw(){
         <div class="field"><label>最低积分</label><input type="number" id="d_min" value="${d.cond.min}"></div></div>`:''}
       <div style="display:flex;gap:10px">
         <button class="btn ghost" style="flex:1;height:38px;border-radius:99px;font-weight:700;justify-content:center" onclick="resetDraw()">重置</button>
-        <button class="btn primary" style="flex:1;height:38px;border-radius:99px;font-weight:700;justify-content:center" onclick="doDraw()">🎲 抽签</button>
+        <button class="btn primary" style="flex:1;height:38px;border-radius:99px;font-weight:700;justify-content:center" onclick="doDraw()">${iconSvg('骰子·滚动',16)}抽签</button>
       </div>
     </div>
     <div>${groupsHtml?`<div class="card" style="margin:0 0 14px"><div class="grid cols-2">${groupsHtml}</div></div>`:''}
