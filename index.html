@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1444</title>
+<title>工作E · v20260902-r1447</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -329,8 +329,11 @@ a{color:inherit;text-decoration:none}
 .task.abandoned .t-title{color:var(--text)}
 /* 首页「教学待办」：方案 F 极简单行密集布局（与教学待办页方案 C 不同格式） */
 .home-todo-list{padding:2px 0}
-/* 首页教学待办卡片底部「全部」按钮：高度 16、圆角 99、小字号（覆盖 .btn.sm 的 padding/字号） */
-.btn.sm.home-todo-more{height:16px;padding:0 10px;box-sizing:border-box;font-size:11px;line-height:1;border-radius:99px;gap:0}
+/* 首页教学待办卡片底部「全部」按钮（已废弃，r1447 改 Q 版标题整行入口） */
+/* r1447 Q 版：标题整行即入口——标题+计数+淡箭头整体可点进入教学待办页，＋号键独立 */
+.home-todo-entry{flex:1;min-width:0;display:inline-flex;align-items:center;gap:6px;border:none;background:none;font:inherit;font-size:14px;font-weight:700;color:inherit;padding:0;text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent}
+.home-todo-entry .count{font-size:12px;color:var(--text-3);font-weight:400;flex:none}
+.home-todo-entry .chev{opacity:.55}
 /* 学期卡片「设为当前」图标键（r1189）：跟随标题行内联，无独立样式 */
 .ht-row{display:flex;align-items:center;gap:7px;padding:7px 2px 7px 10px;position:relative;border-bottom:1px dashed var(--border);font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;transition:background .14s ease}
 .ht-row:active{background:var(--primary-soft)}
@@ -2164,8 +2167,7 @@ function viewHome(){
   </div>
   ${pinNotesHtml}
   <div class="grid cols-2" style="margin-top:18px;align-items:start">
-    <div class="card"><div class="section-title"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('教学待办',22)}教学待办</span> <span class="count">${activeTodos.length} 项</span><button class="home-add-btn add-spin solid" type="button" onclick="spinAddBtn(this);modalTodo()" title="新增待办" aria-label="新增待办"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M11 4 V18 M4 11 H18"/></svg></button></div><div class="home-todo-list">${todoHtml}</div>
-      <button class="btn sm ghost home-todo-more" data-action="nav" data-r="todos" style="margin-top:6px">全部</button></div>
+    <div class="card"><div class="section-title"><button class="home-todo-entry" data-action="nav" data-r="todos" title="查看全部待办" aria-label="查看全部待办"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('教学待办',22)}教学待办</span> <span class="count">${activeTodos.length} 项</span><span class="chev"></span></button><button class="home-add-btn add-spin solid" type="button" onclick="spinAddBtn(this);modalTodo()" title="新增待办" aria-label="新增待办"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M11 4 V18 M4 11 H18"/></svg></button></div><div class="home-todo-list">${todoHtml}</div></div>
     <div class="card"><div class="section-title"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('课表设置',22)}今日课表</span></div>${schedHtml}</div>
     ${focusCardHtml}
     <div class="card"><div class="section-title"><span style="display:inline-flex;align-items:center;gap:4px">${iconSvg('📅',22)}日历</span></div>${calHtml()}</div>
