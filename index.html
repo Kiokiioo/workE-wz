@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1448</title>
+<title>工作E · v20260902-r1449</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -2231,7 +2231,7 @@ function homeSchedule(){
         <div class="tl-head"><span class="tl-subj">${esc(t.subject)}</span><span class="tl-meta">${esc(periodLabel(t))} · ${esc(classNameOf(cid))} · ${esc(t.classroom||'')}</span></div>
         ${done.length?`<div class="tl-meta" style="color:var(--ok)">✓ 今日已完成：${esc(done.join('、'))}</div>`:''}
         ${doneNote?`<div class="tl-meta" style="color:var(--text-2)">${noteArrowInline()}备注：${esc(doneNote)}</div>`:''}
-        ${nt?`<div class="tl-meta" style="color:var(--primary)">▶ 下节课任务：${esc(nt)}</div>`:''}
+        ${nt?`<div class="tl-meta" style="color:var(--primary)">▶ 当前进度：${esc(nt)}</div>`:''}
         ${uf.length?`<div class="tl-meta" style="color:var(--danger)">⚠ 待完成：${esc(uf.join('、'))}</div>`:''}
       </div></div>`;
   }
@@ -2244,7 +2244,7 @@ function classNextTask(cid,subj){const cl=cls(cid);if(!cl)return '';
   // 当指定 subject 时：仅在该 classId 下找同 subject 的未完成计划；不回落 ALL_CLASS
   // 这样「课后服务」等非教学科目不会被生物的计划污染
   const undone=ss?classPlan(cid,ss).filter(p=>!p.done):classPlan(cid).filter(p=>!p.done);
-  /* r1417：▶ 下节课任务优先显示「老任务」——记录进度新增条目(temp)置顶后会让本行总显示新任务，跳过 temp 回落到既有未完成；全部为新增时才显示新任务 */
+  /* r1417：▶ 当前进度优先显示「老任务」——记录进度新增条目(temp)置顶后会让本行总显示新任务，跳过 temp 回落到既有未完成；全部为新增时才显示新任务 */
   /* r1436：temp 跳过改为「当天限定」——记录当天的待完成条目（unfinishedDate===今天）当天不计入下节课（⚠ 行已单独展示，显示 B）；
      隔天起不再跳过，昨日待完成按计划顺序浮顶接棒成为下节课（讲完 E 后回到 B）。旧 temp（历史记录的）同理按计划顺序参与。 */
   const ufToday=new Set();cs.forEach(c=>{if(c.unfinishedDate===todayISO())(c.unfinished||[]).forEach(t=>ufToday.add(t));});
@@ -2253,7 +2253,7 @@ function classNextTask(cid,subj){const cl=cls(cid);if(!cl)return '';
   return first.length?first[0].title:'';
 }
 function classDoneToday(cid,subj){return classPlan(cid,subj).filter(p=>p.done&&p.doneDate===todayISO()).map(p=>p.title);}
-/* r1436：⚠ 待完成行仅记录当天显示（unfinishedDate===今天的课程才纳入）；次日该行消失，由「下节课任务」按计划顺序接棒（昨日待完成浮顶）。仅首页今日课表在用本函数，其他视图不受影响 */
+/* r1436：⚠ 待完成行仅记录当天显示（unfinishedDate===今天的课程才纳入）；次日该行消失，由「当前进度」按计划顺序接棒（昨日待完成浮顶）。仅首页今日课表在用本函数，其他视图不受影响 */
 function classUnfinished(cid,subj){const cl=cls(cid);if(!cl)return [];
   const ss=(subj||'').trim();const td=todayISO();
   const arr=[];
@@ -2533,7 +2533,7 @@ function viewCourses(){
           <div class="sub" style="flex:none;text-align:right;line-height:1.3;white-space:nowrap">${esc(c.cls||'')}${c.subject?' · '+esc(c.subject):''}</div>
         </div>
         <div style="display:flex;align-items:baseline;gap:8px;margin-top:3px">
-          <div class="sub" style="flex:1;min-width:0;line-height:1.3">下一步任务：${esc(c.nextTask||(coursePlan(c).find(p=>!p.done)||{}).title||'—')}</div>
+          <div class="sub" style="flex:1;min-width:0;line-height:1.3">当前进度：${esc(c.nextTask||(coursePlan(c).find(p=>!p.done)||{}).title||'—')}</div>
         </div>
       </div>
     </div>
