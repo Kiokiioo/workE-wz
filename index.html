@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1454</title>
+<title>工作E · v20260902-r1455</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1293,7 +1293,7 @@ svg{display:block;width:100%}
 .draw-rec-sc.ok{color:var(--ok)}
 .draw-rec-sc.bad{color:var(--danger)}
 .draw-rec-tm{color:var(--text-2);font-size:12px;white-space:nowrap;flex:none;margin-left:auto}
-.draw-rec .rec-act{display:flex;align-items:center;gap:6px;flex:none}
+.draw-rec .rec-act{display:flex;align-items:center;gap:6px;flex:none;width:42px} /* r1455：固定两键宽，单键行留空占位，时间右缘对齐 */
 .dr-seg{display:flex;gap:8px}
 .dr-seg .dr-type{flex:1;height:36px;border-radius:99px;border:1px solid var(--border);background:var(--surface);color:var(--text-2);font-size:13px;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;transition:background .12s ease}
 .dr-seg .dr-type.active{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
@@ -1325,6 +1325,10 @@ svg{display:block;width:100%}
 .timeline .rec .ex-chk-wrap{flex-shrink:0;width:16px;margin-left:-22px;display:flex;align-items:center}
 .rec .rc-delta{font-size:13px;font-weight:700;white-space:nowrap;flex:none;align-self:center;margin-left:10px}
 .rec .rc-date{font-size:12px;color:var(--text-2);white-space:nowrap;flex:none;align-self:center;margin-left:auto}
+/* r1455：全部记录时间线——日期右缘对齐成一列；删除键固定 24px 槽位（手动放键、系统留空占位） */
+.timeline .rec .tl-slot{width:24px;flex:none;display:inline-flex;align-items:center;justify-content:flex-end;margin-left:6px}
+.timeline .rec .tl-slot .tl-del{width:18px;height:18px;border-radius:50%;padding:0;border:0;background:#fdecea;color:#e0533d;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;line-height:0;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;box-sizing:border-box;outline:0}
+.timeline .rec .tl-slot .tl-del svg{width:12px;height:12px;display:block}
 .bulk-bar{display:flex;align-items:center;gap:0;padding:8px 0 8px 14px;margin-bottom:6px;position:relative;border-bottom:1px dashed var(--border)}
 .bulk-bar > *{margin-left:10px}
 .bulk-bar .ex-chk-wrap{flex-shrink:0;width:16px;margin-left:-22px;display:flex;align-items:center}
@@ -3765,6 +3769,14 @@ function refreshStudentDetailBody(){
   const body=document.querySelector('.stu-detail-page .prog-edit-body');
   if(body)body.innerHTML=studentDetailBodyHtml(id)||'';
 }
+/* r1455：删除时间线手动记录——从来源数组移除并撤销对应积分（delta 为负=曾扣分，撤销即加回） */
+function delTimelineRec(src,iid,delta){
+  const id=S._stuDetail&&S._stuDetail.id;const s=stu(id);if(!s||!['violations','homeworks','answers'].includes(src))return;
+  const arr=S[src]||[];const i=arr.findIndex(x=>x.id===iid);if(i<0)return;
+  arr.splice(i,1);
+  const d=Number(delta)||0;if(d)s.points-=d; /* 撤销这条记录对积分的贡献 */
+  save();refreshStudentDetailBody();toast(d?'已删除并撤销 '+d+' 分':'已删除');
+}
 function delStudentProc(sid,kind,iid){
   const s=stu(sid);if(!s)return;
   const arr=stuItemProcArr(s,kind);const i=arr.findIndex(x=>x.id===iid);if(i<0)return;
@@ -3797,18 +3809,21 @@ function studentDetailBodyHtml(id){
       <div class="sq" data-action="stu-stat" data-id="${id}" data-type="other" style="cursor:pointer;grid-column:6;grid-row:2" title="点击查看其他不归入以上分类的记录"><div class="n">${st.other}</div><div class="l">其他</div></div>
     </div>`;
   const items=[];
+  /* r1455：手动记录带删除标记（含来源数组与积分），系统记录（成绩/考试积分/抽签答题）不带 */
+  const mkDel=(src,id,delta)=>({src,id,delta:delta||0});
   rec.grades.forEach(g=>items.push({date:g.date,type:'成绩',ic:iconSvg('成绩归档',13),color:'var(--primary)',title:`${esc(g.name)}：${g.score} 分`,
     sub:g.delta>0?`▲ 进步 ${g.delta}` : g.delta<0?`▼ 退步 ${-g.delta}` : '持平',delta:null}));
-  rec.viol.forEach(v=>items.push({date:v.date,type:'违纪',ic:iconSvg('违纪',13),color:'var(--danger)',title:esc(v.type),sub:esc(v.note||''),delta:v.delta}));
-  rec.hw.forEach(h=>items.push({date:h.date,type:'作业',ic:iconSvg('作业本',13),color:'var(--ok)',title:`${esc(h.title)}（${esc(h.status)}）`,sub:'',delta:h.delta}));
-  rec.ans.forEach(a=>{if(a.result==='other'){items.push({date:a.date,type:'自定义',ic:'✨',color:'var(--primary)',title:a.note||'自定义记录',sub:'',delta:a.delta});}
-    else{const ok=a.delta>=0;items.push({date:a.date,type:'点名',ic:iconSvg('答题',13),color:ok?'var(--ok)':'var(--danger)',title:ok?'正确加积分':'错误扣积分',sub:'',delta:a.delta});}});
+  rec.viol.forEach(v=>items.push({date:v.date,type:'违纪',ic:iconSvg('违纪',13),color:'var(--danger)',title:esc(v.type),sub:esc(v.note||''),delta:v.delta,del:mkDel('violations',v.id,v.delta)}));
+  rec.hw.forEach(h=>items.push({date:h.date,type:'作业',ic:iconSvg('作业本',13),color:'var(--ok)',title:`${esc(h.title)}（${esc(h.status)}）`,sub:'',delta:h.delta,del:mkDel('homeworks',h.id,h.delta)}));
+  rec.ans.forEach(a=>{const manual=a.result==='other'||!a.batchId; /* 抽签答题带 batchId 属系统 */ const dl=manual?mkDel('answers',a.id,a.delta):null;
+    if(a.result==='other'){items.push({date:a.date,type:'自定义',ic:'✨',color:'var(--primary)',title:a.note||'自定义记录',sub:'',delta:a.delta,del:dl});}
+    else{const ok=a.delta>=0;items.push({date:a.date,type:'点名',ic:iconSvg('答题',13),color:ok?'var(--ok)':'var(--danger)',title:ok?'正确加积分':'错误扣积分',sub:'',delta:a.delta,del:dl});}});
   rec.examPoints.forEach(p=>items.push({date:p.date,type:p.reason,ic:p.delta>=0?'🏅':'📉',color:p.delta>=0?'var(--ok)':'var(--danger)',title:(p.reason||'考试积分')+(p.examName?(' · '+esc(p.examName)):''),sub:'',delta:p.delta}));
   items.sort((a,b)=>b.date.localeCompare(a.date));
   const timeline=items.length?items.map(it=>`
     <div class="rec"><div class="ic" style="background:${it.color}">${it.ic}</div>
       <div class="rc-body"><div class="rc-title">${it.title}</div>${it.sub?`<div class="rc-sub">${it.sub}</div>`:''}</div>
-      ${it.delta!=null?`<div class="rc-delta" style="color:${it.delta>=0?'var(--ok)':'var(--danger)'}">${it.delta>0?'+':''}${it.delta}</div>`:''}${it.date?`<div class="rc-date">${esc(it.date)}</div>`:''}</div>`).join(''):
+      ${it.delta!=null?`<div class="rc-delta" style="color:${it.delta>=0?'var(--ok)':'var(--danger)'}">${it.delta>0?'+':''}${it.delta}</div>`:''}${it.date?`<div class="rc-date">${esc(it.date)}</div>`:''}<span class="tl-slot">${it.del?`<button type="button" class="tl-del" data-action="del-timeline" data-src="${it.del.src}" data-id="${it.del.id}" data-delta="${it.del.delta}" title="删除并撤销积分" aria-label="删除">${iconSvg('x',10)}</button>`:''}</span></div>`).join(''):
     emptyState('📭','该时间范围内还没有记录');
   const drTypeItems=REC_TYPES.map(o=>({k:o.k,l:o.l,pick:'drTypePick'}));
   const curDr=S._stuDetail.drType||'违纪';
@@ -8041,6 +8056,8 @@ document.body.addEventListener('click',e=>{
   else if(a==='del-unproc'){confirmIconModal('删除未处理记录','将删除这条待办/沟通记录，删除后不可恢复。确定继续？','do-del-unproc|'+t.dataset.kind+'|'+t.dataset.iid,'trash',true);}
   else if(a&&a.indexOf('do-del-unproc|')===0){const qa=a.split('|');closeModal();delUnprocessedProc(qa[1],qa[2]);}
   else if(a==='do-unproc'){doUnprocessed(t.dataset.kind,t.dataset.iid);}
+  else if(a==='del-timeline'){confirmIconModal('删除记录','将删除这条记录并撤销对应积分，删除后不可恢复。确定继续？','do-del-timeline|'+t.dataset.src+'|'+t.dataset.id+'|'+t.dataset.delta,'trash',true);}
+  else if(a&&a.indexOf('do-del-timeline|')===0){const qa=a.split('|');closeModal();delTimelineRec(qa[1],qa[2],qa[3]);}
   else if(a==='del-note'&&t.dataset.stu){delStuNote(t.dataset.stu,t.dataset.kind,t.dataset.iid,t.dataset.nid);}
   else if(a==='prog-detail'){openProgDetail(t.dataset.name,+t.dataset.score,+t.dataset.delta,t.dataset.dir);}
   else if(a==='prog-top'){openProgTop(t.dataset.dir);}
