@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1450</title>
+<title>工作E · v20260902-r1451</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -299,7 +299,7 @@ a{color:inherit;text-decoration:none}
 .pn-badge{flex:none;font-size:11px;padding:0 6px;border-radius:99px;background:var(--surface-2);color:var(--text-2)}
 .pn-del{color:var(--danger);cursor:pointer;flex:none}
 /* r1450：补充说明输入区——输入框复用「新增记录」dr-input-pill 同源样式；确认键=保存勾 36px 蓝底圆键、右对齐、gap 12 */
-.proc-remark{margin-top:6px;display:flex;align-items:center;gap:12px}
+.proc-remark{margin-top:6px;display:flex;align-items:center;gap:12px;margin-right:-2px}
 .proc-remark input.dr-input-pill{flex:1;min-width:0}
 .proc-remark button{flex:none;width:36px;height:36px;padding:0;border-radius:50%;border:0;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
 .proc-remark button svg{width:18px;height:18px}
@@ -1027,8 +1027,8 @@ form[data-form="rec"] .field.row input[type="text"]{width:100%;min-width:0}
 /* r1268：学生详情「新增记录」独立圆输入（无 combo-pill 包装）+ 圆形确认按钮 = 纯 + 图标（与学生页 add-spin 同款）
    .field input 的 10px 圆角规则特异性更高，必须用 .field input.dr-input-pill 双选择器压住 */
 .field input.dr-input-pill,.proc-remark input.dr-input-pill{height:36px;border:1px solid var(--border);border-radius:99px;padding:0 14px;background:var(--surface);font:inherit;font-size:14px;color:var(--text);outline:0;box-sizing:border-box}
-.field input.dr-input-pill::placeholder{color:var(--text-2)}
-.field input.dr-input-pill:focus{border-color:var(--primary);background:var(--surface)}
+.field input.dr-input-pill,.proc-remark input.dr-input-pill::placeholder{color:var(--text-2)}
+.field input.dr-input-pill,.proc-remark input.dr-input-pill:focus{border-color:var(--primary);background:var(--surface)}
 
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .cal .wd{text-align:center;font-size:12px;color:var(--text-2);padding:4px 0}
@@ -3804,7 +3804,7 @@ function stuItemProcess(sid,kind,iid,el){
 /* 已处理条目长按 → 展开备注输入框 */
 function stuProcRemark(el){
   const row=el&&el.closest('.proc-row');if(!row)return;
-  const r=row.querySelector('.proc-remark');if(r){r.style.display='block';const inp=r.querySelector('input');if(inp)inp.focus();}
+  const r=row.querySelector('.proc-remark');if(r){r.style.display='flex';const inp=r.querySelector('input');if(inp)inp.focus();}
 }
 function addStuNote(sid,kind,iid,text){
   const s=stu(sid);if(!s)return;
