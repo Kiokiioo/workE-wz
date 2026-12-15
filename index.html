@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1451</title>
+<title>工作E · v20260902-r1452</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -298,11 +298,23 @@ a{color:inherit;text-decoration:none}
 .proc-note{display:flex;align-items:baseline;gap:6px;font-size:13px;color:var(--text-2);margin-top:4px}
 .pn-badge{flex:none;font-size:11px;padding:0 6px;border-radius:99px;background:var(--surface-2);color:var(--text-2)}
 .pn-del{color:var(--danger);cursor:pointer;flex:none}
-/* r1450：补充说明输入区——输入框复用「新增记录」dr-input-pill 同源样式；确认键=保存勾 36px 蓝底圆键、右对齐、gap 12 */
-.proc-remark{margin-top:6px;display:flex;align-items:center;gap:12px;margin-right:-2px}
-.proc-remark input.dr-input-pill{flex:1;min-width:0}
-.proc-remark button{flex:none;width:36px;height:36px;padding:0;border-radius:50%;border:0;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
-.proc-remark button svg{width:18px;height:18px}
+/* r1452：补充说明=C方案（24px灰底胶囊、内嵌18确认键深灰勾、无边框无焦点框、手机字号13） */
+.proc-remark{margin-top:6px;display:flex;align-items:center;gap:0!important;height:24px!important;padding:0 3px 0 12px!important;background:color-mix(in srgb,var(--surface-2) 35%,var(--surface))!important;border-radius:99px!important;margin-right:-2px}
+.proc-remark input.dr-input-pill{flex:1;min-width:0;height:24px!important;background:transparent!important;border:0!important;padding:0!important}
+.proc-remark input.dr-input-pill:focus{border:0!important;background:transparent!important;outline:0!important}
+.proc-remark button{flex:none;width:18px!important;height:18px!important;padding:0;border-radius:50%;border:0;background:color-mix(in srgb,var(--surface-2) 35%,var(--surface))!important;color:#444441!important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+.proc-remark button svg{width:16px!important;height:16px!important}
+@media(max-width:767px){.proc-remark input.dr-input-pill{font-size:13px!important}}
+/* r1452：已处理记录——删除/追加键 + 就地编辑光标 + 备注删除键齐平 */
+.stu-detail-page .prog-edit-body{padding-top:0}
+.proc-main{position:relative}
+.proc-acts{display:inline-flex;align-items:center;gap:6px;flex:none;margin-left:auto}
+.proc-acts .ic-btn-del,.proc-acts .act-add{width:18px;height:18px}
+.proc-acts .act-add{padding:0;border:0;border-radius:50%;background:var(--surface-2);color:#444441;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+.proc-acts .act-add svg{width:10px;height:10px;display:block}
+.proc-text[contenteditable]{outline:none;cursor:text}
+.proc-note .pn-del{margin-left:auto;margin-right:24px;width:18px;height:18px;border-radius:50%;padding:0;border:0;background:#fdecea;color:#e0533d;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;line-height:0;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;box-sizing:border-box;outline:0}
+.proc-note .pn-del svg{width:10px;height:10px;display:block}
 .tag.unfin{background:rgba(138,92,246,.16);color:#8a5cf6;font-weight:600}
 .tag.cat{margin-left:0}
 .tag.clickable{cursor:pointer;transition:background .15s}
@@ -2010,7 +2022,7 @@ function setActive(r){
 
 /* ============ router ============ */
 const VIEWS={home:viewHome,todos:viewTodos,courses:viewCourses,notes:viewNotes,note:viewNote,review:viewReview,prog:viewProgEdit,cpview:viewCourseProgress,
-  students:viewStudents,reviews:viewReviews,grades:viewGrades,settings:viewSettings,teach:viewTeach,clview:viewClassDetail};
+  students:viewStudents,reviews:viewReviews,grades:viewGrades,settings:viewSettings,teach:viewTeach,clview:viewClassDetail,student:viewStudentDetail};
 let _prevRoute='';
 let _editLeaveAt=0; /* r1187：编辑页经应用内路径（返回键/右滑/取消）离开时置位；router 据此跳过绕行拦截，防重复保存 */
 function router(){
@@ -2022,7 +2034,8 @@ function router(){
     else if(document.querySelector('.review-edit-page')&&!/^#review(\/|$)/.test(location.hash||''))saveReviewEdit();
     else if(document.querySelector('.prog-edit-page')&&!/^#prog(\/|$)/.test(location.hash||''))progBack();
     else if(document.querySelector('.cp-view-page')&&!/^#cpview(\/|$)/.test(location.hash||''))cpViewGoBack();
-    else if(document.querySelector('.cl-view-page')&&!/^#clview(\/|$)/.test(location.hash||''))clViewGoBack();
+    else if(document.querySelector('.stu-detail-page')&&!/^#student(\/|$)/.test(location.hash||''))stuDetailGoBack();
+    else if(document.querySelector('.cl-view-page:not(.stu-detail-page)')&&!/^#clview(\/|$)/.test(location.hash||''))clViewGoBack();
   }
   if(DEL_MODE){const b=document.getElementById(DEL_MODE.btnId);if(b)b.classList.remove('active');DEL_MODE=null;}
   let r=location.hash.slice(1)||'home';let _np='';const _sl=r.indexOf('/');if(_sl>=0){_np=r.slice(_sl+1);r=r.slice(0,_sl);}
@@ -2034,8 +2047,9 @@ function router(){
   /* 重新进入成绩页：视图与筛选重置为「趋势」tab 的默认（全部学期/全部考试/全部班级/最近考试科目）；页内切换子视图不受影响 */
   if(r==='grades'&&_prevRoute!=='grades'&&!_gradeFromCl){S._gradeView='trend';gradeDefaultFor('trend');S._gradeFiltered=false;S._cmpItems=[];S._stuCmp=[];S._gradeScoreSort=undefined;S._gradeSubjSort=undefined;S._trendNums=false;_gradeThumbPrev=null;}
   /* 重新进入学情跟进：子标签与筛选恢复默认（班级/记录均默认全部班级）；页内切换子标签不受影响 */
-  if(r==='students'&&_prevRoute!=='students'&&!_clBackToClass){stuTab='stu';S._stuCls='all';S._stuSearch='';S._recCls='all';S._recTime=undefined;S._recFrom='';S._recTo='';S._stuTime=undefined;S.draw.cond={type:'none',subjectId:'',min:'',max:''}; /* r1278：从其他页面重新进入学生页，抽签条件恢复默认不限制（页内切 tab 不受影响） */ /* r1234：时间筛选重置回默认当前学期 */save();_stuThumbPrev=null;}
+  if(r==='students'&&_prevRoute!=='students'&&!_clBackToClass&&!_stuBackFlag){stuTab='stu';S._stuCls='all';S._stuSearch='';S._recCls='all';S._recTime=undefined;S._recFrom='';S._recTo='';S._stuTime=undefined;S.draw.cond={type:'none',subjectId:'',min:'',max:''}; /* r1278：从其他页面重新进入学生页，抽签条件恢复默认不限制（页内切 tab 不受影响） */ /* r1234：时间筛选重置回默认当前学期 */save();_stuThumbPrev=null;}
   if(_clBackToClass){_clBackToClass=false;stuTab='class';S._stuCls='all';S._stuSearch='';save();}
+  if(_stuBackFlag)_stuBackFlag=false; /* r1452：从学生详情返回学生页，恢复原子标签/筛选 */
   if(r!=='grades'&&_prevRoute==='grades')_gradeFromCl=''; /* r1330 离开成绩页清来源标记（右滑返回已在 gradeAnalyzeBack 自行清） */
   const samePage=_prevRoute===r;
   _prevRoute=r;
@@ -2043,7 +2057,7 @@ function router(){
   document.getElementById('app').innerHTML=VIEWS[r](_np);setActive(r);closeDrawer();reopenCols();if(!samePage)window.scrollTo(0,0);
   document.getElementById('app').classList.toggle('grade-from-cl-page', r==='grades'&&!!_gradeFromCl); /* r1330 成绩页右滑识别 */
   /* r116：进入笔记/进度编辑页时隐藏底部 nav，匹配 iOS 备忘录全屏感 */
-  const bn=document.getElementById('bottomNav');if(bn)bn.style.display=(r==='note'||r==='prog'||r==='cpview'||r==='clview'||r==='review')?'none':'';
+  const bn=document.getElementById('bottomNav');if(bn)bn.style.display=(r==='note'||r==='prog'||r==='cpview'||r==='clview'||r==='review'||r==='student')?'none':'';
   if(r==='note'){const _fe=document.getElementById('note_content');if(_fe)_fe.focus();}
   if(r==='review'){const _fe=document.getElementById('rv_done');if(_fe)_fe.focus();}
   /* r116f：进度编辑页渲染后——绑勾选实时进度条 + 记录初始签名（返回时比对判定「有无操作」） */
@@ -2815,7 +2829,7 @@ function noteEditDelete(id){S.notes=S.notes.filter(y=>y.id!==id);save();location
    笔记页→saveNoteEdit（保存回来源，空白丢弃）；进度页→progBack（脏=保存返回，净=取消）。 */
 (function(){
   let _sx=0,_sy=0,_sel0='',_on=false;
-  const SEL='.note-edit-page,.review-edit-page,.prog-edit-page,.cp-view-page,.cl-view-page,.grade-from-cl-page'; /* r1330 纳入从班级页进入的成绩页 */
+  const SEL='.note-edit-page,.review-edit-page,.prog-edit-page,.cp-view-page,.cl-view-page,.grade-from-cl-page,.stu-detail-page'; /* r1330 纳入从班级页进入的成绩页 */
   const selStr=()=>(window.getSelection&&window.getSelection())?String(window.getSelection()):'';
   document.addEventListener('touchstart',e=>{
     if(!e.target.closest||!e.target.closest(SEL)){_on=false;return;}
@@ -2830,7 +2844,7 @@ function noteEditDelete(id){S.notes=S.notes.filter(y=>y.id!==id);save();location
     const dx=e.changedTouches[0].clientX-_sx,dy=e.changedTouches[0].clientY-_sy;
     if(dx>80&&Math.abs(dy)<60){
       if(_gradeFromCl&&(location.hash||'').replace(/^#/,'').split('/')[0]==='grades')gradeAnalyzeBack();
-      else if(document.querySelector('.cl-view-page'))clViewGoBack();else if(document.querySelector('.cp-view-page'))cpViewGoBack();else if(document.querySelector('.prog-edit-page'))progBack();else if(document.querySelector('.review-edit-page'))saveReviewEdit();else saveNoteEdit();
+      else if(document.querySelector('.stu-detail-page'))stuDetailGoBack();else if(document.querySelector('.cl-view-page'))clViewGoBack();else if(document.querySelector('.cp-view-page'))cpViewGoBack();else if(document.querySelector('.prog-edit-page'))progBack();else if(document.querySelector('.review-edit-page'))saveReviewEdit();else saveNoteEdit();
     }
   },{passive:true});
 })();
@@ -3712,7 +3726,53 @@ function studentRecords(id,range){
   const stats={viol:viol.length,ansTotal,hwScore,other:ans.filter(a=>a.result==='other').length,avgExam,processCount};
   return {grades,viol,hw,ans,examPoints,stats};
 }
-function openStudentDetail(id){
+/* r1452：学生详情全屏页——骨架同学班级详情页（返回栏 + 全屏内容、底部导航隐藏、返回键/右滑返回） */
+let _stuFrom='students',_stuBackFlag=false;
+function goStudentDetail(id){
+  if(!stu(id))return;
+  const f=(location.hash||'').replace(/^#/,'').split('/')[0]||'students';
+  _stuFrom=(f==='student'?'students':f);
+  _stuBackFlag=(f==='students');
+  _editLeaveAt=0;S._stuDetail=S._stuDetail||{};S._stuDetail.id=id;
+  location.hash='student/'+id;
+}
+function stuDetailGoBack(){
+  _editLeaveAt=Date.now();
+  if(_stuFrom==='students')_stuBackFlag=true;
+  location.hash=_stuFrom;
+}
+function viewStudentDetail(id){
+  const s=stu(id);
+  const body=s?(studentDetailBodyHtml(id)||''):emptyState('托盘','学生不存在');
+  return `<div class="cl-view-page stu-detail-page">
+    <div class="note-edit-bar">
+      <button type="button" class="ne-back" data-action="stu-detail-back" aria-label="返回">${iconSvg('arrow-left',18)}<span>返回</span></button>
+      <div class="ne-right"><span style="font-size:13px;color:var(--text-2)">学生详情</span></div>
+    </div>
+    <div class="prog-edit-body">${body}</div>
+  </div>`;
+}
+function refreshStudentDetailBody(){
+  const id=S._stuDetail&&S._stuDetail.id;if(!id)return;
+  const body=document.querySelector('.stu-detail-page .prog-edit-body');
+  if(body)body.innerHTML=studentDetailBodyHtml(id)||'';
+}
+function delStudentProc(sid,kind,iid){
+  const s=stu(sid);if(!s)return;
+  const arr=stuItemProcArr(s,kind);const i=arr.findIndex(x=>x.id===iid);if(i<0)return;
+  arr.splice(i,1);save();refreshStudentDetailBody();toast('已删除记录');
+}
+/* r1452：就地编辑——点击文字仅出现光标，字号/样式不变；失焦即保存，只改文字、备注不受影响 */
+document.addEventListener('focusout',e=>{
+  const el=e.target;
+  if(!el||!el.classList||!el.classList.contains('proc-text')||el.getAttribute('contenteditable')!=='true')return;
+  const sid=el.getAttribute('data-stu'),kind=el.getAttribute('data-kind'),iid=el.getAttribute('data-iid');
+  if(!sid||!kind||!iid)return;
+  const txt=el.textContent;const s=stu(sid);if(!s)return;
+  const it=stuItemProcArr(s,kind).find(x=>x.id===iid);if(!it||it.text===txt)return;
+  it.text=txt;save();toast('已保存');
+});
+function studentDetailBodyHtml(id){
   S._stuDetail=S._stuDetail||{};S._stuDetail.id=id;
   /* r1260：范围选择器已删，详情弹窗默认跟随「学生-学生页面」当前选择的时间范围（stuTimeRange） */
   const range=stuTimeRange();
@@ -3759,11 +3819,9 @@ function openStudentDetail(id){
     ${buildProcessedList(id)}
     <div class="section-title" style="margin-top:0">全部记录</div>
     <div class="timeline">${timeline}</div>`;
-  modal.innerHTML=`<div class="modal-head"><h3>${esc(s.name)} · ${esc(classNameOf(s.classId))}</h3></div><div class="modal-body">${html}</div>`;
-  modalBack.classList.add('show');
-  if(window.modalBgLockSync)window.modalBgLockSync();
+  return html;
 }
-/* 学生详情「已处理」列表：已处理（长按移入）的待办/沟通，按处理时间倒序；长按任一条可补备注 */
+/* 学生详情「已处理」列表：已处理（长按移入）的待办/沟通，按处理时间倒序；点击文字就地编辑、追加键补备注 */
 function buildProcessedList(id){
   const s=stu(id);if(!s)return '';
   const items=[];
@@ -3771,17 +3829,22 @@ function buildProcessedList(id){
   (s.contactItems||[]).forEach(x=>{if(x.processed)items.push({kind:'contact',x});});
   items.sort((a,b)=>(b.x.processedAt||'').localeCompare(a.x.processedAt||''));
   if(!items.length)return '';
+  const plusIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
   const rows=items.map(it=>{
-    const x=it.x,kind=it.kind,badge=kind==='todo'?'待办':'沟通';
-    const notes=(x.notes||[]).map(n=>`<div class="proc-note" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}" data-nid="${n.id}"><span class="pn-badge">备注</span><span>${esc(n.text)}</span><span class="pn-del" data-action="del-note" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}" data-nid="${n.id}">删除</span></div>`).join('');
+    const x=it.x,kind=it.kind;
+    const notes=(x.notes||[]).map(n=>`<div class="proc-note" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}" data-nid="${n.id}"><span class="pn-badge">备注</span><span>${esc(n.text)}</span><span class="pn-del" data-action="del-note" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}" data-nid="${n.id}" title="删除备注" aria-label="删除备注">${iconSvg('x',10)}</span></div>`).join('');
     return `<div class="proc-row" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}">
-      <div class="proc-main" data-lp="stu-proc" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}">
+      <div class="proc-main" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}">
         <span class="proc-badge ${kind}">${kind==='todo'?iconSvg('旗帜飘扬',11):iconSvg('分享',11)}</span>
-        <span class="proc-text">${esc(x.text)}</span>
+        <span class="proc-text" contenteditable="true" spellcheck="false" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}">${esc(x.text)}</span>
         <span class="proc-time">${esc(x.processedAt||'')}</span>
+        <span class="proc-acts">
+          <button type="button" class="ic-btn-del" data-action="del-proc" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}" title="删除" aria-label="删除">${iconSvg('x',10)}</button>
+          <button type="button" class="act-add" data-action="proc-add" title="追加补充说明" aria-label="追加补充说明">${plusIc}</button>
+        </span>
       </div>
       ${notes?`<div class="proc-notes">${notes}</div>`:''}
-      <div class="proc-remark" style="display:none"><input class="dr-input-pill" placeholder="补充说明" value=""><button type="button" data-action="save-note" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}" title="保存" aria-label="保存">${iconSvg('保存勾',18)}</button></div>
+      <div class="proc-remark" style="display:none"><input class="dr-input-pill" placeholder="补充说明" value=""><button type="button" data-action="save-note" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}" title="保存" aria-label="保存">${iconSvg('保存勾',16)}</button></div>
     </div>`;
   }).join('');
   return `<div class="section-title" style="margin-top:16px">已处理</div><div class="proc-list">${rows}</div>`;
@@ -3811,12 +3874,12 @@ function addStuNote(sid,kind,iid,text){
   const arr=stuItemProcArr(s,kind);const it=arr.find(x=>x.id===iid);if(!it)return;
   if(!it.notes)it.notes=[];
   const t=text.trim();if(!t)return;
-  it.notes.push({id:uid(),text:t,createdAt:todayISO()});save();openStudentDetail(sid);toast('已补充备注');
+  it.notes.push({id:uid(),text:t,createdAt:todayISO()});save();refreshStudentDetailBody();toast('已补充备注');
 }
 function delStuNote(sid,kind,iid,nid){
   const s=stu(sid);if(!s)return;
   const arr=stuItemProcArr(s,kind);const it=arr.find(x=>x.id===iid);if(!it||!it.notes)return;
-  it.notes=it.notes.filter(n=>n.id!==nid);save();openStudentDetail(sid);
+  it.notes=it.notes.filter(n=>n.id!==nid);save();refreshStudentDetailBody();
 }
 function stuCapToggle(sid){
   const s=stu(sid);if(!s)return;
@@ -3831,7 +3894,7 @@ function addDetailRecord(id){const s=stu(id);if(!s)return;const lbl=document.get
   const kind=drTypeKind(lbl)||'other';
   const txt=document.getElementById('dr_text').value.trim();
   const ruleTypes=new Set(['viol','hw_exc','hw_miss','hw_done','ans_cor','ans_wr']);
-  if(ruleTypes.has(kind)&&!S.ruleEnabled){toast('「规则」已关闭，未产生记录');openStudentDetail(id);return;}
+  if(ruleTypes.has(kind)&&!S.ruleEnabled){toast('「规则」已关闭，未产生记录');refreshStudentDetailBody();return;}
   if(kind==='viol'){const delta=S.rules.violation;s.points+=delta;S.violations.push({id:uid(),studentId:id,cls:s.classId,type:txt||'违纪',date:todayISO(),note:'',delta});}
   else if(kind==='hw_exc'){const delta=S.rules.hwExcellent;s.points+=delta;S.homeworks.push({id:uid(),studentId:id,cls:s.classId,title:txt||'作业',status:'优秀',date:todayISO(),bonus:0,delta});}
   else if(kind==='hw_miss'){const delta=S.rules.hwMiss;s.points+=delta;S.homeworks.push({id:uid(),studentId:id,cls:s.classId,title:txt||'作业',status:'未交',date:todayISO(),bonus:0,delta});}
@@ -7919,13 +7982,17 @@ document.body.addEventListener('click',e=>{
   else if(a==='do-del-full-perm'){closeModal();delFullArchive(_pendingRestoreFullId);_pendingRestoreFullId='';}
   else if(a==='toggle-drawer'){document.getElementById('drawer').classList.add('show');document.querySelector('.drawer-backdrop').classList.add('show');}
   else if(a==='close-drawer'){closeDrawer();}
-  else if(a==='stu-detail'){openStudentDetail(id);}
+  else if(a==='stu-detail'){goStudentDetail(id);}
+  else if(a==='stu-detail-back'){stuDetailGoBack();}
   else if(a==='class-progress'){openClassProgress(t.dataset.cls);}
   else if(a==='stu-stat'){openStuStat(id,t.dataset.type);}
   else if(a==='stu-exam'){openStuExam(id,t.dataset.eid);}
   else if(a==='stu-exams'){openStuExams(id);}
   else if(a==='stu-cap'){stuCapToggle(id);}
   else if(a==='save-note'){const rid=t.dataset.stu,kind=t.dataset.kind,iid=t.dataset.iid;const box=t.closest('.proc-remark');const inp=box?box.querySelector('input'):null;addStuNote(rid,kind,iid,inp?inp.value:'');}
+  else if(a==='proc-add'){const row=t.closest('.proc-row');const box=row&&row.querySelector('.proc-remark');if(box){const open=box.style.display==='flex';box.style.display=open?'none':'flex';if(!open){const inp=box.querySelector('input');if(inp)inp.focus();}}}
+  else if(a==='del-proc'){confirmIconModal('删除记录','将删除这条已处理记录及其补充说明，删除后不可恢复。确定继续？','do-del-proc|'+t.dataset.stu+'|'+t.dataset.kind+'|'+t.dataset.iid,'trash',true);}
+  else if(a&&a.indexOf('do-del-proc|')===0){const qa=a.split('|');closeModal();delStudentProc(qa[1],qa[2],qa[3]);}
   else if(a==='del-note'&&t.dataset.stu){delStuNote(t.dataset.stu,t.dataset.kind,t.dataset.iid,t.dataset.nid);}
   else if(a==='prog-detail'){openProgDetail(t.dataset.name,+t.dataset.score,+t.dataset.delta,t.dataset.dir);}
   else if(a==='prog-top'){openProgTop(t.dataset.dir);}
@@ -8672,7 +8739,6 @@ function gradeLpAction(el){
   else if(t==='plan-delmode'){const b=document.getElementById('plan_del_btn');delAll('plan');if(b){b.classList.add('active');setTimeout(()=>b.classList.remove('active'),400);}}
   else if(t==='stucmp-clear'){const b=document.getElementById('stucmp_clear_btn');stuCmpClear();if(b){b.classList.add('active');setTimeout(()=>b.classList.remove('active'),400);}}
   else if(t==='stu-item'){const sid=el.getAttribute('data-stu');const kind=el.getAttribute('data-kind');const iid=el.getAttribute('data-iid');stuItemProcess(sid,kind,iid,el);}
-  else if(t==='stu-proc'){stuProcRemark(el);}
 }
 document.addEventListener('pointerdown',e=>{
   const el=e.target.closest('[data-lp]');if(!el)return;
