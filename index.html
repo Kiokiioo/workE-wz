@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1452</title>
+<title>工作E · v20260902-r1453</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -173,6 +173,7 @@ a{color:inherit;text-decoration:none}
 .btn.primary:hover{filter:brightness(1.05)}
 .btn.sm{padding:10px 11px;font-size:13px}
 #dr_type_wrap .bk-range-trigger{border-radius:99px}
+#dr_type_wrap .bk-range-trigger.open{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
 #stu_cls_wrap .bk-range-trigger,#stu_time_wrap .bk-range-trigger{border-radius:99px} /* r1234：新增时间选择框同款圆角99 */
 #rec_cls_wrap .bk-range-trigger{height:38px;border-radius:99px}
 #rec_time_wrap .bk-range-trigger{height:38px;border-radius:99px}
@@ -1040,7 +1041,7 @@ form[data-form="rec"] .field.row input[type="text"]{width:100%;min-width:0}
    .field input 的 10px 圆角规则特异性更高，必须用 .field input.dr-input-pill 双选择器压住 */
 .field input.dr-input-pill,.proc-remark input.dr-input-pill{height:36px;border:1px solid var(--border);border-radius:99px;padding:0 14px;background:var(--surface);font:inherit;font-size:14px;color:var(--text);outline:0;box-sizing:border-box}
 .field input.dr-input-pill,.proc-remark input.dr-input-pill::placeholder{color:var(--text-2)}
-.field input.dr-input-pill,.proc-remark input.dr-input-pill:focus{border-color:var(--primary);background:var(--surface)}
+.field input.dr-input-pill:focus,.proc-remark input.dr-input-pill:focus{border-color:var(--primary);background:var(--surface)}
 
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .cal .wd{text-align:center;font-size:12px;color:var(--text-2);padding:4px 0}
