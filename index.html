@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1456</title>
+<title>工作E · v20260902-r1457</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -463,7 +463,7 @@ th{color:var(--text-2);font-weight:600;font-size:13px}
 .score-fixed th,.score-fixed td{padding:10px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .score-fixed th,.score-fixed td{border-bottom:1px dashed var(--border)} /* r1390：灰线改虚线（与课表 tt-table 同款） */
 .g-lcover{position:sticky;left:0;top:0;display:block;width:16px;height:0;z-index:5;pointer-events:none} /* r1397：左滑残影盖片——钉在滚动容器左缘，遮住 0~16px 滑过内容 */
-.g-lcover::before{content:"";position:absolute;left:0;top:0;width:16px;height:200vh;background:var(--surface)}
+.g-lcover::before{content:"";position:absolute;left:0;top:0;width:16px;height:var(--gc-h,200vh);background:var(--surface)} /* r1457：高度改 --gc-h（渲染后按表格实测高度写入，JS 在 attachTopHScroll），200vh 仅兜底——固定 200vh 在长表(>2屏)盖不住后半段 */
 .score-fixed.score-center th,.score-fixed.score-center td{text-align:center}
 .score-fixed col.c-cls{width:52px} /* r1388：65→52（11px 内容收紧） */
 .score-fixed col.c-name{width:50px} /* r1389：60→50（最小宽，长名仍随内容撑宽） */
@@ -472,7 +472,7 @@ th{color:var(--text-2);font-weight:600;font-size:13px}
 .score-fixed col.c-total{width:80px}
 .score-fixed col.c-trk{width:40px} /* r1388：60→40（用户拍板） */
 /* r1388：学生列固定首列（左对齐、sticky 白底）；班级内容 11px（居中由 score-center 继承）；排名/进退内容 11px */
-.score-fixed th.c-name,.score-fixed td.c-name{position:sticky;left:16px;z-index:2;background:var(--surface);text-align:left;box-shadow:-16px 0 0 var(--surface)} /* r1397：左滑也保持 16px 间距；r1456：每行自带左盖片，成绩/科目共用，修 200vh 盖片外穿行 */
+.score-fixed th.c-name,.score-fixed td.c-name{position:sticky;left:16px;z-index:2;background:var(--surface);text-align:left} /* r1397：左滑也保持 16px 间距；r1457：撤销 r1456 每行 box-shadow 盖片——Safari(border-collapse)下实心阴影盖掉姓名列行虚线，穿行改由 --gc-h 盖片高度根治 */
 .score-fixed td.c-cls{font-size:11px}
 .score-fixed td.c-rk,.score-fixed td.c-trk,.score-fixed td.c-ark,.score-fixed td.c-jb{font-size:11px}
 /* 科目视图（历次考试）：考试名 / 进退步 / 均分 列宽 */
@@ -4522,6 +4522,10 @@ const _hscrollState={};
 function attachTopHScroll(scrollId,trackId){
   const sc=document.getElementById(scrollId),track=document.getElementById(trackId);
   if(!sc||!track)return;
+  /* r1457：左盖片高度同步为表格实际高度——替代 r1456 每行 box-shadow（Safari 下阴影盖掉姓名列行虚线）；
+     渲染路径（进页/筛选/排序）都会走 attach，此处按表格实测高度写 --gc-h，未同步时回退 200vh */
+  const _gc=sc.querySelector('.g-lcover');
+  if(_gc){const _tb=sc.querySelector('table');if(_tb)_gc.style.setProperty('--gc-h',Math.round(_tb.getBoundingClientRect().height)+'px');}
   /* 若此前已为该 scrollId 绑定过（重渲染会产生新的 sc 元素），先移除上一次挂在 document/window 上的全局监听，避免累积泄漏 */
   if(_hscrollState[scrollId]){try{_hscrollState[scrollId]();}catch(_){}}
   const bar=track.querySelector('.g-hscroll-bar'),thumb=track.querySelector('.g-hscroll-thumb');
