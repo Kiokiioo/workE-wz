@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1457</title>
+<title>工作E · v20260902-r1459</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -293,6 +293,12 @@ a{color:inherit;text-decoration:none}
 .proc-main{display:flex;align-items:baseline;gap:8px;cursor:pointer}
 .proc-badge{flex:none;width:18px;height:16px;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;background:rgba(79,107,237,.12);color:var(--primary)}
 .proc-badge.todo{background:rgba(31,170,107,.13);color:var(--ok)}
+/* r1459：记录标记——已处理行的「已标记」角标；学生卡标记条目 */
+.mk-flag{font-size:10px;color:var(--primary);background:var(--primary-soft);border-radius:8px;padding:1px 6px;flex:none;white-space:nowrap}
+.stu-item.mk-item{display:inline-flex;align-items:center;gap:4px;color:var(--text);background:rgba(224,83,61,.06);margin-right:5px}
+.stu-item.mk-item .mki{display:inline-flex;flex:none}
+.stu-item.mk-item b{font-size:11px;font-weight:700}
+.stu-item.mk-item .mk-done{font-style:normal;font-size:10px;color:var(--text-2);background:var(--surface-2);border-radius:8px;padding:1px 6px;white-space:nowrap}
 .proc-text{flex:1;font-size:14px;font-weight:600;min-width:0}
 .proc-time{flex:none;font-size:12px;color:var(--text-2);white-space:nowrap}
 .proc-notes{margin:6px 0 0 2px}
@@ -472,7 +478,7 @@ th{color:var(--text-2);font-weight:600;font-size:13px}
 .score-fixed col.c-total{width:80px}
 .score-fixed col.c-trk{width:40px} /* r1388：60→40（用户拍板） */
 /* r1388：学生列固定首列（左对齐、sticky 白底）；班级内容 11px（居中由 score-center 继承）；排名/进退内容 11px */
-.score-fixed th.c-name,.score-fixed td.c-name{position:sticky;left:16px;z-index:2;background:var(--surface);text-align:left} /* r1397：左滑也保持 16px 间距；r1457：撤销 r1456 每行 box-shadow 盖片——Safari(border-collapse)下实心阴影盖掉姓名列行虚线，穿行改由 --gc-h 盖片高度根治 */
+.score-fixed th.c-name,.score-fixed td.c-name{position:sticky;left:16px;z-index:2;background:var(--surface);text-align:left;border-bottom:none;background-image:repeating-linear-gradient(90deg,var(--border) 0 3px,transparent 3px 6px);background-origin:border-box;background-position:0 100%;background-size:100% 1px;background-repeat:no-repeat} /* r1397：左滑也保持 16px 间距；r1458：Safari 下 sticky 合成层的 collapse 边框不绘制（姓名列行虚线消失，r1456 阴影/r1457 撤阴影均无法恢复），改列内自绘虚线（段3空3 与原生观感一致、origin:border-box 贴底对齐），跨端一致 */
 .score-fixed td.c-cls{font-size:11px}
 .score-fixed td.c-rk,.score-fixed td.c-trk,.score-fixed td.c-ark,.score-fixed td.c-jb{font-size:11px}
 /* 科目视图（历次考试）：考试名 / 进退步 / 均分 列宽 */
@@ -1538,7 +1544,7 @@ const DEFAULTS={
   settings:{semStart:'',semEnd:'',ttCal:true,autoArchive:false,autoCats:{sem:false,teach:false,class:false,grade:false}}, /* r1181：归档库所有归档设置默认关闭 */
   semesters:[],planRange:{mode:'sem',from:'',to:''},
   theme:'light',seeded:false,seedVer:0,_drawDrawn:[],_drawHistory:[],_drawFold:{week:true,older:true},_savedAt:0,
-  _tomb:{},_syncIds:{},_syncVer:0,ttBySem:{}
+  _tomb:{},_syncIds:{},_syncVer:0,ttBySem:{},gradeMarks:{} /* r1459：成绩记录标记（成绩无独立 id，按 学生id:考试id 存键） */
 };
 const SEED_VER=3;
 /* ============ 多端「按条目合并」同步（r93 方案 B） ============
@@ -3220,6 +3226,9 @@ function stuClassView(){
 function stuCardHtml(s){
   const todos=(s.todoItems||[]).filter(x=>!x.processed);
   const cis=(s.contactItems||[]).filter(x=>!x.processed);
+  /* r1459：标记记录行（长按图标标记的记录 + 长按重现的已处理待办/沟通），长按条目取消 */
+  const marks=stuMarkedItems(s);
+  const marksHtml=marks.length?`<div class="sub" style="margin-top:6px;margin-left:35px">标记：${marks.map(m=>`<span class="stu-item mk-item" data-lp="rec-mark" data-src="${m.src}" data-stu="${s.id}" data-iid="${m.iid}" title="长按取消标记"><span class="mki" style="${m.emoji?'':'color:'+m.color}">${m.emoji?m.ic:iconSvg(m.ic,10)}</span>${esc(m.t)}${m.delta!=null?`<b style="color:${m.delta>=0?'var(--ok)':'var(--danger)'}">${m.delta>0?'+':''}${m.delta}</b>`:''}${m.done?'<i class="mk-done">已处理</i>':''}</span>`).join('')}</div>`:'';
   return `
   <div class="card" data-id="${s.id}" style="border:0;box-shadow:none;padding:6px 8px;margin-bottom:6px;border-radius:8px"><div style="display:flex;gap:11px;align-items:center">
     <div class="avatar" style="width:24px;height:24px;font-size:11px;background:${AV[S.students.indexOf(s)%AV.length]}" data-action="stu-detail" data-id="${s.id}">${esc(stuIndexKey(s.name))}</div>
@@ -3229,7 +3238,8 @@ function stuCardHtml(s){
     <div style="font-size:12px;color:var(--text-2);white-space:nowrap">${esc(classNameOf(s.classId))}</div>
     <div style="margin-left:auto;white-space:nowrap"><span class="tag points" style="${s._col||'color:#4F6BED;background:#4F6BED1F'};width:40px;min-width:40px;max-width:40px;padding:2px 0;display:inline-block;text-align:center">${s._pts!=null?s._pts:s.points} 分</span></div></div>
     ${todos.length?`<div class="sub" style="margin-top:6px;margin-left:35px">待办：${todos.map(x=>`<span class="stu-item" data-lp="stu-item" data-stu="${s.id}" data-kind="todo" data-iid="${x.id}">${esc(x.text)}</span>`).join('')}</div>`:''}
-    ${cis.length?`<div class="sub" style="margin-top:4px;margin-left:35px">沟通：${cis.map(x=>`<span class="stu-item" data-lp="stu-item" data-stu="${s.id}" data-kind="contact" data-iid="${x.id}">${esc(x.text)}</span>`).join('')}</div>`:''}</div>`;
+    ${cis.length?`<div class="sub" style="margin-top:4px;margin-left:35px">沟通：${cis.map(x=>`<span class="stu-item" data-lp="stu-item" data-stu="${s.id}" data-kind="contact" data-iid="${x.id}">${esc(x.text)}</span>`).join('')}</div>`:''}
+    ${marksHtml}</div>`;
 }
 function stuPointsColor(rank,size){
   if(!rank)return 'color:#4F6BED;background:#4F6BED1F';
@@ -3738,6 +3748,34 @@ function studentRecords(id,range){
   const stats={viol:viol.length,ansTotal,hwScore,other:ans.filter(a=>a.result==='other').length,avgExam,processCount};
   return {grades,viol,hw,ans,examPoints,stats};
 }
+/* r1459：记录标记——长按记录图标标记/取消，标记的记录显示在学情跟进-学生卡「标记」行。
+   违纪/作业/答题/考试积分/待办/沟通：标记存条目自身 mk 属性；
+   成绩（无独立条目，按 学生id:考试id）存 S.gradeMarks。待办/沟通未处理的不受影响（不在标记行重复显示）。 */
+function toggleRecMark(src,sid,iid){
+  const s=stu(sid);if(!s)return;
+  let on=false;
+  if(src==='grade'){S.gradeMarks=S.gradeMarks||{};const k=sid+':'+iid;if(S.gradeMarks[k]){delete S.gradeMarks[k];on=false;}else{S.gradeMarks[k]=1;on=true;}}
+  else if(src==='todo'||src==='contact'){const it=stuItemProcArr(s,src).find(x=>x.id===iid);if(it){it.mk=!it.mk;on=!!it.mk;}}
+  else{const arrMap={viol:'violations',hw:'homeworks',ans:'answers',ep:'examPoints'};const it=(S[arrMap[src]]||[]).find(x=>x.id===iid);if(it){it.mk=!it.mk;on=!!it.mk;}}
+  save();
+  toast(on?'已标记 · 显示在学生页':'已取消标记');
+  if(document.querySelector('.stu-detail-page'))refreshStudentDetailBody();
+  const list=document.getElementById('stu_list');if(list)list.innerHTML=buildStuListInner();
+}
+/* r1459：收集某学生在当前时间范围内的标记记录（学生卡「标记」行用；已处理的待办/沟通带 done 标） */
+function stuMarkedItems(s){
+  const rec=studentRecords(s.id,stuTimeRange());
+  const items=[];
+  rec.viol.forEach(v=>{if(v.mk)items.push({src:'viol',iid:v.id,ic:'违纪',color:'var(--danger)',t:v.type||'违纪',delta:v.delta,date:v.date});});
+  rec.hw.forEach(h=>{if(h.mk)items.push({src:'hw',iid:h.id,ic:'作业本',color:'var(--ok)',t:(h.title||'作业')+'（'+(h.status||'')+'）',delta:h.delta,date:h.date});});
+  rec.ans.forEach(a=>{if(a.mk)items.push({src:'ans',iid:a.id,ic:'答题',color:a.delta>=0?'var(--ok)':'var(--danger)',t:a.result==='other'?(a.note||'自定义'):'点名',delta:a.delta,date:a.date});});
+  rec.examPoints.forEach(p=>{if(p.mk)items.push({src:'ep',iid:p.id,ic:p.delta>=0?'🏅':'📉',emoji:true,color:'',t:p.reason||'考试积分',delta:p.delta,date:p.date});});
+  rec.grades.forEach(g=>{if(S.gradeMarks&&S.gradeMarks[s.id+':'+g.examId])items.push({src:'grade',iid:g.examId,ic:'成绩归档',color:'var(--primary)',t:g.name+'：'+g.score+' 分',delta:null,date:g.date});});
+  (s.todoItems||[]).forEach(x=>{if(x.mk&&x.processed)items.push({src:'todo',iid:x.id,ic:'旗帜飘扬',color:'var(--ok)',t:x.text||'',delta:null,date:x.processedAt||x.createdAt||'',done:true});});
+  (s.contactItems||[]).forEach(x=>{if(x.mk&&x.processed)items.push({src:'contact',iid:x.id,ic:'分享',color:'var(--primary)',t:x.text||'',delta:null,date:x.processedAt||x.createdAt||'',done:true});});
+  items.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  return items;
+}
 /* r1452：学生详情全屏页——骨架同学班级详情页（返回栏 + 全屏内容、底部导航隐藏、返回键/右滑返回） */
 let _stuFrom='students',_stuBackFlag=false;
 function goStudentDetail(id){
@@ -3811,17 +3849,18 @@ function studentDetailBodyHtml(id){
   const items=[];
   /* r1455：手动记录带删除标记（含来源数组与积分），系统记录（成绩/考试积分/抽签答题）不带 */
   const mkDel=(src,id,delta)=>({src,id,delta:delta||0});
+  /* r1459：标记状态（mk）+ 标记数据定位（msrc/miid），图标长按切换 */
   rec.grades.forEach(g=>items.push({date:g.date,type:'成绩',ic:iconSvg('成绩归档',13),color:'var(--primary)',title:`${esc(g.name)}：${g.score} 分`,
-    sub:g.delta>0?`▲ 进步 ${g.delta}` : g.delta<0?`▼ 退步 ${-g.delta}` : '持平',delta:null}));
-  rec.viol.forEach(v=>items.push({date:v.date,type:'违纪',ic:iconSvg('违纪',13),color:'var(--danger)',title:esc(v.type),sub:esc(v.note||''),delta:v.delta,del:mkDel('violations',v.id,v.delta)}));
-  rec.hw.forEach(h=>items.push({date:h.date,type:'作业',ic:iconSvg('作业本',13),color:'var(--ok)',title:`${esc(h.title)}（${esc(h.status)}）`,sub:'',delta:h.delta,del:mkDel('homeworks',h.id,h.delta)}));
+    sub:g.delta>0?`▲ 进步 ${g.delta}` : g.delta<0?`▼ 退步 ${-g.delta}` : '持平',delta:null,msrc:'grade',miid:g.examId,mk:!!(S.gradeMarks&&S.gradeMarks[id+':'+g.examId])}));
+  rec.viol.forEach(v=>items.push({date:v.date,type:'违纪',ic:iconSvg('违纪',13),color:'var(--danger)',title:esc(v.type),sub:esc(v.note||''),delta:v.delta,del:mkDel('violations',v.id,v.delta),msrc:'viol',miid:v.id,mk:!!v.mk}));
+  rec.hw.forEach(h=>items.push({date:h.date,type:'作业',ic:iconSvg('作业本',13),color:'var(--ok)',title:`${esc(h.title)}（${esc(h.status)}）`,sub:'',delta:h.delta,del:mkDel('homeworks',h.id,h.delta),msrc:'hw',miid:h.id,mk:!!h.mk}));
   rec.ans.forEach(a=>{const manual=a.result==='other'||!a.batchId; /* 抽签答题带 batchId 属系统 */ const dl=manual?mkDel('answers',a.id,a.delta):null;
-    if(a.result==='other'){items.push({date:a.date,type:'自定义',ic:'✨',color:'var(--primary)',title:a.note||'自定义记录',sub:'',delta:a.delta,del:dl});}
-    else{const ok=a.delta>=0;items.push({date:a.date,type:'点名',ic:iconSvg('答题',13),color:ok?'var(--ok)':'var(--danger)',title:ok?'正确加积分':'错误扣积分',sub:'',delta:a.delta,del:dl});}});
-  rec.examPoints.forEach(p=>items.push({date:p.date,type:p.reason,ic:p.delta>=0?'🏅':'📉',color:p.delta>=0?'var(--ok)':'var(--danger)',title:(p.reason||'考试积分')+(p.examName?(' · '+esc(p.examName)):''),sub:'',delta:p.delta}));
+    if(a.result==='other'){items.push({date:a.date,type:'自定义',ic:'✨',color:'var(--primary)',title:a.note||'自定义记录',sub:'',delta:a.delta,del:dl,msrc:'ans',miid:a.id,mk:!!a.mk});}
+    else{const ok=a.delta>=0;items.push({date:a.date,type:'点名',ic:iconSvg('答题',13),color:ok?'var(--ok)':'var(--danger)',title:ok?'正确加积分':'错误扣积分',sub:'',delta:a.delta,del:dl,msrc:'ans',miid:a.id,mk:!!a.mk});}});
+  rec.examPoints.forEach(p=>items.push({date:p.date,type:p.reason,ic:p.delta>=0?'🏅':'📉',color:p.delta>=0?'var(--ok)':'var(--danger)',title:(p.reason||'考试积分')+(p.examName?(' · '+esc(p.examName)):''),sub:'',delta:p.delta,msrc:'ep',miid:p.id,mk:!!p.mk}));
   items.sort((a,b)=>b.date.localeCompare(a.date));
   const timeline=items.length?items.map(it=>`
-    <div class="rec"><div class="ic" style="background:${it.color}">${it.ic}</div>
+    <div class="rec"><div class="ic" data-lp="rec-mark" data-src="${it.msrc}" data-stu="${id}" data-iid="${it.miid}" title="长按标记/取消标记" style="${it.mk?`background:${it.color}`:`color:${it.color}`}">${it.ic}</div>
       <div class="rc-body"><div class="rc-title">${it.title}</div>${it.sub?`<div class="rc-sub">${it.sub}</div>`:''}</div>
       ${it.delta!=null?`<div class="rc-delta" style="color:${it.delta>=0?'var(--ok)':'var(--danger)'}">${it.delta>0?'+':''}${it.delta}</div>`:''}${it.date?`<div class="rc-date">${esc(it.date)}</div>`:''}<span class="tl-slot">${it.del?`<button type="button" class="tl-del" data-action="del-timeline" data-src="${it.del.src}" data-id="${it.del.id}" data-delta="${it.del.delta}" title="删除并撤销积分" aria-label="删除">${iconSvg('x',10)}</button>`:''}</span></div>`).join(''):
     emptyState('📭','该时间范围内还没有记录');
@@ -3895,8 +3934,9 @@ function buildProcessedList(id){
     const notes=(x.notes||[]).map(n=>`<div class="proc-note" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}" data-nid="${n.id}"><span class="pn-badge">备注</span><span>${esc(n.text)}</span><span class="pn-del" data-action="del-note" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}" data-nid="${n.id}" title="删除备注" aria-label="删除备注">${iconSvg('x',10)}</span></div>`).join('');
     return `<div class="proc-row" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}">
       <div class="proc-main" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}">
-        <span class="proc-badge ${kind}">${kind==='todo'?iconSvg('旗帜飘扬',11):iconSvg('分享',11)}</span>
+        <span class="proc-badge ${kind}" data-lp="rec-mark" data-src="${kind}" data-stu="${id}" data-iid="${x.id}" title="长按标记：显示在学生页" style="${x.mk?(kind==='todo'?'background:var(--ok);color:#fff':'background:var(--primary);color:#fff'):''}">${kind==='todo'?iconSvg('旗帜飘扬',11):iconSvg('分享',11)}</span>
         <span class="proc-text" contenteditable="true" spellcheck="false" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}">${esc(x.text)}</span>
+        ${x.mk?'<span class="mk-flag">已标记</span>':''}
         <span class="proc-time">${esc(x.processedAt||'')}</span>
         <span class="proc-acts">
           <button type="button" class="ic-btn-del" data-action="del-proc" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}" title="删除" aria-label="删除">${iconSvg('x',10)}</button>
@@ -8808,6 +8848,7 @@ function gradeLpAction(el){
   else if(t==='plan-delmode'){const b=document.getElementById('plan_del_btn');delAll('plan');if(b){b.classList.add('active');setTimeout(()=>b.classList.remove('active'),400);}}
   else if(t==='stucmp-clear'){const b=document.getElementById('stucmp_clear_btn');stuCmpClear();if(b){b.classList.add('active');setTimeout(()=>b.classList.remove('active'),400);}}
   else if(t==='stu-item'){const sid=el.getAttribute('data-stu');const kind=el.getAttribute('data-kind');const iid=el.getAttribute('data-iid');stuItemProcess(sid,kind,iid,el);}
+  else if(t==='rec-mark'){toggleRecMark(el.getAttribute('data-src'),el.getAttribute('data-stu'),el.getAttribute('data-iid'));} /* r1459：记录标记切换 */
 }
 document.addEventListener('pointerdown',e=>{
   const el=e.target.closest('[data-lp]');if(!el)return;
