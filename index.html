@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1459</title>
+<title>工作E · v20260902-r1462</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -295,7 +295,7 @@ a{color:inherit;text-decoration:none}
 .proc-badge.todo{background:rgba(31,170,107,.13);color:var(--ok)}
 /* r1459：记录标记——已处理行的「已标记」角标；学生卡标记条目 */
 .mk-flag{font-size:10px;color:var(--primary);background:var(--primary-soft);border-radius:8px;padding:1px 6px;flex:none;white-space:nowrap}
-.stu-item.mk-item{display:inline-flex;align-items:center;gap:4px;color:var(--text);background:rgba(224,83,61,.06);margin-right:5px}
+.stu-item.mk-item{display:inline-flex;align-items:center;gap:4px;color:var(--text);background:rgba(224,83,61,.06);border:none;margin-right:5px}
 .stu-item.mk-item .mki{display:inline-flex;flex:none}
 .stu-item.mk-item b{font-size:11px;font-weight:700}
 .stu-item.mk-item .mk-done{font-style:normal;font-size:10px;color:var(--text-2);background:var(--surface-2);border-radius:8px;padding:1px 6px;white-space:nowrap}
@@ -303,7 +303,7 @@ a{color:inherit;text-decoration:none}
 .proc-time{flex:none;font-size:12px;color:var(--text-2);white-space:nowrap}
 .proc-notes{margin:6px 0 0 2px}
 .proc-note{display:flex;align-items:baseline;gap:6px;font-size:13px;color:var(--text-2);margin-top:4px}
-.pn-badge{flex:none;font-size:11px;padding:0 6px;border-radius:99px;background:var(--surface-2);color:var(--text-2)}
+.pn-badge{flex:none;font-size:11px;padding:0 6px;border-radius:99px;background:var(--surface-2);color:var(--text-2);display:inline-flex;align-items:center;gap:3px;line-height:18px} /* r1461：inline-flex + 书签图标前缀 */
 .pn-del{color:var(--danger);cursor:pointer;flex:none}
 /* r1452：补充说明=C方案（24px灰底胶囊、内嵌18确认键深灰勾、无边框无焦点框、手机字号13） */
 .proc-remark{margin-top:6px;display:flex;align-items:center;gap:0!important;height:24px!important;padding:0 3px 0 12px!important;background:color-mix(in srgb,var(--surface-2) 35%,var(--surface))!important;border-radius:99px!important;margin-right:-2px}
@@ -3525,6 +3525,18 @@ function iconSvg(name,size){
   p['选择备份']='<path d="M11 6 h2 v3 h-2 z"/><rect x="6" y="9" width="12" height="3" rx="0.5"/><rect x="5" y="13" width="14" height="3" rx="0.5"/><rect x="7" y="17" width="10" height="3" rx="0.5"/>';
   /* 成绩归档 → C 折线趋势 */
   p['成绩归档']='<path d="M4 20 h16"/><path d="M4 20 v-14"/><path d="M6 16 L10 12 L14 14 L18 7"/><path d="M15 7 h3 v3"/>';
+  /* r1460 考试未达标（examPoints 负分记录，替代 📉 emoji；候选 A「下降折线」，用户选定落库） */
+  p['未达标']='<polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/>';
+  /* 考试加分（候选 B1：上升折线 trending-up；2026-12-16 落库 — 替换正向考试积分 🏅 emoji） */
+  p['考试加分']='<polyline points="1 18 8.5 10.5 13.5 15.5 23 6"/><polyline points="17 6 23 6 23 12"/>';
+  /* 自定义（候选 X1：四角星；2026-12-16 落库 — 替换自定义记录 ✨ emoji） */
+  p['自定义']='<path d="M12 2 c.7 4.8 2.5 6.6 7.3 7.3 -4.8.7 -6.6 2.5 -7.3 7.3 -.7 -4.8 -2.5 -6.6 -7.3 -7.3 4.8 -.7 6.6 -2.5 7.3 -7.3 z"/>';
+  /* 书签（候选 N4；2026-12-16 落库 — 备注胶囊前缀图标） */
+  p['书签']='<path d="M19 21 l-7-5 -7 5 V5 a2 2 0 0 1 2-2 h10 a2 2 0 0 1 2 2 z"/>';
+  /* 图钉（候选 P2：斜插图钉 40°；2026-12-16 落库 — 处理弹层待办 📌 emoji 替换） */
+  p['图钉']='<g transform="rotate(40 12 12)"><line x1="12" x2="12" y1="17" y2="22"/><path d="M5 17 h14 v-1.76 a2 2 0 0 0-1.11-1.79 l-1.78-.9 A2 2 0 0 1 15 10.76 V6 h1 a2 2 0 0 0 0-4 H8 a2 2 0 0 0 0 4 h1 v4.76 a2 2 0 0 1-1.11 1.79 l-1.78.9 A2 2 0 0 0 5 15.24 Z"/></g>';
+  /* 双气泡（候选 G4：往来沟通；2026-12-16 落库 — 处理弹层沟通 💬 emoji 替换） */
+  p['双气泡']='<path d="M14 9 a2 2 0 0 1-2 2 H5 L2 14 V4 a2 2 0 0 1 2-2 h8 a2 2 0 0 1 2 2 z"/><path d="M22 18 a2 2 0 0 1-2 2 h-7 l-3 3 v-9 a2 2 0 0 1 2-2 h8 a2 2 0 0 1 2 2 z"/>';
   /* 上升折线（成绩趋势标题前缀，22px，#5b6675；2026-08-29 落库 — 替换原 成绩归档 图标） */
   p['上升折线']='<path d="M3 17 L9 11 L13 14 L21 6"/><path d="M21 6 l-4 0"/><path d="M21 6 l0 4"/>';
   /* 网格汇总（成绩汇总标题前缀，22px，#5b6675；2026-08-29 落库） */
@@ -3769,7 +3781,7 @@ function stuMarkedItems(s){
   rec.viol.forEach(v=>{if(v.mk)items.push({src:'viol',iid:v.id,ic:'违纪',color:'var(--danger)',t:v.type||'违纪',delta:v.delta,date:v.date});});
   rec.hw.forEach(h=>{if(h.mk)items.push({src:'hw',iid:h.id,ic:'作业本',color:'var(--ok)',t:(h.title||'作业')+'（'+(h.status||'')+'）',delta:h.delta,date:h.date});});
   rec.ans.forEach(a=>{if(a.mk)items.push({src:'ans',iid:a.id,ic:'答题',color:a.delta>=0?'var(--ok)':'var(--danger)',t:a.result==='other'?(a.note||'自定义'):'点名',delta:a.delta,date:a.date});});
-  rec.examPoints.forEach(p=>{if(p.mk)items.push({src:'ep',iid:p.id,ic:p.delta>=0?'🏅':'📉',emoji:true,color:'',t:p.reason||'考试积分',delta:p.delta,date:p.date});});
+  rec.examPoints.forEach(p=>{if(p.mk)items.push({src:'ep',iid:p.id,ic:p.delta>=0?'考试加分':'未达标',emoji:false,color:p.delta>=0?'var(--ok)':'var(--danger)',t:p.reason||'考试积分',delta:p.delta,date:p.date});});
   rec.grades.forEach(g=>{if(S.gradeMarks&&S.gradeMarks[s.id+':'+g.examId])items.push({src:'grade',iid:g.examId,ic:'成绩归档',color:'var(--primary)',t:g.name+'：'+g.score+' 分',delta:null,date:g.date});});
   (s.todoItems||[]).forEach(x=>{if(x.mk&&x.processed)items.push({src:'todo',iid:x.id,ic:'旗帜飘扬',color:'var(--ok)',t:x.text||'',delta:null,date:x.processedAt||x.createdAt||'',done:true});});
   (s.contactItems||[]).forEach(x=>{if(x.mk&&x.processed)items.push({src:'contact',iid:x.id,ic:'分享',color:'var(--primary)',t:x.text||'',delta:null,date:x.processedAt||x.createdAt||'',done:true});});
@@ -3855,9 +3867,9 @@ function studentDetailBodyHtml(id){
   rec.viol.forEach(v=>items.push({date:v.date,type:'违纪',ic:iconSvg('违纪',13),color:'var(--danger)',title:esc(v.type),sub:esc(v.note||''),delta:v.delta,del:mkDel('violations',v.id,v.delta),msrc:'viol',miid:v.id,mk:!!v.mk}));
   rec.hw.forEach(h=>items.push({date:h.date,type:'作业',ic:iconSvg('作业本',13),color:'var(--ok)',title:`${esc(h.title)}（${esc(h.status)}）`,sub:'',delta:h.delta,del:mkDel('homeworks',h.id,h.delta),msrc:'hw',miid:h.id,mk:!!h.mk}));
   rec.ans.forEach(a=>{const manual=a.result==='other'||!a.batchId; /* 抽签答题带 batchId 属系统 */ const dl=manual?mkDel('answers',a.id,a.delta):null;
-    if(a.result==='other'){items.push({date:a.date,type:'自定义',ic:'✨',color:'var(--primary)',title:a.note||'自定义记录',sub:'',delta:a.delta,del:dl,msrc:'ans',miid:a.id,mk:!!a.mk});}
+    if(a.result==='other'){items.push({date:a.date,type:'自定义',ic:iconSvg('自定义',13),color:'var(--primary)',title:a.note||'自定义记录',sub:'',delta:a.delta,del:dl,msrc:'ans',miid:a.id,mk:!!a.mk});}
     else{const ok=a.delta>=0;items.push({date:a.date,type:'点名',ic:iconSvg('答题',13),color:ok?'var(--ok)':'var(--danger)',title:ok?'正确加积分':'错误扣积分',sub:'',delta:a.delta,del:dl,msrc:'ans',miid:a.id,mk:!!a.mk});}});
-  rec.examPoints.forEach(p=>items.push({date:p.date,type:p.reason,ic:p.delta>=0?'🏅':'📉',color:p.delta>=0?'var(--ok)':'var(--danger)',title:(p.reason||'考试积分')+(p.examName?(' · '+esc(p.examName)):''),sub:'',delta:p.delta,msrc:'ep',miid:p.id,mk:!!p.mk}));
+  rec.examPoints.forEach(p=>items.push({date:p.date,type:p.reason,ic:p.delta>=0?iconSvg('考试加分',13):iconSvg('未达标',13),color:p.delta>=0?'var(--ok)':'var(--danger)',title:(p.reason||'考试积分')+(p.examName?(' · '+esc(p.examName)):''),sub:'',delta:p.delta,msrc:'ep',miid:p.id,mk:!!p.mk}));
   items.sort((a,b)=>b.date.localeCompare(a.date));
   const timeline=items.length?items.map(it=>`
     <div class="rec"><div class="ic" data-lp="rec-mark" data-src="${it.msrc}" data-stu="${id}" data-iid="${it.miid}" title="长按标记/取消标记" style="${it.mk?`background:${it.color}`:`color:${it.color}`}">${it.ic}</div>
@@ -3931,7 +3943,7 @@ function buildProcessedList(id){
   const plusIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
   const rows=items.map(it=>{
     const x=it.x,kind=it.kind;
-    const notes=(x.notes||[]).map(n=>`<div class="proc-note" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}" data-nid="${n.id}"><span class="pn-badge">备注</span><span>${esc(n.text)}</span><span class="pn-del" data-action="del-note" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}" data-nid="${n.id}" title="删除备注" aria-label="删除备注">${iconSvg('x',10)}</span></div>`).join('');
+    const notes=(x.notes||[]).map(n=>`<div class="proc-note" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}" data-nid="${n.id}"><span class="pn-badge">${iconSvg('书签',10)}备注</span><span>${esc(n.text)}</span><span class="pn-del" data-action="del-note" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}" data-nid="${n.id}" title="删除备注" aria-label="删除备注">${iconSvg('x',10)}</span></div>`).join('');
     return `<div class="proc-row" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}">
       <div class="proc-main" data-stu="${id}" data-kind="${kind}" data-iid="${x.id}">
         <span class="proc-badge ${kind}" data-lp="rec-mark" data-src="${kind}" data-stu="${id}" data-iid="${x.id}" title="长按标记：显示在学生页" style="${x.mk?(kind==='todo'?'background:var(--ok);color:#fff':'background:var(--primary);color:#fff'):''}">${kind==='todo'?iconSvg('旗帜飘扬',11):iconSvg('分享',11)}</span>
@@ -4014,7 +4026,7 @@ function openStuStat(id,type){const s=stu(id);if(!s)return;const range=stuTimeRa
     const todo=(s.todoItems||[]),cis=(s.contactItems||[]);
     const total=todo.length+cis.length;
     const summary=`<div class="statsq" style="margin-bottom:10px"><div class="sq"><div class="n ok">${total}</div><div class="l">处理次数</div></div></div>`;
-    rows=mk(todo,'待办','var(--ok)','📌').concat(mk(cis,'沟通','var(--primary)','💬'));
+    rows=mk(todo,'待办','var(--ok)',iconSvg('图钉',16)).concat(mk(cis,'沟通','var(--primary)',iconSvg('双气泡',16)));
     openModal('处理 · '+esc(s.name),rows.length?summary+`<div class="timeline">${rows.join('')}</div>`:'<div class="empty"><div class="em-ic">'+iconSvg('空态托盘',32)+'</div>该时间范围内暂无待办与沟通</div>');
     return;
   }
@@ -4029,7 +4041,7 @@ function openStuStat(id,type){const s=stu(id);if(!s)return;const range=stuTimeRa
     openModal('答题 · '+esc(s.name),rows.length?summary+`<div class="timeline">${rows.join('')}</div>`:'<div class="empty"><div class="em-ic">'+iconSvg('空态托盘',32)+'</div>该时间范围内暂无答题记录</div>');
     return;
   }
-  else{rows=S.answers.filter(a=>a.studentId===id&&a.result==='other'&&inRange(a.date,range)).map(a=>`<div class="rec"><div class="ic" style="background:var(--primary)">✨</div><div class="rc-body"><div class="rc-title">${esc(a.note||'自定义')}</div></div><div style="text-align:right"><div class="rc-date">${esc(a.date)}</div><div class="rc-delta" style="color:${a.delta>=0?'var(--ok)':'var(--danger)'}">${a.delta>0?'+':''}${a.delta} 分</div></div></div>`);}
+  else{rows=S.answers.filter(a=>a.studentId===id&&a.result==='other'&&inRange(a.date,range)).map(a=>`<div class="rec"><div class="ic" style="background:var(--primary)">${iconSvg('自定义',16)}</div><div class="rc-body"><div class="rc-title">${esc(a.note||'自定义')}</div></div><div style="text-align:right"><div class="rc-date">${esc(a.date)}</div><div class="rc-delta" style="color:${a.delta>=0?'var(--ok)':'var(--danger)'}">${a.delta>0?'+':''}${a.delta} 分</div></div></div>`);}
   openModal((labels[type]||'记录')+' · '+esc(s.name),rows.length?`<div class="timeline">${rows.join('')}</div>`:'<div class="empty"><div class="em-ic">'+iconSvg('空态托盘',32)+'</div>该时间范围内暂无此类记录</div>');}
 function openStuExam(id,eid){const s=stu(id);const e=S.exams.find(x=>x.id===eid);if(!s||!e)return;const sc=e.scores[s.name];const rank=examClassRank(e)[s.name];
   const sorted=Object.keys(e.scores).slice().sort((a,b)=>e.scores[b]-e.scores[a]);const idx=sorted.indexOf(s.name);const prevIdx=sorted.length-2;
