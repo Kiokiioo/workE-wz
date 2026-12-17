@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1467</title>
+<title>工作E · v20260902-r1468</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -282,10 +282,10 @@ a{color:inherit;text-decoration:none}
 .tag.concern{background:rgba(224,83,61,.13);color:var(--danger)}
 .tag.points{background:rgba(79,107,237,.12);color:var(--primary)}
 /* 学情跟进-学生：名字后胶囊按钮（需关注）+ 待办/沟通条目 + 已处理列表 */
-.stu-cap{flex:none;width:24px;height:14px;border-radius:99px;border:0;background:var(--border);cursor:pointer;margin-left:8px;padding:0;position:relative;transition:background .18s ease}
-.stu-cap::after{content:'';position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#fff;transition:transform .18s ease;box-shadow:0 1px 2px rgba(0,0,0,.18)}
-.stu-cap.on{background:var(--danger)}
-.stu-cap.on::after{transform:translateX(10px)}
+/* r1468：关注键胶囊改圆圈（默认灰边框空心圈；开启红边框+中心红点）。编辑学生弹窗的需关注切换沿用同款 */
+.stu-cap{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid #C9C9C4;background:transparent;cursor:pointer;padding:0;position:relative;transition:border-color .15s ease;box-sizing:border-box} /* r1468：圆圈样式；随行间距统一去掉额外 margin-left */
+.stu-cap.on{border-color:var(--danger)}
+.stu-cap.on::after{content:'';position:absolute;left:2.5px;top:2.5px;width:8px;height:8px;border-radius:50%;background:var(--danger)}
 .stu-item{display:inline-block;padding:1px 8px;margin:0 6px 4px 0;border-radius:99px;background:var(--surface-2);color:var(--text-2);cursor:pointer;user-select:none;font-size:12px;line-height:1.4;white-space:normal} /* r1463：去灰色边框（配色保持原样） */
 .stu-item.strike{text-decoration:line-through;opacity:.45}
 .proc-row{padding:8px 2px 8px 14px;border-bottom:1px solid var(--border)}
@@ -532,20 +532,21 @@ tbody tr:hover{background:var(--surface-2)}
   .rec-card{border-top:none;border-bottom:none}
   .rec-table th,.rec-table td{padding:10px 4px} /* r117d：列左右间距回调 4 */
   .rec-table th{text-align:center;font-size:13px} /* r1245：表头全居中+字号统一 13（「学生」原 12px 偏小已删） */
-  .rec-table th:nth-child(3),.rec-table td:nth-child(3){text-align:center} /* r1247：类型列居中 */
+  .rec-table th:nth-child(3){text-align:center} /* r1247：类型表头居中；r1468 记录内容改左对齐 */
+  .rec-table td:nth-child(3){text-align:left}
   .rec-table col.rec-c1{width:65px}
-  .rec-table col.rec-c2{width:65px}
+  .rec-table col.rec-c2{width:50px} /* r1468：65→50 */
   .rec-table col.rec-c3,.rec-table th.rec-c3,.rec-table td.rec-c3{width:auto} /* r1317：桌面 180px 不落到手机 */
-  .rec-table col.rec-c4{width:70px}
-  .rec-table col.rec-c5{width:60px}
+  .rec-table col.rec-c4{width:60px} /* r1468：70→60 */
+  .rec-table col.rec-c5{width:55px} /* r1468：60→55 */
   .rec-table col.rec-c6{width:32px}
   .rec-table th.rec-c1,.rec-table td.rec-c1{width:65px;font-weight:600;line-height:1.15;white-space:normal;word-break:break-all;text-align:center}
   .rec-table td.rec-c1{font-size:15px}
-  .rec-table th.rec-c2,.rec-table td.rec-c2{width:65px;font-size:13px}
-  .rec-table th.rec-c4,.rec-table td.rec-c4{width:70px;font-size:13px}
-  .rec-table th.rec-c5,.rec-table td.rec-c5{width:60px;font-weight:600;white-space:normal}
+  .rec-table th.rec-c2,.rec-table td.rec-c2{width:50px;font-size:11px} /* r1468：65/13→50/11 */
+  .rec-table th.rec-c4,.rec-table td.rec-c4{width:60px;font-size:11px} /* r1468：70/13→60/11 */
+  .rec-table th.rec-c5,.rec-table td.rec-c5{width:55px;font-weight:600;white-space:normal;font-size:13px} /* r1468：60/14→55/13 */
   .rec-table th.rec-c6,.rec-table td.rec-c6{width:32px;text-align:center}
-  .rec-table td.rec-c4{font-size:13px;text-align:right}
+  .rec-table td.rec-c4{text-align:right} /* r1468：字号移到上面统一设（13→11px） */
   .rec-table td.rec-c5{text-align:center}
   .rec-table th:not(.rec-c1):not(.rec-c5):not(.rec-c6),.rec-table td:not(.rec-c1):not(.rec-c5):not(.rec-c6){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
@@ -989,6 +990,7 @@ html:has(.modal-back.show),html:has(.modal-back.show) body{overscroll-behavior:n
 }
 .modal-foot{padding:0;margin-top:0;border-top:none;display:flex;justify-content:flex-end;gap:8px}
 .modal-body:has(form[data-form="imp-grade"]) .modal-foot{margin-top:16px}
+.modal-body:has(form[data-form="addrule"]) .modal-foot{margin-top:12px} /* r1468：添加规则弹层 控件行与取消/确认键间距 12 */
 /* 弹窗统一：输入框/选择框 38；底部按钮 36 + 99 圆角（pill） */
 .modal-body input:not([type=checkbox]),.modal-body select{height:38px;box-sizing:border-box;padding:0 12px}
 .modal-foot .btn{height:36px;box-sizing:border-box;padding:0 18px;border-radius:99px}
@@ -3208,6 +3210,7 @@ function stuTabTo(v){
   if(old){const wr=wrap.getBoundingClientRect();const or=old.getBoundingClientRect();_stuThumbPrev={left:or.left-wr.left,width:or.width};}
   stuTab=v;
   if(v==='draw'){S._drawDrawn=[];S._drawBatch=null;S._drawGroups=null;save();}
+  if(v==='rules')rulesFoldReset(); /* r1468：横滑切到规则页也恢复默认折叠 */
   viewReload('students');
 }
 function stuClassView(){
@@ -3258,7 +3261,7 @@ function stuCardHtml(s){
   const marks=stuMarkedItems(s);
   const marksHtml=marks.length?`<div class="sub" style="margin-top:6px;margin-left:35px">标记：${marks.map(m=>`<span class="stu-item mk-item" data-lp="rec-mark" data-src="${m.src}" data-stu="${s.id}" data-iid="${m.iid}" title="长按取消标记" style="color:${m.color};background:${tintBgOf(m.color)}"><span class="mki" style="${m.emoji?'':'color:'+m.color}">${m.emoji?m.ic:iconSvg(m.ic,10)}</span>${esc(m.t)}${m.done?'<i class="mk-done">已处理</i>':''}</span>`).join('')}</div>`:''; /* r1467：标记胶囊只显示图标+文字（+已处理角标），不再显示积分 */
   return `
-  <div class="card" data-id="${s.id}" style="border:0;box-shadow:none;padding:6px 8px;margin-bottom:6px;border-radius:8px"><div style="display:flex;gap:11px;align-items:center">
+  <div class="card" data-id="${s.id}" style="border:0;box-shadow:none;padding:6px 8px;margin-bottom:6px;border-radius:8px"><div style="display:flex;gap:8px;align-items:center">
     <div class="avatar" style="width:24px;height:24px;font-size:11px;background:${AV[S.students.indexOf(s)%AV.length]}" data-action="stu-detail" data-id="${s.id}">${esc(stuIndexKey(s.name))}</div>
     <div class="s-name" style="flex:1;font-size:15px" data-action="stu-detail" data-id="${s.id}">${esc(s.name)}</div>
     <div style="font-size:12px;color:var(--text-2);white-space:nowrap">${esc(classNameOf(s.classId))}</div>
@@ -3688,7 +3691,8 @@ function recClsSel(v){S._recCls=v;viewReload('students');}
 function recTimeSel(v){S._recTime=v;viewReload('students');}
 function recFromSel(v){S._recFrom=v;viewReload('students');}
 function recToSel(v){S._recTo=v;viewReload('students');}
-let _rulesFold={rules:true,exam:true,crules:true}; /* r1467：自定义规则默认折叠 */
+let _rulesFold={rules:true,exam:true,crules:true}; /* r1467：自定义规则默认折叠；r1468 不再记忆——每次进入规则页重置回默认折叠 */
+function rulesFoldReset(){_rulesFold={rules:true,exam:true,crules:true};} /* r1468：进入规则 tab 时调用 */
 function rulesToggle(){
   S.ruleEnabled=document.getElementById('tg_rule').checked;S.examRuleEnabled=document.getElementById('tg_exam').checked;save();toast('已保存');
   if(!S.examRuleEnabled&&typeof recomputeExamPoints==='function')recomputeExamPoints();}
@@ -3709,7 +3713,8 @@ function rulesView(){
   /* r1467：自定义规则标题行 = ＋添加 + 胶囊开关（默认开）+ 折叠箭头（默认折叠），与常规规则一致 */
   const crSwitch=`<label class="tg" title="点击切换自定义规则启用状态"><input type="checkbox" id="tg_crule" ${S.customRulesEnabled!==false?'checked':''} onchange="crRulesToggle()"><span class="tg-track"><span class="tg-thumb"></span></span></label>`;
   const crChev=`<button type="button" class="rule-chev ${_rulesFold.crules?'collapsed':''}" data-fold="crules" onclick="rulesFold('crules')" title="展开/收起" aria-label="展开或收起自定义规则">${chevSvg}</button>`;
-  let crHtml=`<div class="section-title" style="margin-top:8px;margin-bottom:10px;${headFlex}"><span>自定义规则</span><span style="display:flex;align-items:center;gap:8px"><button type="button" class="rule-add-btn add-spin" onclick="spinAddBtn(this);openAddRule()" title="添加规则" aria-label="添加规则">${addIconSvg()}</button>${crSwitch}${crChev}</span></div><div id="crules_body" ${_rulesFold.crules?'hidden':''}>`;
+  /* r1468：＋添加 键移出标题行，单独一行靠最右；标题行只剩 开关+折叠箭头（与常规/成绩规则一致） */
+  let crHtml=`<div class="section-title" style="margin-top:8px;margin-bottom:10px;${headFlex}"><span>自定义规则</span><span style="display:flex;align-items:center;gap:8px">${crSwitch}${crChev}</span></div><div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button type="button" class="rule-add-btn add-spin" onclick="spinAddBtn(this);openAddRule()" title="添加规则" aria-label="添加规则">${addIconSvg()}</button></div><div id="crules_body" ${_rulesFold.crules?'hidden':''}>`;
   /* r1467：卡片颜色跟随规则所选颜色（方案A）；label 前透明底彩线图标 */
   for(let i=0;i<crs.length;i+=2){
     const pair=crs.slice(i,i+2);
@@ -8276,7 +8281,7 @@ document.body.addEventListener('click',e=>{
   else if(a==='cl-view-back'){clViewGoBack();}
   else if(a==='cl-tab'){clTabTo(t.dataset.t);}
   else if(a==='cl-plan-jump'){closeModal();_editLeaveAt=Date.now();const _c=cls(S._clId);if(_c)S._planClass=_c.id;location.hash='settings';}
-  else if(a==='stu-tab'){const wrap=document.querySelector('.view-students .grade-tabs');const old=wrap&&wrap.querySelector('.tab.active');if(old){const wr=wrap.getBoundingClientRect();const or=old.getBoundingClientRect();_stuThumbPrev={left:or.left-wr.left,width:or.width};}stuTab=t.dataset.t;if(t.dataset.cls){if(t.dataset.t==='rec')S._recCls=t.dataset.cls;else S._stuCls=t.dataset.cls;}if(stuTab==='draw'){S._drawDrawn=[];S._drawBatch=null;S._drawGroups=null;save();}viewReload('students');}
+  else if(a==='stu-tab'){const wrap=document.querySelector('.view-students .grade-tabs');const old=wrap&&wrap.querySelector('.tab.active');if(old){const wr=wrap.getBoundingClientRect();const or=old.getBoundingClientRect();_stuThumbPrev={left:or.left-wr.left,width:or.width};}stuTab=t.dataset.t;if(t.dataset.cls){if(t.dataset.t==='rec')S._recCls=t.dataset.cls;else S._stuCls=t.dataset.cls;}if(stuTab==='draw'){S._drawDrawn=[];S._drawBatch=null;S._drawGroups=null;save();}if(stuTab==='rules')rulesFoldReset(); /* r1468：进入规则页恢复默认折叠 */viewReload('students');}
   else if(a==='edit-class'){modalClass(id);}
   else if(a==='del-class'){S.classArchives=(S.classArchives||[]).filter(y=>y.id!==id);S.classes=S.classes.filter(y=>y.id!==id);S.students=S.students.filter(y=>y.classId!==id);
     S.violations=S.violations.filter(y=>y.cls!==id);S.homeworks=S.homeworks.filter(y=>y.cls!==id);
