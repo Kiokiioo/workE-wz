@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1474</title>
+<title>工作E · v20260902-r1476</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -173,6 +173,8 @@ a{color:inherit;text-decoration:none}
 .btn.primary:hover{filter:brightness(1.05)}
 .btn.sm{padding:10px 11px;font-size:13px}
 #dr_type_wrap .bk-range-trigger{border-radius:99px}
+/* r1476：新类型随机图标位（触发键内左侧小渐变块） */
+.nt-ic{width:18px;height:18px;border-radius:6px;margin-left:10px;flex:none;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;color:#fff}
 #dr_type_wrap .bk-range-trigger.open{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
 #stu_cls_wrap .bk-range-trigger,#stu_time_wrap .bk-range-trigger{border-radius:99px} /* r1234：新增时间选择框同款圆角99 */
 #rec_cls_wrap .bk-range-trigger{height:38px;border-radius:99px}
@@ -181,7 +183,6 @@ a{color:inherit;text-decoration:none}
 #cls_sem_wrap .bk-range-trigger,#cls_stage_wrap .bk-range-trigger,#cls_grade_bk_wrap .bk-range-trigger{height:38px;border-radius:99px}
 /* 学情跟进-登记记录弹窗：班级/学生/类型/加扣分 圆角99（高度沿用基础 38） */
 #rec_modal_cls_wrap .bk-range-trigger,#rec_modal_stu_wrap .bk-range-trigger,#rec_modal_type_wrap .bk-range-trigger{height:38px;border-radius:99px}
-#rec_modal_type_wrap{width:80px;flex:none}
 #rec_modal_type_wrap .bk-trigger-text{text-overflow:ellipsis}
 #qa_cls_wrap .bk-range-trigger{height:38px;border-radius:99px}
 /* r116k：!important 压过 .modal-body input{padding:0 12px} 与 r114 移动端 16px!important——课程(学期/班级/科目)、登记(姓名/类型)、进度(时间)等组合 pill 统一 13px 左对齐无内缩（容器 bk-range-trigger 自带左 12px） */
@@ -1230,6 +1231,7 @@ form[data-form="rec"] .field.row input[type="text"]{width:100%;min-width:0}
   form[data-form="rec"] input[name="stu"],
   .ne-tags{font-size:16px!important;transform:scale(0.8125);transform-origin:left center} /* r117j：笔记标签输入框同款视觉 13 */
   .rec-type-combo .bk-trigger-input{flex:0 0 123.08%;flex-grow:0} /* r1475：scale 视觉缩窄 19% → 布局盒 1/0.8125=123.08% 补偿，输入/点选区铺满整个选择框（视觉宽不变） */
+  .rec-type-combo.nt-on .bk-trigger-input{flex:0 0 calc(123.08% - 34px)} /* r1476：触发键内新类型图标占 18px+10px 间距，补偿盒扣除（视觉宽仍铺满） */
   .rec-type-combo .bk-trigger-input::placeholder,.ne-tags::placeholder{font-size:16px!important}
   /* B. 有边框控件（块级、height 38px）：scale 缩盒 → 按 1.2308 补偿，视觉尺寸不变。
         origin 用 left top（视觉顶边与布局顶边对齐），再用 margin-bottom:-8.77px 回收「布局 46.77 / 视觉 38」多出的 8.77px
@@ -4010,9 +4012,10 @@ function studentDetailBodyHtml(id){
   const html=`
     ${statCards}
     <div class="field row" style="gap:8px;align-items:center;margin:12px 0">
-      <div class="bk-range-wrap" id="dr_type_wrap" style="flex:none;width:90px">
+      <div class="bk-range-wrap" id="dr_type_wrap" style="flex:none;width:120px">
         <div class="bk-range-trigger rec-type-combo" style="height:36px;padding:0 28px 0 12px" onclick="bkSelOpen('dr_type_pop',event)">
-          <input id="dr_type" class="bk-trigger-input" value="${esc(curDr)}" placeholder="选择或输入类型" oninput="S._stuDetail&&(S._stuDetail.drType=this.value)" onclick="event.stopPropagation()">
+          <span class="nt-ic" id="dr_nt_ic" style="display:none"></span>
+          <input id="dr_type" class="bk-trigger-input" value="${esc(curDr)}" placeholder="选择或输入类型" oninput="S._stuDetail&&(S._stuDetail.drType=this.value);ntSync(this.value,'dr_nt_ic')" onclick="event.stopPropagation()">
         </div>
         <div class="bk-range-pop" id="dr_type_pop" style="display:none">${bkOpts(drTypeItems,curDr)}</div>
       </div>
@@ -4128,10 +4131,11 @@ function stuCapToggle(sid){
   toast(s.concern?'已标记需关注':'已取消需关注');
 }
 function drTypeLabel(v){return v||'违纪';}
-function drTypePick(k){let lbl;if(k.indexOf('cr:')===0){const c=customRuleById(k.slice(3));lbl=c?c.type:'';}else lbl=recLabelOf(k);const inp=document.getElementById('dr_type');if(inp)inp.value=lbl;if(S._stuDetail)S._stuDetail.drType=lbl;closeAllBkPops();} /* r1467：自定义规则选项 */
+function drTypePick(k){let lbl;if(k.indexOf('cr:')===0){const c=customRuleById(k.slice(3));lbl=c?c.type:'';}else lbl=recLabelOf(k);const inp=document.getElementById('dr_type');if(inp)inp.value=lbl;if(S._stuDetail)S._stuDetail.drType=lbl;ntSync(lbl,'dr_nt_ic');closeAllBkPops();} /* r1467：自定义规则选项；r1476 新类型图标位同步 */
 /* 选择框 = 输入框：把当前可见文字映射到 kind；不在预定义列表的自定义输入 → 'other'（计入"其他"） */
 function drTypeKind(lbl){return recKindByLabel(lbl);}
 function addDetailRecord(id){const s=stu(id);if(!s)return;const lbl=document.getElementById('dr_type').value.trim();
+  const newRule=ensureRuleFromNewType(lbl); /* r1476：输入新类型 → 随机图标同步存为自定义规则（积分0） */
   const kind=drTypeKind(lbl)||'other';
   const txt=document.getElementById('dr_text').value.trim();
   const ruleTypes=new Set(['viol','hw_exc','hw_miss','hw_done','ans_cor','ans_wr']);
@@ -4145,7 +4149,7 @@ function addDetailRecord(id){const s=stu(id);if(!s)return;const lbl=document.get
   else if(kind==='todo'){if(!s.todoItems)s.todoItems=[];if(txt)s.todoItems.push({id:uid(),text:txt,createdAt:todayISO(),processed:false,processedAt:null,notes:[]});}
   else if(kind==='contact'){if(!s.contactItems)s.contactItems=[];if(txt)s.contactItems.push({id:uid(),text:txt,createdAt:todayISO(),processed:false,processedAt:null,notes:[]});}
   else if(kind==='other'){const cr=crByType(lbl);const d=cr?cr.points:0; /* r1467：类型命中启用中的自定义规则 → 按规则记分 */ if(d)s.points+=d;S.answers.push({id:uid(),studentId:id,date:todayISO(),result:'other',delta:d,note:txt?lbl+'：'+txt:lbl});}
-  save();closeModal(); /* r1454：留在本页 */ if(document.querySelector('.stu-detail-page')){const inp=document.getElementById('dr_text');if(inp)inp.value='';refreshStudentDetailBody();}else viewReload(curView());toast('已添加记录');}
+  save();closeModal(); /* r1454：留在本页 */ if(document.querySelector('.stu-detail-page')){const inp=document.getElementById('dr_text');if(inp)inp.value='';refreshStudentDetailBody();}else viewReload(curView());toast(newRule?'已添加记录，新类型已加入规则':'已添加记录');}
 function openStuStat(id,type){const s=stu(id);if(!s)return;const range=stuTimeRange(); /* r1260：与学生详情弹窗同口径（学生页时间范围） */
   const labels={viol:'违纪',ans:'答题',proc:'处理',other:'其他'};
   let rows=[];
@@ -7940,6 +7944,11 @@ function catDisp(cat){const cn=S.catNames||{};if(CAT_DEF_NAMES[cat])return cn[ca
 function catOn(cat){const e=S.catEnabled||{};return e[cat]!==false;} /* r1473：分类启用开关（默认开），关闭=该分类下规则隐藏不记分 */
 function catFromDisp(raw){if(raw==='学习规则'||raw==='常规规则')return '常规';if(raw==='成绩规则')return '成绩';if(raw==='自定义规则')return '自定义';return raw||'自定义';} /* r1472：显示名→存储值（兼容旧名「常规规则」） */
 function crEnabled(){return S.customRulesEnabled!==false;}
+/* r1476：新增记录/学生详情输入新类型 → 随机图标同步存规则。图标按名称哈希稳定分配（同名恒同图标），默认色 #4F6BED、积分 0、归「自定义」 */
+function newTypeIcon(lbl){const ks=CR_ICON_KEYS;let h=0;for(let i=0;i<lbl.length;i++)h=(h*131+lbl.charCodeAt(i))>>>0;return ks[h%ks.length];}
+function ntIconOf(lbl){lbl=(lbl||'').trim();if(!lbl||recKindByLabel(lbl))return '';if((S.customRules||[]).some(c=>c.type===lbl))return '';return newTypeIcon(lbl);}
+function ntSync(v,elId){const el=document.getElementById(elId);if(!el)return;const trg=el.closest('.bk-range-trigger');const ic=ntIconOf(v);if(!ic){el.style.display='none';el.innerHTML='';if(trg)trg.classList.remove('nt-on');return;}const g=rcGrad('#4F6BED');el.style.display='inline-flex';el.style.background='linear-gradient(145deg,'+g[0]+','+g[1]+')';el.innerHTML=iconSvg(ic,11);if(trg)trg.classList.add('nt-on');}
+function ensureRuleFromNewType(lbl){lbl=(lbl||'').trim();if(!lbl||!ntIconOf(lbl))return null;const cr={id:uid(),type:lbl,points:0,icon:newTypeIcon(lbl),color:'#4F6BED',cat:'自定义'};S.customRules=S.customRules||[];S.customRules.push(cr);return cr;}
 function crByType(t){const c=crEnabled()?(S.customRules||[]).find(x=>x.type===t):null;if(!c)return null;if(c.cat&&c.cat!=='常规'&&c.cat!=='成绩'&&c.cat!=='自定义'&&!catOn(c.cat))return null;return c;} /* r1473：停用分类下的规则不参与记分 */
 function customRuleById(id){return (S.customRules||[]).find(c=>c.id===id);}
 function recTypeChange(val){const f=document.querySelector('[data-form="rec"]');if(!f)return;
@@ -7971,12 +7980,12 @@ function modalRec(){
     <div class="field" style="flex:1;margin-bottom:0">${selHtml('rec_modal_cls',clsName,bkOpts(classes.map(c=>({k:c.id,l:c.name,pick:'recModalClsPick'})),defCls))}<input type="hidden" name="cls" value="${esc(clsName)}"></div>
     <div class="field" style="flex:1;margin-bottom:0"><span id="rec_modal_stu_slot">${recModalStuHtml(defCls)}</span></div></div>
   <div class="field row" style="margin-bottom:12px">
-    <div style="flex:none;width:80px">${selHtml('rec_modal_type',defTypeLbl||'类型',bkOpts(recTypeItems(),defCr?'cr:'+defCr.id:defKind))}<input type="hidden" name="type" value="${esc(defTypeLbl)}"></div>
-    <div class="field" style="flex:1;margin-bottom:0"><input type="text" name="note" placeholder="内容 / 说明（可选）"></div></div>
+    <div style="flex:1;min-width:0"><div class="bk-range-wrap" id="rec_modal_type_wrap"><div class="bk-range-trigger rec-type-combo" onclick="bkSelOpen('rec_modal_type_pop',event)"><span class="nt-ic" id="rec_nt_ic" style="display:none"></span><input name="type" class="bk-trigger-input" placeholder="类型" value="${esc(defTypeLbl)}" autocomplete="off" onclick="event.stopPropagation()" oninput="ntSync(this.value,'rec_nt_ic')"></div><div class="bk-range-pop" id="rec_modal_type_pop" style="display:none">${bkOpts(recTypeItems(),defCr?'cr:'+defCr.id:defKind)}</div></div></div>
+    <div class="field" style="flex:1.1;min-width:0;margin-bottom:0"><input type="text" name="note" placeholder="内容 / 说明（可选）"></div></div>
   <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:14px"><button type="button" class="btn" onclick="closeModal()" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center" aria-label="取消">${iconSvg('取消叉',22)}</button><button type="submit" class="btn primary" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center" aria-label="保存记录">${iconSvg('保存勾',22)}</button></div></form>`);}
 function recModalClsPick(v){const c=S.classes.find(x=>x.id===v);const wrap=document.getElementById('rec_modal_cls_wrap');if(wrap){const t=wrap.querySelector('.bk-trigger-text');if(t)t.textContent=c?c.name:'选择班级';}const hid=document.querySelector('[data-form="rec"] input[name="cls"]');if(hid)hid.value=c?c.name:'';const slot=document.getElementById('rec_modal_stu_slot');if(slot)slot.innerHTML=recModalStuHtml(v);const sh=document.querySelector('[data-form="rec"] input[name="stu"]');if(sh)sh.value='';closeAllBkPops();}
 function recModalStuPick(v){const s=stu(v);const inp=document.querySelector('[data-form="rec"] input[name="stu"]');if(inp)inp.value=s?s.name:'';closeAllBkPops();}
-function recModalTypePick(v){let lbl;if(v.indexOf('cr:')===0){const c=customRuleById(v.slice(3));lbl=c?c.type:'';}else lbl=recLabelOf(v);const inp=document.querySelector('[data-form="rec"] input[name="type"]');if(inp)inp.value=lbl;const wrap=document.getElementById('rec_modal_type_wrap');if(wrap){const t=wrap.querySelector('.bk-trigger-text');if(t)t.textContent=lbl;}closeAllBkPops();recTypeChange(v);} /* r1467：支持自定义规则选项 */
+function recModalTypePick(v){let lbl;if(v.indexOf('cr:')===0){const c=customRuleById(v.slice(3));lbl=c?c.type:'';}else lbl=recLabelOf(v);const inp=document.querySelector('[data-form="rec"] input[name="type"]');if(inp)inp.value=lbl;const wrap=document.getElementById('rec_modal_type_wrap');if(wrap){const t=wrap.querySelector('.bk-trigger-text');if(t)t.textContent=lbl;}ntSync(lbl,'rec_nt_ic');closeAllBkPops();recTypeChange(v);} /* r1467：支持自定义规则选项；r1476 新类型图标位同步 */
 function modalSubj(){const list=S.subjects.length?S.subjects.map(s=>`<div class="rec" style="align-items:center;gap:8px"><span style="flex:1">${esc(s.name)}</span><button class="btn sm danger" data-action="del-subj" data-id="${s.id}">删除</button></div>`).join(''):'<div class="sub">（暂无科目）</div>';
   openModal('科目管理',`<form data-form="subj">
   ${field('新增科目','<input name="name" placeholder="如 数学">')}
@@ -8115,6 +8124,7 @@ modal.addEventListener('submit',e=>{
     const clsName=v('cls').trim();
     const stuName=v('stu').trim().replace(/（.*?）$/,'');
     const type=v('type').trim();if(!type){toast('请填写类型');return;}
+    const newRule=ensureRuleFromNewType(type); /* r1476：输入新类型 → 随机图标同步存为自定义规则（积分0） */
     S._recLastCls=clsName;S._recLastType=recKindByLabel(type)||type;
     const date=v('date')||todayISO();
     if(!stuName){toast('请填写学生');return;}
@@ -8136,7 +8146,7 @@ modal.addEventListener('submit',e=>{
     else{const cr=crByType(type); /* r1467：自定义规则类型 → 按规则记分，存为「其他」记录（时间线显示自定义图标）；开关关/规则删了回落为普通记录 */
       if(cr){delta=cr.points;s.points+=delta;S.answers.push({id:uid(),studentId:s.id,cls:s.classId,date,result:'other',delta,note:note?type+'：'+note:type});msg='已登记并记 '+(delta>0?'+':'')+delta+' 分';}
       else{delta=0;s.points+=0;S.violations.push({id:uid(),studentId:s.id,cls:s.classId,type,date,delta:0,note:note});msg='已记录';}}
-    save();closeModal();viewReload(curView());toast(msg);}
+    save();closeModal();viewReload(curView());toast(newRule?msg+'，新类型已加入规则':msg);}
   else if(form==='subj'){const n=v('name').trim();if(!n){toast('请输入科目名');return;}if((S.subjects||[]).some(s=>s.name===n)){toast('该科目已存在');closeModal();return;}S.subjects.push({id:uid(),name:n});save();closeModal();viewReload('grades');toast('已添加科目');} /* r1265：科目添加查重，防止产生同名多 id */
   else if(form==='addrule'){const type=(v('type')||'').trim();if(!type){toast('请填写规则类型');return;}
     const points=parseInt(v('points'))||0;
