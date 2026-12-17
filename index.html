@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1468</title>
+<title>工作E · v20260902-r1469</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -743,8 +743,12 @@ input[type="date"]{appearance:none;-webkit-appearance:none;border-radius:99px}
 /* r1467 记录类型下拉：选项前置图标 */
 .bk-opt-ic{display:inline-flex;align-items:center;margin-right:6px;vertical-align:-2px}
 .bk-opt-ic svg{width:13px;height:13px;display:block}
-.cr-del{position:absolute;top:2px;right:2px;border:0;background:transparent;color:var(--danger);font-size:15px;line-height:1;cursor:pointer;padding:2px 5px;border-radius:6px}
+.cr-act{position:absolute;top:0;right:0;display:flex;align-items:center;gap:1px} /* r1469：修改+删除键容器，锚定规则卡右上角 */
+.cr-edit{border:0;background:transparent;color:#8A8A85;line-height:1;cursor:pointer;padding:3px 5px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center}
+.cr-edit:hover,.cr-edit:focus{background:#0000000A;color:#55555F}
+.cr-del{border:0;background:transparent;color:var(--danger);font-size:15px;line-height:1;cursor:pointer;padding:2px 5px;border-radius:6px} /* r1469：改由 .cr-act 容器定位 */
 .cr-del:hover,.cr-del:focus{background:var(--danger-soft,#E5484D1F)}
+.rule-add.has-act label,.rule-sub.has-act label,.rule-cr.has-act label{padding-right:46px} /* r1469：有修改/删除键的规则卡 label 右侧避让 */
 /* 标题内的"添加规则"图标：圆形加号，浅灰软底（38×38，与添加对比按钮同款去掉 .solid） */
 .rule-add-btn{width:38px;height:38px;border-radius:50%;padding:0;border:0;background:var(--primary);color:var(--primary-text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;line-height:0;-webkit-tap-highlight-color:transparent;transition:background .12s ease,transform .08s ease} /* r1426：浅灰软底→实色蓝底白图标（同 38px 图标键家族） */
 .rule-add-btn:hover{filter:brightness(1.05);color:var(--primary-text)}
@@ -1571,6 +1575,7 @@ const DEFAULTS={
   examRules:{topCount:10,topBase:10,failPts:-2,belowAvgPts:-1,progCount:10,progBase:5,dropCount:10,dropBase:5},
   customRules:[],
   ruleEnabled:true,examRuleEnabled:true,customRulesEnabled:true, /* r1467：自定义规则启用开关，默认开 */
+  regHidden:{},regOv:{}, /* r1469：常规规则删除（隐藏）与修改覆盖（label/icon/color） */
   settings:{semStart:'',semEnd:'',ttCal:true,autoArchive:false,autoCats:{sem:false,teach:false,class:false,grade:false}}, /* r1181：归档库所有归档设置默认关闭 */
   semesters:[],planRange:{mode:'sem',from:'',to:''},
   theme:'light',seeded:false,seedVer:0,_drawDrawn:[],_drawHistory:[],_drawFold:{week:true,older:true},_savedAt:0,
@@ -3715,32 +3720,39 @@ function rulesView(){
   const crChev=`<button type="button" class="rule-chev ${_rulesFold.crules?'collapsed':''}" data-fold="crules" onclick="rulesFold('crules')" title="展开/收起" aria-label="展开或收起自定义规则">${chevSvg}</button>`;
   /* r1468：＋添加 键移出标题行，单独一行靠最右；标题行只剩 开关+折叠箭头（与常规/成绩规则一致） */
   let crHtml=`<div class="section-title" style="margin-top:8px;margin-bottom:10px;${headFlex}"><span>自定义规则</span><span style="display:flex;align-items:center;gap:8px">${crSwitch}${crChev}</span></div><div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button type="button" class="rule-add-btn add-spin" onclick="spinAddBtn(this);openAddRule()" title="添加规则" aria-label="添加规则">${addIconSvg()}</button></div><div id="crules_body" ${_rulesFold.crules?'hidden':''}>`;
-  /* r1467：卡片颜色跟随规则所选颜色（方案A）；label 前透明底彩线图标 */
+  /* r1469：自定义规则卡加修改键（修改在前、删除在后）；卡片颜色跟随规则所选颜色（方案A）；label 前透明底彩线图标 */
+  const editSvg=`<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`;
+  const crActBtns=id=>`<div class="cr-act"><button type="button" class="cr-edit" data-action="edit-cr" data-id="${id}" title="修改规则" aria-label="修改规则">${editSvg}</button><button type="button" class="cr-del" data-action="del-cr" data-id="${id}" title="删除规则" aria-label="删除规则">✕</button></div>`;
   for(let i=0;i<crs.length;i+=2){
     const pair=crs.slice(i,i+2);
     crHtml += '<div class="field row" style="margin-top:14px;gap:10px">'+pair.map(c=>{
       const col=crColorOf(c);
-      return `<div class="rule-cr" style="background:${col}0F;border-left-color:${col}"><button type="button" class="cr-del" data-action="del-cr" data-id="${c.id}" title="删除规则" aria-label="删除规则">✕</button><label><span class="rlab-ic" style="color:${col}">${iconSvg(crIconOf(c),15)}</span>${esc(c.type)}</label><input type="number" id="cr_pts_${c.id}" value="${c.points}" oninput="autosaveRules()"></div>`;
+      return `<div class="rule-cr has-act" style="background:${col}0F;border-left-color:${col}">${crActBtns(c.id)}<label><span class="rlab-ic" style="color:${col}">${iconSvg(crIconOf(c),15)}</span>${esc(c.type)}</label><input type="number" id="cr_pts_${c.id}" value="${c.points}" oninput="autosaveRules()"></div>`;
     }).join('')+(pair.length===1?'<div style="flex:1"></div>':'')+'</div>';
   }
   crHtml+='</div>';
   const ruleSwitch=`<label class="tg" title="点击切换规则启用状态"><input type="checkbox" id="tg_rule" ${S.ruleEnabled?'checked':''} onchange="rulesToggle()"><span class="tg-track"><span class="tg-thumb"></span></span></label>`;
   const examSwitch=`<label class="tg" title="点击切换成绩规则启用状态"><input type="checkbox" id="tg_exam" ${S.examRuleEnabled?'checked':''} onchange="rulesToggle()"><span class="tg-track"><span class="tg-thumb"></span></span></label>`;
-  /* r1467：常规规则 label 前透明底彩线图标（加分绿/扣分红）；违纪=纪律盾、作业=作业本、点名=麦克风，与详情页记录图标同款 */
-  const okIc=`<span class="rlab-ic" style="color:var(--ok)">${iconSvg('作业本',15)}</span>`;
-  const subIc=`<span class="rlab-ic" style="color:var(--danger)">${iconSvg('作业本',15)}</span>`;
-  const violIc=`<span class="rlab-ic" style="color:var(--danger)">${iconSvg('违纪',15)}</span>`;
-  const ansOkIc=`<span class="rlab-ic" style="color:var(--ok)">${iconSvg('答题',15)}</span>`;
-  const ansSubIc=`<span class="rlab-ic" style="color:var(--danger)">${iconSvg('答题',15)}</span>`;
-  const ruleBody=`<div class="field row"><div class="field rule-sub"><label>${violIc}违纪登记</label><input type="number" id="r_violation" value="${r.violation}" oninput="autosaveRules()"></div>
-  <div class="field rule-add"><label>${okIc}作业·已交</label><input type="number" id="r_hwDone" value="${r.hwDone}" oninput="autosaveRules()"></div></div>
-  <div class="field row"><div class="field rule-sub"><label>${subIc}作业·迟交</label><input type="number" id="r_hwLate" value="${r.hwLate}" oninput="autosaveRules()"></div>
-  <div class="field rule-sub"><label>${subIc}作业·未交</label><input type="number" id="r_hwMiss" value="${r.hwMiss}" oninput="autosaveRules()"></div></div>
-  <div class="field row"><div class="field rule-add"><label>${okIc}作业·优秀</label><input type="number" id="r_hwExcellent" value="${r.hwExcellent}" oninput="autosaveRules()"></div>
-  <div class="field rule-sub"><label>${subIc}作业·差</label><input type="number" id="r_hwPoor" value="${r.hwPoor}" oninput="autosaveRules()"></div></div>
-  <div class="field row"><div class="field rule-add"><label>${ansOkIc}点名·答对</label><input type="number" id="r_drawCorrect" value="${r.drawCorrect}" oninput="autosaveRules()"></div>
-  <div class="field rule-sub"><label>${ansSubIc}点名·答错</label><input type="number" id="r_drawWrong" value="${r.drawWrong}" oninput="autosaveRules()"></div></div>
-  <div class="field rule-sub"><label>${ansSubIc}点名·不答</label><input type="number" id="r_drawNone" value="${r.drawNone}" oninput="autosaveRules()"></div>`;
+  /* r1469：常规规则图标改由 REG_DEFS 数据驱动（含覆盖），原 okIc/subIc 等常量移除 */
+  /* r1469：常规规则数据驱动（REG_DEFS），每条可修改/删除；label/icon 支持覆盖（S.regOv），删除=隐藏（S.regHidden） */
+  const regActBtns=key=>`<div class="cr-act"><button type="button" class="cr-edit" data-action="edit-reg" data-id="${key}" title="修改规则" aria-label="修改规则">${editSvg}</button><button type="button" class="cr-del" data-action="del-reg" data-id="${key}" title="删除规则" aria-label="删除规则">✕</button></div>`;
+  const regCards=REG_DEFS.filter(d=>!(S.regHidden&&S.regHidden[d.key])).map(d=>{
+    const ov=(S.regOv&&S.regOv[d.key])||{};
+    const label=ov.label||d.label;const icon=ov.icon||d.icon;
+    const col=ov.color||(d.sub?'var(--danger)':'var(--ok)');
+    return `<div class="field ${d.sub?'rule-sub':'rule-add'} has-act">${regActBtns(d.key)}<label><span class="rlab-ic" style="color:${col}">${iconSvg(icon,15)}</span>${esc(label)}</label><input type="number" id="r_${d.key}" value="${r[d.key]!=null?r[d.key]:''}" oninput="autosaveRules()"></div>`;
+  });
+  const regCrCards=(S.customRules||[]).filter(c=>c.cat==='常规').map(c=>{
+    const col=crColorOf(c);
+    return `<div class="rule-cr has-act" style="background:${col}0F;border-left-color:${col}">${crActBtns(c.id)}<label><span class="rlab-ic" style="color:${col}">${iconSvg(crIconOf(c),15)}</span>${esc(c.type)}</label><input type="number" id="cr_pts_${c.id}" value="${c.points}" oninput="autosaveRules()"></div>`;
+  });
+  let regHtml='';
+  const allRegCards=regCards.concat(regCrCards);
+  for(let i=0;i<allRegCards.length;i+=2){
+    const pair=allRegCards.slice(i,i+2);
+    regHtml+='<div class="field row" style="margin-top:8px;gap:10px">'+pair.join('')+(pair.length===1?'<div style="flex:1"></div>':'')+'</div>';
+  }
+  const ruleBody=regHtml;
   const examBody=`<div class="field row"><div class="field rule-add"><label>排名前 N 名</label><input type="number" id="er_topCount" value="${er.topCount}" oninput="autosaveRules()"></div>
   <div class="field rule-add"><label>排名首位加分</label><input type="number" id="er_topBase" value="${er.topBase}" oninput="autosaveRules()"></div></div>
   <div class="sub" style="font-size:12px;margin:-2px 0 8px;color:var(--text-2)">第 i 名加分为「首位加分 − i」（如首位 10、第 10 名 +1）。</div>
@@ -3755,29 +3767,47 @@ function rulesView(){
   const examHead=`<div class="section-title rule-head" style="margin:8px 0;${headFlex}"><span>成绩规则</span><span style="display:flex;align-items:center;gap:8px">${examSwitch}<button type="button" class="rule-chev ${_rulesFold.exam?'collapsed':''}" data-fold="exam" onclick="rulesFold('exam')" title="展开/收起" aria-label="展开或收起成绩规则">${chevSvg}</button></span></div><div id="exam_body" ${_rulesFold.exam?'hidden':''}>${examBody}</div>`;
   return `<div class="card" style="max-width:620px;padding:8px 16px">${crHtml}${ruleHead}${examHead}</div>`;
 }
-function autosaveRules(){const g=id=>parseInt(document.getElementById(id).value)||0;
+function autosaveRules(){ /* r1469：g() 容错——被删除的常规规则无输入框，保留原值 */
+  const g=id=>{const el=document.getElementById(id);return el?(parseInt(el.value)||0):(S.rules&&S.rules[id]!=null?S.rules[id]:0);};
   S.rules={violation:g('r_violation'),hwDone:g('r_hwDone'),hwLate:g('r_hwLate'),hwMiss:g('r_hwMiss'),
     hwExcellent:g('r_hwExcellent'),hwPoor:g('r_hwPoor'),
     drawCorrect:g('r_drawCorrect'),drawWrong:g('r_drawWrong'),drawNone:g('r_drawNone')};
-  S.examRules={topCount:g('er_topCount'),topBase:g('er_topBase'),failPts:g('er_failPts'),belowAvgPts:g('er_belowAvgPts'),
-    progCount:g('er_progCount'),progBase:g('er_progBase'),dropCount:g('er_dropCount'),dropBase:g('er_dropBase')};
+  const ge=id=>{const el=document.getElementById(id);return el?(parseInt(el.value)||0):(S.examRules&&S.examRules[id]!=null?S.examRules[id]:0);};
+  S.examRules={topCount:ge('er_topCount'),topBase:ge('er_topBase'),failPts:ge('er_failPts'),belowAvgPts:ge('er_belowAvgPts'),
+    progCount:ge('er_progCount'),progBase:ge('er_progBase'),dropCount:ge('er_dropCount'),dropBase:ge('er_dropBase')};
   (S.customRules||[]).forEach(c=>{const el=document.getElementById('cr_pts_'+c.id);if(el)c.points=parseInt(el.value)||0;});
   save();}
 let _crIcon='星星',_crColor='#4F6BED'; /* r1467：添加规则弹层当前选中的图标/颜色，默认星星+蓝 */
-function openAddRule(){
-  _crIcon='星星';_crColor='#4F6BED';
-  const typeDl=customRuleOpts();
+/* r1469：添加/修改规则弹层共用（第一行 规则分类=选择框可输入；第二行 图标-颜色-规则类型-积分）；p={editReg|editCr,type,points,icon,color,cat} */
+function openRuleModal(p){
+  p=p||{};
+  _crIcon=p.icon||'星星';_crColor=p.color||'#4F6BED';
+  const isReg=!!p.editReg;const isEdit=isReg||!!p.editCr;
+  const catVal=isReg?'常规规则':(p.cat||'自定义规则');
   const igBtns=CR_ICON_KEYS.map(k=>`<button type="button" class="cr-ig${k===_crIcon?' sel':''}" data-k="${k}" onclick="crPickIcon('${k}')" title="${k}">${iconSvg(k,20)}</button>`).join('');
   const colBtns=CR_COLORS.map(c=>`<button type="button" class="cr-csw${c===_crColor?' sel':''}" data-k="${c}" onclick="crPickColor('${c}')" title="${c}"><i style="background:${c}"></i></button>`).join('');
-  openModal('添加规则',`<form data-form="addrule">
+  const typeDl=customRuleOpts();
+  openModal(isEdit?'修改规则':'添加规则',`<form data-form="addrule" ${p.editReg?`data-editreg="${p.editReg}"`:''}${p.editCr?`data-editcr="${p.editCr}"`:''}>
+  <div class="field" style="margin-bottom:12px"><span class="cr-mlabel">规则分类</span><input name="cat" list="addrule_cat_dl" value="${esc(catVal)}" placeholder="选择或输入分类"${isReg?' readonly style="background:var(--surface-2);color:var(--text-2)"':''}><datalist id="addrule_cat_dl"><option value="自定义规则"></option><option value="常规规则"></option></datalist></div>
   <div class="field row" style="margin-bottom:0;align-items:flex-end;gap:10px">
     <div style="flex:none"><span class="cr-mlabel">图标</span><button type="button" id="cr_ic_trig" class="cr-ic-trig" onclick="crBoardToggle('cr_ic_board')" title="选择图标">${iconSvg(_crIcon,20)}<i class="cr-car">▾</i></button></div>
     <div style="flex:none"><span class="cr-mlabel">颜色</span><button type="button" id="cr_col_trig" class="cr-col-trig" onclick="crBoardToggle('cr_col_board')" title="选择颜色"><span class="cr-col-dot" id="cr_col_dot" style="background:${_crColor}"></span><i class="cr-car">▾</i></button></div>
-    <div style="flex:1;min-width:0"><span class="cr-mlabel">类型</span><input name="type" list="addrule_type_dl" placeholder="如 课堂表现" maxlength="12" required style="height:38px;box-sizing:border-box">${typeDl?'<datalist id="addrule_type_dl">'+typeDl+'</datalist>':''}</div>
-    <div style="flex:none;width:76px"><span class="cr-mlabel">积分</span><input type="number" name="points" value="1" style="height:38px;box-sizing:border-box;text-align:center;font-weight:600"></div></div>
+    <div style="flex:1;min-width:0"><span class="cr-mlabel">规则类型</span><input name="type" list="addrule_type_dl" placeholder="如 课堂表现" maxlength="12" required value="${esc(p.type||'')}" style="height:38px;box-sizing:border-box">${typeDl?'<datalist id="addrule_type_dl">'+typeDl+'</datalist>':''}</div>
+    <div style="flex:none;width:76px"><span class="cr-mlabel">积分</span><input type="number" name="points" value="${p.points!=null?p.points:1}" style="height:38px;box-sizing:border-box;text-align:center;font-weight:600"></div></div>
   <div id="cr_ic_board" class="cr-board" style="display:none"><div class="cr-board-t">选择图标（9 款）</div><div class="cr-igrid">${igBtns}</div></div>
   <div id="cr_col_board" class="cr-board" style="display:none"><div class="cr-board-t">选择颜色（12 色）</div><div class="cr-cgrid">${colBtns}</div></div>
   <div class="modal-foot"><button type="button" onclick="closeModal()" title="取消" aria-label="取消" style="width:38px;height:38px;border-radius:99px;border:1px solid var(--border);background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#444441;flex:none">${iconSvg('取消叉',20)}</button><button type="submit" title="保存" aria-label="保存" style="width:38px;height:38px;border-radius:99px;border:none;background:var(--primary);color:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none">${iconSvg('保存勾',22)}</button></div></form>`);}
+function openAddRule(){openRuleModal();} /* r1469：改走共用弹层 */
+function openEditRule(kind,id){ /* r1469：修改规则弹层（kind='reg' 内置规则 key / 'cr' 自定义规则 id），预填原值 */
+  if(kind==='reg'){
+    const d=REG_DEFS.find(x=>x.key===id);if(!d)return;
+    const ov=(S.regOv&&S.regOv[id])||{};
+    openRuleModal({editReg:id,type:ov.label||d.label,points:S.rules[id],icon:ov.icon||d.icon,color:ov.color||(d.sub?'#E0533D':'#2BA24C')});
+  }else{
+    const c=customRuleById(id);if(!c)return;
+    openRuleModal({editCr:id,type:c.type,points:c.points,icon:crIconOf(c),color:crColorOf(c),cat:c.cat==='常规'?'常规规则':'自定义规则'});
+  }
+}
 function crBoardToggle(id){const b=document.getElementById(id);if(!b)return;const show=b.style.display==='none';closeCrBoards();b.style.display=show?'block':'none';}
 function closeCrBoards(){['cr_ic_board','cr_col_board'].forEach(i=>{const b=document.getElementById(i);if(b)b.style.display='none';});}
 function crPickIcon(k){_crIcon=k;const t=document.getElementById('cr_ic_trig');if(t)t.innerHTML=iconSvg(k,20)+'<i class="cr-car">▾</i>';document.querySelectorAll('#cr_ic_board .cr-ig').forEach(b=>b.classList.toggle('sel',b.dataset.k===k));closeCrBoards();}
@@ -3949,7 +3979,7 @@ function studentDetailBodyHtml(id){
       <div class="rc-body"><div class="rc-title">${it.title}</div>${it.sub?`<div class="rc-sub">${it.sub}</div>`:''}</div>
       ${it.delta!=null?`<div class="rc-delta" style="color:${it.delta>=0?'var(--ok)':'var(--danger)'}">${it.delta>0?'+':''}${it.delta}</div>`:''}${it.date?`<div class="rc-date">${esc(it.date)}</div>`:''}<span class="tl-slot">${it.del?`<button type="button" class="tl-del" data-action="del-timeline" data-src="${it.del.src}" data-id="${it.del.id}" data-delta="${it.del.delta}" title="删除并撤销积分" aria-label="删除">${iconSvg('x',10)}</button>`:''}</span></div>`).join(''):
     emptyState('📭','该时间范围内还没有记录');
-  const drTypeItems=REC_TYPES.map(o=>({k:o.k,l:o.l,pick:'drTypePick',ic:REC_TYPE_ICONS[o.k]||'',icCol:'#98A0AB'})).concat(crEnabled()?(S.customRules||[]).map(c=>({k:'cr:'+c.id,l:c.type,pick:'drTypePick',ic:crIconOf(c),icCol:crColorOf(c)})):[]); /* r1467：自定义规则追加到学生详情快速记录类型下拉 */
+  const drTypeItems=REC_TYPES.filter(o=>!regKindHidden(o.k)).map(o=>{const key=REG_KEY_BY_KIND[o.k];const ov=key&&S.regOv&&S.regOv[key];return {k:o.k,l:(ov&&ov.label)||o.l,pick:'drTypePick',ic:(ov&&ov.icon)||REC_TYPE_ICONS[o.k]||'',icCol:(ov&&ov.color)||'#98A0AB'};}).concat((S.customRules||[]).filter(c=>c.cat==='常规'?S.ruleEnabled:crEnabled()).map(c=>({k:'cr:'+c.id,l:c.type,pick:'drTypePick',ic:crIconOf(c),icCol:crColorOf(c)}))); /* r1467：自定义规则追加到学生详情快速记录类型下拉；r1469 删除过滤+改名同步+分类开关 */
   const curDr=S._stuDetail.drType||'违纪';
   const html=`
     ${statCards}
@@ -7841,9 +7871,21 @@ function submitQaStu(){const f=document.querySelector('[data-form="qa_stu"]');if
   S._stuLastCls=clsId;save();closeModal();viewReload('students');toast('已添加到 '+classNameOf(clsId));return true;}
 /* 登记记录 / 学情跟进 共享类型源：两类弹窗类型列表完全同步 */
 const REC_TYPES=[{k:'viol',l:'违纪'},{k:'todo',l:'待办'},{k:'contact',l:'沟通'},{k:'hw_exc',l:'作业·优秀'},{k:'hw_miss',l:'作业·未交'},{k:'hw_done',l:'作业·已交'},{k:'ans_cor',l:'答题·答对'},{k:'ans_wr',l:'答题·答错'}];
+/* r1469：常规规则内置定义（key=S.rules 字段；kind=记录类型键，无 kind 的规则不进记录下拉）；sub=默认扣分（红） */
+const REG_DEFS=[
+ {key:'violation',kind:'viol',label:'违纪登记',icon:'违纪',sub:true},
+ {key:'hwDone',kind:'hw_done',label:'作业·已交',icon:'作业本',sub:false},
+ {key:'hwLate',label:'作业·迟交',icon:'作业本',sub:true},
+ {key:'hwMiss',kind:'hw_miss',label:'作业·未交',icon:'作业本',sub:true},
+ {key:'hwExcellent',kind:'hw_exc',label:'作业·优秀',icon:'作业本',sub:false},
+ {key:'hwPoor',label:'作业·差',icon:'作业本',sub:true},
+ {key:'drawCorrect',kind:'ans_cor',label:'点名·答对',icon:'答题',sub:false},
+ {key:'drawWrong',kind:'ans_wr',label:'点名·答错',icon:'答题',sub:true},
+ {key:'drawNone',label:'点名·不答',icon:'答题',sub:true}];
+const REG_KEY_BY_KIND={viol:'violation',hw_done:'hwDone',hw_miss:'hwMiss',hw_exc:'hwExcellent',ans_cor:'drawCorrect',ans_wr:'drawWrong'};
 const REC_RULE_KINDS=new Set(['viol','hw_exc','hw_miss','hw_done','ans_cor','ans_wr']);
 function recTypePoints(kind){const m={viol:S.rules.violation,todo:0,contact:0,hw_exc:S.rules.hwExcellent,hw_miss:S.rules.hwMiss,hw_done:S.rules.hwDone,ans_cor:S.rules.drawCorrect,ans_wr:S.rules.drawWrong};return m[kind]!=null?m[kind]:0;}
-function recLabelOf(kind){const t=REC_TYPES.find(x=>x.k===kind);return t?t.l:'';}
+function recLabelOf(kind){const t=REC_TYPES.find(x=>x.k===kind);if(!t)return '';const key=REG_KEY_BY_KIND[kind];if(key&&S.regOv&&S.regOv[key]&&S.regOv[key].label)return S.regOv[key].label;return t.l;} /* r1469：常规规则改名后下拉/时间线/统计同步显示新名 */
 function recKindByLabel(lbl){const t=REC_TYPES.find(x=>x.l===lbl);return t?t.k:null;}
 function recKindOf(v){if(REC_TYPES.some(t=>t.k===v))return v;const t=REC_TYPES.find(t=>t.l===v);return t?t.k:null;}
 function customRuleOpts(){return (S.customRules||[]).map(c=>`<option value="cr:${c.id}">${esc(c.type)}（${c.points>0?'+':''}${c.points}）</option>`).join('');}
@@ -7864,11 +7906,14 @@ function recModalStuHtml(clsId){
   return `<div class="bk-range-wrap" id="rec_modal_stu_wrap"><div class="bk-range-trigger rec-type-combo" onclick="bkSelOpen('rec_modal_stu_pop',event)"><input name="stu" class="bk-trigger-input" placeholder="学生选择或输入" onclick="event.stopPropagation()"></div><div class="bk-range-pop" id="rec_modal_stu_pop" style="display:none">${bkOpts(list.map(s=>({k:s.id,l:s.name,pick:'recModalStuPick'})),'')}</div></div>`;}
 /* r1467：类型下拉带图标（常规项灰线图标）；自定义规则选项排末尾、按添加顺序排列，规则删除或开关关闭后消失 */
 const REC_TYPE_ICONS={viol:'违纪',todo:'教学待办',contact:'分享',hw_exc:'作业本',hw_miss:'作业本',hw_done:'作业本',ans_cor:'答题',ans_wr:'答题'};
+function regKindHidden(kind){const key=REG_KEY_BY_KIND[kind];return !!(key&&S.regHidden&&S.regHidden[key]);} /* r1469：内置常规规则被删除后，记录下拉不再出现 */
 function recTypeItems(){
-  const items=REC_TYPES.map(t=>({k:t.k,l:t.l+'（'+(recTypePoints(t.k)>0?'+':'')+recTypePoints(t.k)+'）',pick:'recModalTypePick',ic:REC_TYPE_ICONS[t.k]||'',icCol:'#98A0AB'}));
-  if(crEnabled())(S.customRules||[]).forEach(c=>items.push({k:'cr:'+c.id,l:c.type+'（'+(c.points>0?'+':'')+c.points+'）',pick:'recModalTypePick',ic:crIconOf(c),icCol:crColorOf(c)}));
+  const items=REC_TYPES.filter(t=>!regKindHidden(t.k)).map(t=>{
+    const key=REG_KEY_BY_KIND[t.k];const ov=key&&S.regOv&&S.regOv[key];
+    return {k:t.k,l:(ov&&ov.label||t.l)+'（'+(recTypePoints(t.k)>0?'+':'')+recTypePoints(t.k)+'）',pick:'recModalTypePick',ic:(ov&&ov.icon)||REC_TYPE_ICONS[t.k]||'',icCol:(ov&&ov.color)||'#98A0AB'};});
+  if(S.customRules&&S.customRules.length)S.customRules.forEach(c=>{if(c.cat==='常规'?!S.ruleEnabled:!crEnabled())return;items.push({k:'cr:'+c.id,l:c.type+'（'+(c.points>0?'+':'')+c.points+'）',pick:'recModalTypePick',ic:crIconOf(c),icCol:crColorOf(c)});});
   return items;
-}
+} /* r1469：已删除内置规则过滤；规则改名/图标覆盖同步；常规分类自定义规则受常规开关控制 */
 function modalRec(){
   const classes=S.classes.filter(c=>!c.archived);
   const defCls=(S._recLastCls&&classes.some(c=>c.id===S._recLastCls))?S._recLastCls:(S._recCls&&S._recCls!=='all'&&classes.some(c=>c.id===S._recCls)?S._recCls:(classes[0]?classes[0].id:''));
@@ -8048,10 +8093,27 @@ modal.addEventListener('submit',e=>{
       else{delta=0;s.points+=0;S.violations.push({id:uid(),studentId:s.id,cls:s.classId,type,date,delta:0,note:note});msg='已记录';}}
     save();closeModal();viewReload(curView());toast(msg);}
   else if(form==='subj'){const n=v('name').trim();if(!n){toast('请输入科目名');return;}if((S.subjects||[]).some(s=>s.name===n)){toast('该科目已存在');closeModal();return;}S.subjects.push({id:uid(),name:n});save();closeModal();viewReload('grades');toast('已添加科目');} /* r1265：科目添加查重，防止产生同名多 id */
-  else if(form==='addrule'){const type=(v('type')||'').trim();if(!type){toast('请填写类型');return;}
+  else if(form==='addrule'){const type=(v('type')||'').trim();if(!type){toast('请填写规则类型');return;}
     const points=parseInt(v('points'))||0;
-    if((S.customRules||[]).some(c=>c.type===type)){toast('该类型已存在');return;}
-    S.customRules=S.customRules||[];S.customRules.push({id:uid(),type,points,icon:crIconOf({icon:_crIcon}),color:crColorOf({color:_crColor})});save();closeModal();viewReload('students');toast('已添加规则');} /* r1467：写入所选图标+颜色（默认星星+蓝） */
+    const catRaw=(v('cat')||'').trim();
+    const editReg=f.dataset.editreg||'';const editCr=f.dataset.editcr||'';
+    if(editReg){ /* r1469：修改内置常规规则（名称/图标/颜色覆盖 + 积分写回 S.rules） */
+      const d=REG_DEFS.find(x=>x.key===editReg);if(!d){toast('规则不存在');return;}
+      if((S.customRules||[]).some(c=>c.type===type)){toast('该类型已存在');return;}
+      S.regOv=S.regOv||{};const ov=S.regOv[editReg]||{};
+      if(type!==d.label)ov.label=type;else delete ov.label;
+      if(CR_ICON_KEYS.includes(_crIcon)&&_crIcon!==d.icon)ov.icon=_crIcon;else delete ov.icon;
+      if(_crColor&&/^#[0-9A-Fa-f]{6}$/.test(_crColor))ov.color=_crColor;else delete ov.color;
+      if(Object.keys(ov).length)S.regOv[editReg]=ov;else delete S.regOv[editReg];
+      S.rules[editReg]=points;save();closeModal();viewReload('students');toast('已修改规则');}
+    else if(editCr){ /* r1469：修改自定义规则（预填更新；分类可改=在两个区块间移动） */
+      const c=customRuleById(editCr);if(!c){toast('规则不存在');return;}
+      if((S.customRules||[]).some(x=>x.type===type&&x.id!==editCr)){toast('该类型已存在');return;}
+      c.type=type;c.points=points;c.icon=crIconOf({icon:_crIcon});c.color=crColorOf({color:_crColor});c.cat=catRaw==='常规规则'?'常规':'自定义';
+      save();closeModal();viewReload('students');toast('已修改规则');}
+    else{const cat=catRaw==='常规规则'?'常规':'自定义';
+      if((S.customRules||[]).some(c=>c.type===type)){toast('该类型已存在');return;}
+      S.customRules=S.customRules||[];S.customRules.push({id:uid(),type,points,icon:crIconOf({icon:_crIcon}),color:crColorOf({color:_crColor}),cat});save();closeModal();viewReload('students');toast('已添加规则');}} /* r1467：写入所选图标+颜色（默认星星+蓝）；r1469 支持分类/修改 */
   else if(form==='exam'){let subId=f.elements['subjectSel']?f.elements['subjectSel'].value:'';
     if(subId==='__custom__'){const nm=(f.elements['subjectNew']?f.elements['subjectNew'].value:'').trim();if(!nm){toast('请输入新科目名称');return;}const ex=S.subjects.find(s=>s.name===nm);if(ex)subId=ex.id;else{subId=uid();S.subjects.push({id:subId,name:nm});}}
     if(!subId){toast('请选择科目');return;}
@@ -8306,6 +8368,9 @@ document.body.addEventListener('click',e=>{
   else if(a==='edit-subj'){modalSubj();}
   else if(a==='del-subj'){const s=S.subjects.find(x=>x.id===id);if(!s)return;if(!confirm('删除科目「'+s.name+'」及其全部考试与成绩？'))return;const oldExams=(S.exams||[]).filter(e=>e.subjectId===id).map(e=>e.id);S.exams=S.exams.filter(e=>e.subjectId!==id);S.subjects=S.subjects.filter(x=>x.id!==id);recomputeExamPoints();S._tomb.subjects=(S._tomb.subjects||[]).concat(id);oldExams.forEach(eid=>{S._tomb.exams=(S._tomb.exams||[]).concat(eid);});S._tomb.subjects=[...new Set(S._tomb.subjects)];S._tomb.exams=[...new Set(S._tomb.exams||[])];save();modalSubj();toast('已删除科目');}
   else if(a==='del-cr'){delCustomRule(id);}
+  else if(a==='edit-cr'){openEditRule('cr',id);} /* r1469：修改自定义规则 */
+  else if(a==='edit-reg'){openEditRule('reg',id);} /* r1469：修改内置常规规则（data-key 传入） */
+  else if(a==='del-reg'){if(!confirm('删除后该规则不再显示、记录类型下拉中对应选项也会消失，确定删除？'))return;S.regHidden=S.regHidden||{};S.regHidden[id]=true;save();viewReload('students');toast('已删除规则');} /* r1469：删除内置常规规则=隐藏，历史记录不受影响 */
   else if(a==='edit-exam'){if(!id){toast('请先选择或自定义科目');openCustomSub();return;}modalExam(id);}
   else if(a==='add-exam'){modalExamAdd();}
   else if(a==='pick-subj'){S._gradeFiltered=true;S._gradeSub=t.dataset.id;S._gradeView='subject';viewReload('grades');}
