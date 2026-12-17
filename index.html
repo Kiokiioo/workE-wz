@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1477</title>
+<title>工作E · v20260902-r1478</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1247,6 +1247,11 @@ form[data-form="rec"] .field.row input[type="text"]{width:100%;min-width:0}
     width:calc(100% * 1.2308)!important;height:46.77px!important;min-height:46.77px!important;
     margin-top:0!important;margin-bottom:-8.77px!important
   }
+  /* r1478 记录弹层日期框：grid 三等分格子仅约102px，iOS 真机 16px 日期内容放不下挤成两行。
+     视觉字号降到 12（scale 0.75 + 补偿盒 1/0.75），仍保持 16px 布局字号防 iOS 聚焦缩放；高度/负边距按 0.75 重算（38/0.75=50.67，回收12.67）。 */
+  form[data-form="rec"] input[type="date"]{font-size:16px!important;transform:scale(0.75);transform-origin:left top;
+    width:calc(100% / 0.75)!important;height:50.67px!important;min-height:50.67px!important;
+    margin-top:0!important;margin-bottom:-12.67px!important;white-space:nowrap}
   /* C. 待办弹窗：日期/重复次数是 flex 子项，width 不参与 flex 定尺，改用 flex-basis / 固定宽补偿 */
   form[data-form="todo"] input[type="date"]{font-size:16px!important;transform:scale(0.8125);transform-origin:left top;
     flex:1 0 123.08%!important;height:46.77px!important;min-height:46.77px!important;
@@ -3998,7 +4003,7 @@ function studentDetailBodyHtml(id){
   rec.viol.forEach(v=>items.push({date:v.date,type:'违纪',ic:iconSvg('违纪',13),color:'var(--danger)',title:esc(v.type),sub:esc(v.note||''),delta:v.delta,del:mkDel('violations',v.id,v.delta),msrc:'viol',miid:v.id,mk:!!v.mk}));
   rec.hw.forEach(h=>items.push({date:h.date,type:'作业',ic:iconSvg('作业本',13),color:'var(--ok)',title:`${esc(h.title)}（${esc(h.status)}）`,sub:'',delta:h.delta,del:mkDel('homeworks',h.id,h.delta),msrc:'hw',miid:h.id,mk:!!h.mk}));
   rec.ans.forEach(a=>{const manual=a.result==='other'||!a.batchId; /* 抽签答题带 batchId 属系统 */ const dl=manual?mkDel('answers',a.id,a.delta):null;
-    if(a.result==='other'){items.push({date:a.date,type:'自定义',ic:iconSvg('自定义',13),color:'var(--primary)',title:a.note||'自定义记录',sub:'',delta:a.delta,del:dl,msrc:'ans',miid:a.id,mk:!!a.mk});}
+    if(a.result==='other'){const ocr=a.rtype?crByType(a.rtype):null; /* r1478：显示对应规则的图标与颜色，规则已删/停用回落自定义 */ items.push({date:a.date,type:ocr?ocr.type:'自定义',ic:iconSvg(ocr?crIconOf(ocr):'自定义',13),color:ocr?crColorOf(ocr):'var(--primary)',title:a.note||'自定义记录',sub:'',delta:a.delta,del:dl,msrc:'ans',miid:a.id,mk:!!a.mk});}
     else{const ok=a.delta>=0;items.push({date:a.date,type:'点名',ic:iconSvg('答题',13),color:ok?'var(--ok)':'var(--danger)',title:ok?'正确加积分':'错误扣积分',sub:'',delta:a.delta,del:dl,msrc:'ans',miid:a.id,mk:!!a.mk});}});
   rec.examPoints.forEach(p=>items.push({date:p.date,type:p.reason,ic:p.delta>=0?iconSvg('考试加分',13):iconSvg('未达标',13),color:p.delta>=0?'var(--ok)':'var(--danger)',title:(p.reason||'考试积分')+(p.examName?(' · '+esc(p.examName)):''),sub:'',delta:p.delta,msrc:'ep',miid:p.id,mk:!!p.mk}));
   items.sort((a,b)=>b.date.localeCompare(a.date));
@@ -4148,7 +4153,7 @@ function addDetailRecord(id){const s=stu(id);if(!s)return;const lbl=document.get
   else if(kind==='ans_wr'){const delta=S.rules.drawWrong;s.points+=delta;S.answers.push({id:uid(),studentId:id,date:todayISO(),result:'wrong',delta});}
   else if(kind==='todo'){if(!s.todoItems)s.todoItems=[];if(txt)s.todoItems.push({id:uid(),text:txt,createdAt:todayISO(),processed:false,processedAt:null,notes:[]});}
   else if(kind==='contact'){if(!s.contactItems)s.contactItems=[];if(txt)s.contactItems.push({id:uid(),text:txt,createdAt:todayISO(),processed:false,processedAt:null,notes:[]});}
-  else if(kind==='other'){const cr=crByType(lbl);const d=cr?cr.points:0; /* r1467：类型命中启用中的自定义规则 → 按规则记分 */ if(d)s.points+=d;S.answers.push({id:uid(),studentId:id,date:todayISO(),result:'other',delta:d,note:txt?lbl+'：'+txt:lbl});}
+  else if(kind==='other'){const cr=crByType(lbl);const d=cr?cr.points:0; /* r1467：类型命中启用中的自定义规则 → 按规则记分 */ if(d)s.points+=d;S.answers.push({id:uid(),studentId:id,date:todayISO(),result:'other',delta:d,note:txt?lbl+'：'+txt:lbl,rtype:lbl}) /* r1478：带 rtype，时间线按规则显图标 */;}
   save();closeModal(); /* r1454：留在本页 */ if(document.querySelector('.stu-detail-page')){const inp=document.getElementById('dr_text');if(inp)inp.value='';refreshStudentDetailBody();}else viewReload(curView());toast(newRule?'已添加记录，新类型已加入规则':'已添加记录');}
 function openStuStat(id,type){const s=stu(id);if(!s)return;const range=stuTimeRange(); /* r1260：与学生详情弹窗同口径（学生页时间范围） */
   const labels={viol:'违纪',ans:'答题',proc:'处理',other:'其他'};
@@ -8144,7 +8149,7 @@ modal.addEventListener('submit',e=>{
       else if(kind.indexOf('ans_')===0)S.answers.push({id:uid(),studentId:s.id,cls:s.classId,date,result:kind==='ans_cor'?'correct':'wrong',delta});
       msg='已登记并记 '+(delta>0?'+':'')+delta+' 分';}
     else{const cr=crByType(type); /* r1467：自定义规则类型 → 按规则记分，存为「其他」记录（时间线显示自定义图标）；开关关/规则删了回落为普通记录 */
-      if(cr){delta=cr.points;s.points+=delta;S.answers.push({id:uid(),studentId:s.id,cls:s.classId,date,result:'other',delta,note:note?type+'：'+note:type});msg='已登记并记 '+(delta>0?'+':'')+delta+' 分';}
+      if(cr){delta=cr.points;s.points+=delta;S.answers.push({id:uid(),studentId:s.id,cls:s.classId,date,result:'other',delta,note:note?type+'：'+note:type,rtype:type}) /* r1478：带 rtype，时间线按规则显图标 */;msg='已登记并记 '+(delta>0?'+':'')+delta+' 分';}
       else{delta=0;s.points+=0;S.violations.push({id:uid(),studentId:s.id,cls:s.classId,type,date,delta:0,note:note});msg='已记录';}}
     save();closeModal();viewReload(curView());toast(newRule?msg+'，新类型已加入规则':msg);}
   else if(form==='subj'){const n=v('name').trim();if(!n){toast('请输入科目名');return;}if((S.subjects||[]).some(s=>s.name===n)){toast('该科目已存在');closeModal();return;}S.subjects.push({id:uid(),name:n});save();closeModal();viewReload('grades');toast('已添加科目');} /* r1265：科目添加查重，防止产生同名多 id */
