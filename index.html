@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1473</title>
+<title>工作E · v20260902-r1474</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -725,7 +725,7 @@ input[type="date"]{appearance:none;-webkit-appearance:none;border-radius:99px}
 .rule-add input,.rule-sub input,.rule-cr input{height:36px;box-sizing:border-box;padding:0 12px;line-height:34px;border:0}
 /* r1467 添加规则弹层：图标/颜色触发器与选择板 */
 .cr-mlabel{display:block;font-size:12px;color:var(--text-2);margin-bottom:4px}
-.cr-ic-trig{position:relative;width:38px;height:38px;border-radius:99px;background:#F2F2F0;color:#55555F;border:0;display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer} /* r1472：图标键颜色与图标选择板一致（灰） */
+.cr-ic-trig{position:relative;width:38px;height:38px;border-radius:99px;border:1px solid var(--border);background:#fff;color:#55555F;display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer} /* r1474：与颜色键同款=白底+灰描边圆圈 */
 .cr-ic-trig svg{width:20px;height:20px}
 .cr-ic-trig .cr-car,.cr-col-trig .cr-car{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#999;font-size:8px;box-shadow:0 0 2px rgba(0,0,0,.25);font-style:normal}
 .cr-col-trig{position:relative;width:38px;height:38px;border-radius:99px;border:1px solid var(--border);background:#fff;display:inline-flex;align-items:center;justify-content:center;gap:3px;flex:none;cursor:pointer;padding:0 6px}
@@ -1045,6 +1045,7 @@ form[data-form="progress"] input:not([type=hidden]):not([type=checkbox]){height:
 /* 学情跟进-登记记录：班级/学生/日期/类型/内容 圆角99（高度沿用基础 38）；
    用 form 选择器兜底，避免 id 选择器（#rec_modal_*_wrap）在 mobile 媒体查询下被覆盖 */
 form[data-form="rec"] .bk-range-trigger{height:38px;border-radius:99px}
+form[data-form="addrule"] .bk-range-trigger{height:38px;border-radius:99px} /* r1474：添加/修改规则弹层分类选择框圆角99 */
 form[data-form="rec"] input:not([type=hidden]):not([type=checkbox]):not(.bk-trigger-input){height:38px;box-sizing:border-box;border-radius:99px;padding:0 14px}
 /* r116k：姓名/日期 13px 左对齐（!important 压过 r114 移动端 16px!important；姓名为 bk-trigger-input 裸 input，同日期框处理） */
 form[data-form="rec"] input[type="date"]{min-height:38px;font-size:13px;text-align:left}
@@ -3797,12 +3798,13 @@ function openRuleModal(p){
   p=p||{};
   _crIcon=p.icon||'星星';_crColor=p.color||'#4F6BED';
   const isReg=!!p.editReg;const isEdit=isReg||!!p.editCr;
-  const catVal=isReg?catDisp('常规'):(p.cat||catDisp('自定义')); /* r1472：预填走显示名（学习规则） */
+  const lastCatDisp=S._ruleLastCat?catDisp(S._ruleLastCat):''; /* r1474：默认显示上次选择的分类（新增记录同款记忆） */
+  const catVal=isReg?catDisp('常规'):(p.cat||(lastCatDisp&&establishedCats().indexOf(lastCatDisp)>=0?lastCatDisp:catDisp('自定义'))); /* r1472：预填走显示名；上次分类已消失时回退自定义规则 */
   const catOptsHtml=bkOpts(establishedCats().map(c=>({k:c,l:c,pick:'crCatPick'})),catVal); /* r1471b：分类选项=已建立分类，选择学生同款 bk 弹层（可输入+点选） */
   const igBtns=CR_ICON_KEYS.map(k=>`<button type="button" class="cr-ig${k===_crIcon?' sel':''}" data-k="${k}" onclick="crPickIcon('${k}')" title="${k}">${iconSvg(k,20)}</button>`).join('');
   const colBtns=CR_COLORS.map(c=>`<button type="button" class="cr-csw${c===_crColor?' sel':''}" data-k="${c}" onclick="crPickColor('${c}')" title="${c}"><i style="background:${c}"></i></button>`).join('');
   openModal(isEdit?'修改规则':'添加规则',`<form data-form="addrule" ${p.editReg?`data-editreg="${p.editReg}"`:''}${p.editCr?`data-editcr="${p.editCr}"`:''}>
-  <div class="field" style="margin-bottom:12px"><span class="cr-mlabel">规则分类</span><div class="bk-range-wrap" id="cr_cat_wrap"><div class="bk-range-trigger rec-type-combo" onclick="bkSelOpen('cr_cat_pop',event)"><input name="cat" id="cr_cat_in" class="bk-trigger-input" placeholder="选择或输入分类" value="${esc(catVal)}" autocomplete="off"${isReg?' readonly style="background:var(--surface-2);color:var(--text-2)"':' onclick="event.stopPropagation()"'}></div>${isReg?'':`<div class="bk-range-pop" id="cr_cat_pop" style="display:none">${catOptsHtml}</div>`}</div></div>
+  <div class="field" style="margin-bottom:12px"><span class="cr-mlabel">规则分类</span><div class="bk-range-wrap" id="cr_cat_wrap"><div class="bk-range-trigger rec-type-combo" onclick="bkSelOpen('cr_cat_pop',event)"><input name="cat" id="cr_cat_in" class="bk-trigger-input" placeholder="选择或输入分类" value="${esc(catVal)}" autocomplete="off" onclick="event.stopPropagation()"></div><div class="bk-range-pop" id="cr_cat_pop" style="display:none">${catOptsHtml}</div></div></div>
   <div class="field row" style="margin-bottom:0;align-items:flex-end;gap:10px">
     <div style="flex:none"><span class="cr-mlabel">图标</span><button type="button" id="cr_ic_trig" class="cr-ic-trig" onclick="crBoardToggle('cr_ic_board')" title="选择图标">${iconSvg(_crIcon,20)}<i class="cr-car">▾</i></button></div>
     <div style="flex:none"><span class="cr-mlabel">颜色</span><button type="button" id="cr_col_trig" class="cr-col-trig" onclick="crBoardToggle('cr_col_board')" title="选择颜色"><span class="cr-col-dot" id="cr_col_dot" style="background:${_crColor}"></span><i class="cr-car">▾</i></button></div>
@@ -3828,9 +3830,9 @@ function crCatPick(v){const i=document.querySelector('[data-form="addrule"] inpu
 /* r1473：分类改名弹层——内置三类改显示名（catNames），自定义分类改名=该分类下所有规则 cat 值一起改 */
 function openRenameCat(cat){
   openModal('修改分类名',`<form data-form="renamecat" data-cat="${esc(cat)}">
-  <div class="field" style="margin-bottom:4px"><span class="cr-mlabel">分类名称</span><input name="newname" maxlength="12" required value="${esc(catDisp(cat))}"></div>
-  <div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">取消</button><button type="submit" class="btn primary">确认</button></div></form>`);
-}
+  <div class="field" style="margin-bottom:0"><span class="cr-mlabel">分类名称</span><input name="newname" maxlength="12" required value="${esc(catDisp(cat))}" style="height:38px;border-radius:99px;box-sizing:border-box"></div>
+  <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:12px"><button type="button" class="btn" onclick="closeModal()" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center" aria-label="取消">${iconSvg('取消叉',22)}</button><button type="submit" class="btn primary" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center" aria-label="确认">${iconSvg('保存勾',22)}</button></div></form>`);
+} /* r1474：输入框圆角 99 + 取消/确认改图标圆键（与添加规则弹层同款）+ 与输入框间距 12 */
 /* r1473：新增分类启用开关——关闭=该分类下规则隐藏（学生页不出现、不参与记分），打开=恢复 */
 function catToggle(cat,on){S.catEnabled=S.catEnabled||{};if(on)delete S.catEnabled[cat];else S.catEnabled[cat]=false;save();toast(on?'已启用':'已停用');viewReload('students');}
 function crPickIcon(k){_crIcon=k;const t=document.getElementById('cr_ic_trig');if(t)t.innerHTML=iconSvg(k,20)+'<i class="cr-car">▾</i>';document.querySelectorAll('#cr_ic_board .cr-ig').forEach(b=>b.classList.toggle('sel',b.dataset.k===k));closeCrBoards();}
@@ -8139,15 +8141,22 @@ modal.addEventListener('submit',e=>{
     const points=parseInt(v('points'))||0;
     const catRaw=(v('cat')||'').trim();
     const editReg=f.dataset.editreg||'';const editCr=f.dataset.editcr||'';
-    if(editReg){ /* r1469：修改内置常规规则（名称/图标/颜色覆盖 + 积分写回 S.rules） */
+    if(editReg){ /* r1469：修改内置常规规则（名称/图标/颜色覆盖 + 积分写回 S.rules）；r1474：分类可选——移动到其他分类=转为该分类自定义规则（原内置项隐藏） */
       const d=REG_DEFS.find(x=>x.key===editReg);if(!d){toast('规则不存在');return;}
       if((S.customRules||[]).some(c=>c.type===type)){toast('该类型已存在');return;}
+      const newCat=catFromDisp(catRaw);
+      if(newCat&&newCat!=='常规'){
+        S.customRules=S.customRules||[];S.customRules.push({id:uid(),type,points,icon:crIconOf({icon:_crIcon}),color:crColorOf({color:_crColor}),cat:newCat});
+        S.regHidden=S.regHidden||{};S.regHidden[editReg]=true;
+        if(S.regOv)delete S.regOv[editReg];
+        save();closeModal();viewReload('students');toast('已移动到「'+(catDisp(newCat)||newCat)+'」');}
+      else{
       S.regOv=S.regOv||{};const ov=S.regOv[editReg]||{};
       if(type!==d.label)ov.label=type;else delete ov.label;
       if(CR_ICON_KEYS.includes(_crIcon)&&_crIcon!==d.icon)ov.icon=_crIcon;else delete ov.icon;
       if(_crColor&&/^#[0-9A-Fa-f]{6}$/.test(_crColor))ov.color=_crColor;else delete ov.color;
       if(Object.keys(ov).length)S.regOv[editReg]=ov;else delete S.regOv[editReg];
-      S.rules[editReg]=points;save();closeModal();viewReload('students');toast('已修改规则');}
+      S.rules[editReg]=points;save();closeModal();viewReload('students');toast('已修改规则');}}
     else if(editCr){ /* r1469：修改自定义规则（预填更新；分类可改=在两个区块间移动） */
       const c=customRuleById(editCr);if(!c){toast('规则不存在');return;}
       if((S.customRules||[]).some(x=>x.type===type&&x.id!==editCr)){toast('该类型已存在');return;}
@@ -8155,7 +8164,7 @@ modal.addEventListener('submit',e=>{
       save();closeModal();viewReload('students');toast('已修改规则');}
     else{const cat=catFromDisp(catRaw); /* r1472：显示名映射统一走 catFromDisp */
       if((S.customRules||[]).some(c=>c.type===type)){toast('该类型已存在');return;}
-      S.customRules=S.customRules||[];S.customRules.push({id:uid(),type,points,icon:crIconOf({icon:_crIcon}),color:crColorOf({color:_crColor}),cat});save();closeModal();viewReload('students');toast('已添加规则');}} /* r1467：写入所选图标+颜色（默认星星+蓝）；r1469 支持分类/修改 */
+      S.customRules=S.customRules||[];S.customRules.push({id:uid(),type,points,icon:crIconOf({icon:_crIcon}),color:crColorOf({color:_crColor}),cat});S._ruleLastCat=cat;save();closeModal();viewReload('students');toast('已添加规则');}} /* r1467：写入所选图标+颜色（默认星星+蓝）；r1469 支持分类/修改；r1474 记住上次分类 */
   else if(form==='renamecat'){ /* r1473：分类改名——内置三类改显示名；自定义分类改所有规则的 cat 值 */
     const cat=f.dataset.cat||'';const nn=(v('newname')||'').trim();
     if(!nn){toast('请填写分类名称');return;}
