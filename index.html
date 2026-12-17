@@ -1229,6 +1229,7 @@ form[data-form="rec"] .field.row input[type="text"]{width:100%;min-width:0}
   .rec-type-combo .bk-trigger-input,
   form[data-form="rec"] input[name="stu"],
   .ne-tags{font-size:16px!important;transform:scale(0.8125);transform-origin:left center} /* r117j：笔记标签输入框同款视觉 13 */
+  .rec-type-combo .bk-trigger-input{flex:0 0 123.08%;flex-grow:0} /* r1475：scale 视觉缩窄 19% → 布局盒 1/0.8125=123.08% 补偿，输入/点选区铺满整个选择框（视觉宽不变） */
   .rec-type-combo .bk-trigger-input::placeholder,.ne-tags::placeholder{font-size:16px!important}
   /* B. 有边框控件（块级、height 38px）：scale 缩盒 → 按 1.2308 补偿，视觉尺寸不变。
         origin 用 left top（视觉顶边与布局顶边对齐），再用 margin-bottom:-8.77px 回收「布局 46.77 / 视觉 38」多出的 8.77px
