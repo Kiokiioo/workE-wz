@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1476</title>
+<title>工作E · v20260902-r1477</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -4012,7 +4012,7 @@ function studentDetailBodyHtml(id){
   const html=`
     ${statCards}
     <div class="field row" style="gap:8px;align-items:center;margin:12px 0">
-      <div class="bk-range-wrap" id="dr_type_wrap" style="flex:none;width:120px">
+      <div class="bk-range-wrap" id="dr_type_wrap" style="flex:none;width:90px">
         <div class="bk-range-trigger rec-type-combo" style="height:36px;padding:0 28px 0 12px" onclick="bkSelOpen('dr_type_pop',event)">
           <span class="nt-ic" id="dr_nt_ic" style="display:none"></span>
           <input id="dr_type" class="bk-trigger-input" value="${esc(curDr)}" placeholder="选择或输入类型" oninput="S._stuDetail&&(S._stuDetail.drType=this.value);ntSync(this.value,'dr_nt_ic')" onclick="event.stopPropagation()">
@@ -7975,13 +7975,13 @@ function modalRec(){
   const defKind=S._recLastType||'';let defTypeLbl=defKind?recLabelOf(defKind):''; /* r1467：上次选的是自定义规则时，回显规则名并高亮对应选项 */
   let defCr=null;if(defKind&&!defTypeLbl)defCr=(S.customRules||[]).find(c=>c.type===defKind)||null;if(defCr)defTypeLbl=defKind;
   openModal('新增记录',`<form data-form="rec">
-  <div class="field row" style="margin-bottom:12px">
-    <div class="field" style="flex:1.3;margin-bottom:0"><input type="date" name="date" value="${todayISO()}"></div>
-    <div class="field" style="flex:1;margin-bottom:0">${selHtml('rec_modal_cls',clsName,bkOpts(classes.map(c=>({k:c.id,l:c.name,pick:'recModalClsPick'})),defCls))}<input type="hidden" name="cls" value="${esc(clsName)}"></div>
-    <div class="field" style="flex:1;margin-bottom:0"><span id="rec_modal_stu_slot">${recModalStuHtml(defCls)}</span></div></div>
-  <div class="field row" style="margin-bottom:12px">
-    <div style="flex:1;min-width:0"><div class="bk-range-wrap" id="rec_modal_type_wrap"><div class="bk-range-trigger rec-type-combo" onclick="bkSelOpen('rec_modal_type_pop',event)"><span class="nt-ic" id="rec_nt_ic" style="display:none"></span><input name="type" class="bk-trigger-input" placeholder="类型" value="${esc(defTypeLbl)}" autocomplete="off" onclick="event.stopPropagation()" oninput="ntSync(this.value,'rec_nt_ic')"></div><div class="bk-range-pop" id="rec_modal_type_pop" style="display:none">${bkOpts(recTypeItems(),defCr?'cr:'+defCr.id:defKind)}</div></div></div>
-    <div class="field" style="flex:1.1;min-width:0;margin-bottom:0"><input type="text" name="note" placeholder="内容 / 说明（可选）"></div></div>
+  <div class="field row" style="display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:12px">
+    <div class="field" style="margin-bottom:0"><input type="date" name="date" value="${todayISO()}"></div>
+    <div class="field" style="margin-bottom:0">${selHtml('rec_modal_cls',clsName,bkOpts(classes.map(c=>({k:c.id,l:c.name,pick:'recModalClsPick'})),defCls))}<input type="hidden" name="cls" value="${esc(clsName)}"></div>
+    <div class="field" style="margin-bottom:0"><span id="rec_modal_stu_slot">${recModalStuHtml(defCls)}</span></div></div>
+  <div class="field row" style="display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:12px">
+    <div style="min-width:0"><div class="bk-range-wrap" id="rec_modal_type_wrap"><div class="bk-range-trigger rec-type-combo" onclick="bkSelOpen('rec_modal_type_pop',event)"><span class="nt-ic" id="rec_nt_ic" style="display:none"></span><input name="type" class="bk-trigger-input" placeholder="类型" value="${esc(defTypeLbl)}" autocomplete="off" onclick="event.stopPropagation()" oninput="ntSync(this.value,'rec_nt_ic')"></div><div class="bk-range-pop" id="rec_modal_type_pop" style="display:none">${bkOpts(recTypeItems(),defCr?'cr:'+defCr.id:defKind)}</div></div></div>
+    <div class="field" style="grid-column:span 2;min-width:0;margin-bottom:0"><input type="text" name="note" placeholder="内容 / 说明（可选）"></div></div>
   <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:14px"><button type="button" class="btn" onclick="closeModal()" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center" aria-label="取消">${iconSvg('取消叉',22)}</button><button type="submit" class="btn primary" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center" aria-label="保存记录">${iconSvg('保存勾',22)}</button></div></form>`);}
 function recModalClsPick(v){const c=S.classes.find(x=>x.id===v);const wrap=document.getElementById('rec_modal_cls_wrap');if(wrap){const t=wrap.querySelector('.bk-trigger-text');if(t)t.textContent=c?c.name:'选择班级';}const hid=document.querySelector('[data-form="rec"] input[name="cls"]');if(hid)hid.value=c?c.name:'';const slot=document.getElementById('rec_modal_stu_slot');if(slot)slot.innerHTML=recModalStuHtml(v);const sh=document.querySelector('[data-form="rec"] input[name="stu"]');if(sh)sh.value='';closeAllBkPops();}
 function recModalStuPick(v){const s=stu(v);const inp=document.querySelector('[data-form="rec"] input[name="stu"]');if(inp)inp.value=s?s.name:'';closeAllBkPops();}
