@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1483</title>
+<title>工作E · v20260902-r1487</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1028,12 +1028,24 @@ html:has(.modal-back.show),html:has(.modal-back.show) body{overscroll-behavior:n
 /* 成绩管理-添加考试弹窗：学期/班级/科目/考试名称/考试时间 统一 高38 + 圆角99（textarea 除外） */
 form[data-form="exam-add"] .bk-range-trigger{height:38px;border-radius:99px}
 form[data-form="exam-add"] input:not([type=hidden]):not([type=checkbox]){height:38px;box-sizing:border-box;border-radius:99px;padding:0 14px}
+/* r1485：新增考试弹窗重排——学期/科目/班级 + 考试时间/考试名称 两行均分，间距12，标签↔框8 */
+form[data-form="exam-add"]>.field.row{display:grid;gap:12px;margin:0 0 12px}
+form[data-form="exam-add"]>.field.row:not(.examadd-row2){grid-template-columns:repeat(3,minmax(0,1fr))}
+form[data-form="exam-add"]>.field.row.examadd-row2{grid-template-columns:repeat(3,minmax(0,1fr))}
+form[data-form="exam-add"]>.field.row.examadd-row2>.field:last-child{grid-column:span 2}
+form[data-form="exam-add"]>.field.row>.field{display:flex;flex-direction:column;gap:8px;margin:0;min-width:0}
+form[data-form="exam-add"]>.field.row>.field label{font-size:13px;color:var(--text-2);margin:0!important;line-height:1.3}
 /* r116p：编辑成绩弹窗与添加同款——下拉 bk-range 弹层 + 五框 38高/99圆角 */
 form[data-form="exam-edit"] .bk-range-trigger{height:38px;border-radius:99px}
 form[data-form="exam-edit"] input:not([type=hidden]):not([type=checkbox]){height:38px;box-sizing:border-box;border-radius:99px;padding:0 14px}
 /* 教学进度-添加课程弹窗：课程名称/颜色/学期/班级/科目 统一 高38 + 圆角99 */
 form[data-form="course"] .bk-range-trigger{height:38px;border-radius:99px}
 form[data-form="course"] input:not([type=hidden]):not([type=checkbox]):not(.bk-trigger-input){height:38px;box-sizing:border-box;border-radius:99px;padding:0 14px}
+/* r1484：添加课程弹窗 描述标签回归——标签在上框在下，标签↔框8、行间距12（覆盖全局 .field label 的 5px 下边距） */
+form[data-form="course"] .crs-lbl{display:block;font-size:13px;color:var(--text-2);line-height:1.3;margin:0!important}
+form[data-form="course"] .field.row{margin-bottom:12px;gap:12px}
+form[data-form="course"] .field.row>.field{display:flex;flex-direction:column;gap:8px;margin-bottom:0;min-width:0}
+form[data-form="course"] .crs-name-field{display:flex;flex-direction:column;gap:8px;margin-bottom:0;min-width:0}
 /* 教学进度-添加课程：颜色弹层紧凑（覆盖全局 min-width:140） */
 #crsadd_color_pop{min-width:85px !important;max-width:85px;width:85px}
 /* 每周复盘-写本周复盘：周次/高光时刻 高38 + 圆角99 */
@@ -1050,8 +1062,22 @@ form[data-form="plan-add"] input[name="ptitle"]::placeholder{font-size:13px} /* 
 form[data-form="plan-add"] input:not([type=hidden]):not([type=checkbox]):not(.bk-trigger-input){height:38px;box-sizing:border-box;border-radius:99px;padding:0 14px}
 /* 导入成绩弹窗：bk-range 弹层 + 名称/学期/班级/科目 高 38 + 圆角 99（与教学任务安排-学期同款） */
 form[data-form="imp-grade"] .bk-range-trigger{height:38px;border-radius:99px}
+/* r1485：导入成绩弹窗重排——学期/班级/科目第一行、考试名称第二行；标签↔框8、框↔名称12、名称↔框8、输入框↔下载12、下载↔键12 */
+form[data-form="imp-grade"]>.field.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
+form[data-form="imp-grade"]>.field.row>.field{display:flex;flex-direction:column;gap:8px;margin:0;min-width:0}
+form[data-form="imp-grade"]>.field.row>.field label,form[data-form="imp-grade"] .impg-name label{font-size:13px;color:var(--text-2);margin:0!important;line-height:1.3}
+form[data-form="imp-grade"] .impg-name{display:flex;flex-direction:column;gap:8px;margin:12px 0 0!important}
+form[data-form="imp-grade"]>.sub{margin:12px 0 0!important}
+.modal-body:has(form[data-form="imp-grade"]) .modal-foot{margin-top:12px!important}
 form[data-form="imp-plan"] .bk-range-trigger,form[data-form="plan-new"] .bk-range-trigger{height:38px;border-radius:99px}
 :is(form[data-form="plan-new"],form[data-form="plan-add"]) input:not([type=hidden]):not([type=checkbox]):not(.bk-trigger-input){height:38px;box-sizing:border-box;border-radius:99px;padding:0 12px;font-size:13px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:inherit}
+/* r1486：添加教学进度重排——学段/年级/学册三列均分，科目+教学进度同排，添加键单独一行，标签↔框8 */
+form[data-form="plan-new"]>.pn-row1{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+form[data-form="plan-new"]>.pn-row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;align-items:end}
+form[data-form="plan-new"]>.pn-row1>.field,form[data-form="plan-new"]>.pn-row2>.field{display:flex;flex-direction:column;gap:8px;min-width:0;margin:0}
+form[data-form="plan-new"]>.pn-row1>.field label,form[data-form="plan-new"]>.pn-row2>.field label{font-size:13px;color:var(--text-2);line-height:1.3;margin:0!important}
+form[data-form="plan-new"]>.pn-row2 input[name="ptitle"]{width:100%}
+form[data-form="plan-new"]>.pn-foot{display:flex;justify-content:flex-end;margin-top:12px}
 :is(form[data-form="plan-new"],form[data-form="plan-add"]) input:not([type=hidden]):not([type=checkbox]):not(.bk-trigger-input):focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)} /* r1338：与 .bk-range-trigger:focus 同款 */
 /* r1260：编辑学生弹窗-班级 bk-range 弹层与「教学任务安排-学期」同款（38/99）；需关注胶囊沿用学生页 .stu-cap（高14） */
 form[data-form="stu"] .bk-range-trigger{height:38px;border-radius:99px}
@@ -1090,6 +1116,9 @@ form[data-form="imp-grade"] input[name="gname"]{font-size:13px!important;text-al
 form[data-form="exam-add"] input[type="date"]{font-size:13px;text-align:left}
 /* r116d：手机版弹窗第一行 班级/学生/日期 三列等分——flex 子项默认 min-width:auto 按内容固有宽度撑破弹窗右边距，统一允许收缩 + 文本省略 */
 form[data-form="rec"] .field.row>.field{min-width:0}
+/* r1486：新增记录描述标签——标签在上框在下，标签↔框8 */
+form[data-form="rec"] .field.row>.field,form[data-form="rec"] .field.row>div{display:flex;flex-direction:column;gap:8px;min-width:0;margin-bottom:0}
+form[data-form="rec"] .field.row label{display:block;font-size:13px;color:var(--text-2);line-height:1.3;margin:0!important}
 form[data-form="rec"] .field.row{gap:8px}
 #rec_modal_stu_slot{display:block;min-width:0}
 form[data-form="rec"] .field.row .bk-range-wrap{min-width:0;max-width:100%}
@@ -6014,12 +6043,11 @@ function gradeSubPick(v){
   save();viewReload('grades');
 }
 function modalExamAdd(){const sem=S._gradeSem||(curSem()?('sem:'+curSem().id):'');const cid=S._gradeClass||'';const subId=S._gradeSub||'';const subName=subj(subId)?subj(subId).name:'';const clsOpts=`<option value="${ALL_CLASS}">全部班级</option>`+S.classes.filter(c=>!c.archived).map(c=>`<option value="${c.id}" ${c.id===cid?'selected':''}>${esc(c.name)}</option>`).join('')+'<option value="__custom__">自定义班级…</option>';openModal('新增考试',`<form data-form="exam-add">
-    <div class="field row"><div class="field" style="flex:1">${selHtml('examadd_sem',examAddSemLabel(sem),bkOpts(examAddSemOpts(),sem))}<input type="hidden" name="gsem" value="${esc(sem)}"></div>
-      <div class="field" style="flex:1">${selHtml('examadd_cls',examAddClsLabel(cid),bkOpts(examAddClsOpts(),cid))}<input type="hidden" name="gcls" value="${esc(cid)}"></div>
-      <div class="field" style="flex:1"><div class="bk-range-wrap" id="examadd_subj_wrap"><div class="bk-range-trigger rec-type-combo" onclick="bkSelOpen('examadd_subj_pop',event)"><input name="gsubj" class="bk-trigger-input" value="${esc(subName)}" placeholder="选择或输入科目" onclick="event.stopPropagation()"></div><div class="bk-range-pop" id="examadd_subj_pop" style="display:none">${bkOpts(S.subjects.map(s=>({k:s.name,l:s.name,pick:'examAddSubjPick'})),subName)}</div></div></div></div>
+    <div class="field row"><div class="field"><label>学期</label>${selHtml('examadd_sem',examAddSemLabel(sem),bkOpts(examAddSemOpts(),sem))}<input type="hidden" name="gsem" value="${esc(sem)}"></div>
+      <div class="field"><label>科目</label><div class="bk-range-wrap" id="examadd_subj_wrap"><div class="bk-range-trigger rec-type-combo" onclick="bkSelOpen('examadd_subj_pop',event)"><input name="gsubj" class="bk-trigger-input" value="${esc(subName)}" placeholder="选择或输入科目" onclick="event.stopPropagation()"></div><div class="bk-range-pop" id="examadd_subj_pop" style="display:none">${bkOpts(S.subjects.map(s=>({k:s.name,l:s.name,pick:'examAddSubjPick'})),subName)}</div></div></div>
+      <div class="field"><label>班级</label>${selHtml('examadd_cls',examAddClsLabel(cid),bkOpts(examAddClsOpts(),cid))}<input type="hidden" name="gcls" value="${esc(cid)}"></div></div>
     <div class="field" id="examAddClsWrap" style="display:none">${field('新班级名称','<input name="className" placeholder="如 高三(2)班">')}</div>
-    ${field('考试名称','<input name="name" required placeholder="如 第三次月考">')}
-    ${field('考试时间','<input type="date" name="date" value="'+todayISO()+'">')}
+    <div class="field row examadd-row2"><div class="field"><label>考试时间</label><input type="date" name="date" value="${todayISO()}"></div><div class="field"><label>考试名称</label><input name="name" required placeholder="如 第三次月考"></div></div>
     ${field('成绩（每行 姓名,分数）','<textarea name="scores" placeholder="张明,88\\n李华,60\\n王芳,95"></textarea>')}
     <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:14px"><button type="button" class="btn" onclick="closeModal()" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center" aria-label="取消">${iconSvg('取消叉',22)}</button><button type="submit" class="btn primary" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center" aria-label="保存考试">${iconSvg('保存勾',22)}</button></div></form>`);}
 function examAddClsChange(v){const w=document.getElementById('examAddClsWrap');if(w)w.style.display=v==='__custom__'?'block':'none';}
@@ -7278,13 +7306,19 @@ function planMetaFields(formSel,stage,grade,vol){
 }
 function modalPlanNew(){
   const subj=planSubjectOpts();
-  const body=planMetaFields('plan-new',S._planNewStage,S._planNewGrade,S._planNewVol)
-    .replace('{{SUBJ}}',fld2('科目',comboHTML('plannew_subj','',subj,'选择或输入科目（可留空）')));
-  openModal('添加教学进度',`<form data-form="plan-new">${body}
-    <div style="display:flex;align-items:flex-end;gap:12px;margin-top:12px">
-      <div style="flex:1;min-width:0;overflow:hidden"><input name="ptitle" placeholder="输入教学进度…" required style="width:100%"></div>
-      <button type="submit" class="btn sm add-spin" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--primary);border:none;color:var(--primary-text)" aria-label="添加教学进度">${addIconSvg()}</button>
-    </div></form>`);
+  const st=S._planNewStage||'小学',gr=S._planNewGrade||PLAN_GRADES[st][0],vo=S._planNewVol||'上册';
+  const opt=(arr,val,pick)=>bkOpts(arr.map(k=>({k:k,l:k,pick:pick})),val);
+  const fld=(label,inner)=>`<div class="field"><label>${label}</label>${inner}</div>`;
+  openModal('添加教学进度',`<form data-form="plan-new">
+    <div class="field row pn-row1" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px">
+      ${fld('学段',selHtml('plan-new_stage',st,opt(PLAN_STAGES,st,'planNewStagePick'))+`<input type="hidden" name="pstage" value="${esc(st)}">`)}
+      ${fld('年级',selHtml('plan-new_grade',gr,opt(PLAN_GRADES[st],gr,'planNewGradePick'))+`<input type="hidden" name="pgrade" value="${esc(gr)}">`)}
+      ${fld('学册',selHtml('plan-new_vol',vo,opt(['上册','下册'],vo,'planNewVolPick'))+`<input type="hidden" name="pvol" value="${esc(vo)}">`)}</div>
+    <div class="field row pn-row2" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;align-items:end;margin-bottom:12px">
+      ${fld('科目',comboHTML('plannew_subj','',subj,'选择或输入科目（可留空）'))}
+      ${fld('教学进度',`<input name="ptitle" placeholder="输入教学进度…" required>`)}</div>
+    <div class="pn-foot"><button type="submit" class="btn sm add-spin" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--primary);border:none;color:var(--primary-text)" aria-label="添加教学进度">${addIconSvg()}</button></div>
+  </form>`);
   var mh=document.querySelector('.modal-head');if(mh)mh.style.paddingBottom='0';
 }
 function fld2(label,inner){return `<div class="field" style="flex:1;min-width:0;margin:0"><label>${label}</label>${inner}</div>`;}
@@ -7559,16 +7593,16 @@ function modalCourse(id,presetCls){const c=course(id)||{};const col=c.color||AV[
   const stageItems=['小学','初中','高中'].map(s=>({k:s,l:s,pick:'crsStagePick'}));
   const gradeItems=stV?clsStageGradeOpts(stV):crsGradeAllOpts();
   openModal(id?'编辑课程':'添加课程',`<form data-form="course" data-id="${id||''}">
-  <div class="field row" style="margin-bottom:8px">
-    <div class="field" style="flex:1;min-width:0;margin-bottom:0">${crsCombo('sem',semV,'选择或输入学期',semItems)}</div>
-    <div class="field" style="flex:1;min-width:0;margin-bottom:0">${crsCombo('stage',stV,'学段选择或输入',stageItems)}</div>
-    <div class="field" style="flex:1;min-width:0;margin-bottom:0" id="crsadd_grade_slot">${crsCombo('grade',gv,'年级选择或输入',gradeItems)}</div></div>
-  <div class="field row" style="margin-bottom:8px">
-    <div class="field" style="flex:1;min-width:0;margin-bottom:0">${crsCombo('subject',subV,'科目选择或输入',subjItems)}</div>
-    <div class="field" style="flex:1;min-width:0;margin-bottom:0">${crsCombo('cls',clsV,'班级选择或输入',clsItems)}</div>
-    <div class="field" style="flex:1;min-width:0;margin-bottom:0"><div class="bk-range-wrap" id="crsadd_color_wrap"><button type="button" class="bk-range-trigger" onclick="bkSelOpen('crsadd_color_pop',event)"><span class="bk-trigger-text" style="display:flex;align-items:center;gap:6px;min-width:0">${crsColorLabel(col)}</span></button><div class="bk-range-pop" id="crsadd_color_pop" style="display:none">${crsColorOpts(col)}</div></div><input type="hidden" name="color" value="${esc(col)}"></div></div>
+  <div class="field row" style="margin-bottom:12px">
+    <div class="field" style="flex:1;min-width:0;margin-bottom:0"><label class="crs-lbl">学期</label>${crsCombo('sem',semV,'选择或输入学期',semItems)}</div>
+    <div class="field" style="flex:1;min-width:0;margin-bottom:0"><label class="crs-lbl">学段</label>${crsCombo('stage',stV,'学段选择或输入',stageItems)}</div>
+    <div class="field" style="flex:1;min-width:0;margin-bottom:0"><label class="crs-lbl">年级</label><div id="crsadd_grade_slot">${crsCombo('grade',gv,'年级选择或输入',gradeItems)}</div></div></div>
+  <div class="field row" style="margin-bottom:12px">
+    <div class="field" style="flex:1;min-width:0;margin-bottom:0"><label class="crs-lbl">科目</label>${crsCombo('subject',subV,'科目选择或输入',subjItems)}</div>
+    <div class="field" style="flex:1;min-width:0;margin-bottom:0"><label class="crs-lbl">班级</label>${crsCombo('cls',clsV,'班级选择或输入',clsItems)}</div>
+    <div class="field" style="flex:1;min-width:0;margin-bottom:0"><label class="crs-lbl">颜色</label><div class="bk-range-wrap" id="crsadd_color_wrap"><button type="button" class="bk-range-trigger" onclick="bkSelOpen('crsadd_color_pop',event)"><span class="bk-trigger-text" style="display:flex;align-items:center;gap:6px;min-width:0">${crsColorLabel(col)}</span></button><div class="bk-range-pop" id="crsadd_color_pop" style="display:none">${crsColorOpts(col)}</div></div><input type="hidden" name="color" value="${esc(col)}"></div></div>
   <div style="display:flex;align-items:flex-end;gap:12px;margin-bottom:14px">
-    <div class="field" style="flex:1;min-width:0;overflow:hidden;margin-bottom:0"><input name="name" required value="${esc(c.name||'')}" placeholder="课程名称"></div>
+    <div class="field crs-name-field" style="flex:1;min-width:0;overflow:hidden;margin-bottom:0"><label class="crs-lbl">课程名称</label><input name="name" required value="${esc(c.name||'')}" placeholder="课程名称"></div>
     <button type="button" class="btn" onclick="closeModal()" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center" aria-label="取消">${iconSvg('取消叉',22)}</button>
     <button type="submit" class="btn primary" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center" aria-label="${id?'保存课程':'添加课程'}">${iconSvg('保存勾',22)}</button>
   </div></form>`);}
@@ -8013,12 +8047,12 @@ function modalRec(){
   let defCr=null;if(defKind&&!defTypeLbl)defCr=(S.customRules||[]).find(c=>c.type===defKind)||null;if(defCr)defTypeLbl=defKind;
   openModal('新增记录',`<form data-form="rec">
   <div class="field row" style="display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:12px">
-    <div class="field" style="margin-bottom:0"><input type="date" name="date" value="${todayISO()}"></div>
-    <div class="field" style="margin-bottom:0">${selHtml('rec_modal_cls',clsName,bkOpts(classes.map(c=>({k:c.id,l:c.name,pick:'recModalClsPick'})),defCls))}<input type="hidden" name="cls" value="${esc(clsName)}"></div>
-    <div class="field" style="margin-bottom:0"><span id="rec_modal_stu_slot">${recModalStuHtml(defCls)}</span></div></div>
+    <div class="field" style="margin-bottom:0"><label>时间</label><input type="date" name="date" value="${todayISO()}"></div>
+    <div class="field" style="margin-bottom:0"><label>班级</label>${selHtml('rec_modal_cls',clsName,bkOpts(classes.map(c=>({k:c.id,l:c.name,pick:'recModalClsPick'})),defCls))}<input type="hidden" name="cls" value="${esc(clsName)}"></div>
+    <div class="field" style="margin-bottom:0"><label>学生</label><span id="rec_modal_stu_slot">${recModalStuHtml(defCls)}</span></div></div>
   <div class="field row" style="display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:12px">
-    <div style="min-width:0"><div class="bk-range-wrap" id="rec_modal_type_wrap"><div class="bk-range-trigger rec-type-combo" onclick="bkSelOpen('rec_modal_type_pop',event)"><span class="nt-ic" id="rec_nt_ic" style="display:none"></span><input name="type" class="bk-trigger-input" placeholder="类型" value="${esc(defTypeLbl)}" autocomplete="off" onclick="event.stopPropagation()" oninput="ntSync(this.value,'rec_nt_ic')"></div><div class="bk-range-pop" id="rec_modal_type_pop" style="display:none">${bkOpts(recTypeItems(),defCr?'cr:'+defCr.id:defKind)}</div></div></div>
-    <div class="field" style="grid-column:span 2;min-width:0;margin-bottom:0"><input type="text" name="note" placeholder="内容 / 说明（可选）"></div></div>
+    <div style="min-width:0"><label>记录</label><div class="bk-range-wrap" id="rec_modal_type_wrap"><div class="bk-range-trigger rec-type-combo" onclick="bkSelOpen('rec_modal_type_pop',event)"><span class="nt-ic" id="rec_nt_ic" style="display:none"></span><input name="type" class="bk-trigger-input" placeholder="类型" value="${esc(defTypeLbl)}" autocomplete="off" onclick="event.stopPropagation()" oninput="ntSync(this.value,'rec_nt_ic')"></div><div class="bk-range-pop" id="rec_modal_type_pop" style="display:none">${bkOpts(recTypeItems(),defCr?'cr:'+defCr.id:defKind)}</div></div></div>
+    <div class="field" style="grid-column:span 2;min-width:0;margin-bottom:0"><label>内容</label><input type="text" name="note" placeholder="内容 / 说明（可选）"></div></div>
   <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:14px"><button type="button" class="btn" onclick="closeModal()" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center" aria-label="取消">${iconSvg('取消叉',22)}</button><button type="submit" class="btn primary" style="flex:none;width:38px;height:38px;border-radius:99px;padding:0;display:inline-flex;align-items:center;justify-content:center" aria-label="保存记录">${iconSvg('保存勾',22)}</button></div></form>`);}
 function recModalClsPick(v){const c=S.classes.find(x=>x.id===v);const wrap=document.getElementById('rec_modal_cls_wrap');if(wrap){const t=wrap.querySelector('.bk-trigger-text');if(t)t.textContent=c?c.name:'选择班级';}const hid=document.querySelector('[data-form="rec"] input[name="cls"]');if(hid)hid.value=c?c.name:'';const slot=document.getElementById('rec_modal_stu_slot');if(slot)slot.innerHTML=recModalStuHtml(v);const sh=document.querySelector('[data-form="rec"] input[name="stu"]');if(sh)sh.value='';closeAllBkPops();}
 function recModalStuPick(v){const s=stu(v);const inp=document.querySelector('[data-form="rec"] input[name="stu"]');if(inp)inp.value=s?s.name:'';closeAllBkPops();}
@@ -10142,19 +10176,19 @@ function modalImportGrade(presetSub){
   const subId=presetSub||S._gradeSub||S._gradeSubCol||'';
   const subName=subj(subId)?subj(subId).name:'';
   const subjectNames=planSubjectOpts();
-  const defaultExamName=S._gradeEvent||'';
+  const defaultExamName=(()=>{const ev=S._gradeEvent&&gradeEventById(S._gradeEvent);return ev?evTitle(ev):'';})(); /* r1485：取考试名，不再把复合 id（含 U+241F）当名称填入 */
   /* bk-range 弹层：学期 / 班级 / 科目 与教学任务安排-学期同款 */
   const semTrigger=selHtml('imp_sem',impSemLabel(sem),bkOpts(impSemOpts(),sem));
   const clsTrigger=selHtml('imp_cls',impClsLabel(cid),bkOpts(impClsOpts(),cid));
   /* 科目 已是 comboHTML（自带 bk-range-wrap.rec-type-combo） */
   openModal('导入成绩',`<form data-form="imp-grade">
-    <div class="field"><label>名称</label><input name="gname" value="${esc(defaultExamName)}" placeholder="输入考试名称"></div>
     <div class="field row">
-      <div class="field" style="flex:1"><label>学期</label>${semTrigger}<input type="hidden" name="gsem" value="${esc(sem)}"></div>
-      <div class="field" style="flex:1"><label>班级</label>${clsTrigger}<input type="hidden" name="gcls" value="${esc(cid)}"></div>
-      <div class="field" style="flex:1"><label>科目</label>${comboHTML('gsubj',subName,subjectNames,'选择或输入科目')}</div></div>
+      <div class="field"><label>学期</label>${semTrigger}<input type="hidden" name="gsem" value="${esc(sem)}"></div>
+      <div class="field"><label>班级</label>${clsTrigger}<input type="hidden" name="gcls" value="${esc(cid)}"></div>
+      <div class="field"><label>科目</label>${comboHTML('gsubj',subName,subjectNames,'选择或输入科目')}</div></div>
+    <div class="field impg-name"><label>考试名称</label><input name="gname" value="${esc(defaultExamName)}" placeholder="输入考试名称"></div>
     <div class="sub" style="margin-top:0"><a href="javascript:;" data-action="dl-grade-tpl-wide" style="color:var(--primary);font-weight:600">下载旧模版</a>　<a href="javascript:;" data-action="dl-grade-tpl" style="color:var(--primary);font-weight:600">下载模版</a></div>
-    <div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">取消</button><button type="submit" class="btn primary">确定</button></div>
+    <div class="modal-foot"><button type="button" class="btn" onclick="closeModal()" title="取消" aria-label="取消" style="width:38px;height:38px;border-radius:99px;border:1px solid var(--border);background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#444441;flex:none">${iconSvg('取消叉',20)}</button><button type="submit" class="btn primary" title="确定" aria-label="确定" style="width:38px;height:38px;border-radius:99px;border:none;background:var(--primary);color:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none">${iconSvg('保存勾',22)}</button></div>
   </form>`);
 }
 /* 导入成绩弹窗：学期 / 班级 选项 + Pick（与教学任务安排-学期同款） */
