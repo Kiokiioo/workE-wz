@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1478</title>
+<title>工作E · v20260902-r1481</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -475,7 +475,9 @@ th{color:var(--text-2);font-weight:600;font-size:13px}
 .score-fixed col.c-cls{width:52px} /* r1388：65→52（11px 内容收紧） */
 .score-fixed col.c-name{width:50px} /* r1389：60→50（最小宽，长名仍随内容撑宽） */
 .score-fixed col.c-sub{width:64px}
-.score-fixed col.c-rk{width:32px}
+.score-fixed col.c-rk{width:32px} /* r1480：显示「班名次/校名次」如 1/11，单行 */
+.rk-pair{white-space:nowrap;letter-spacing:.2px}
+.rk-pair i{font-style:normal;color:var(--text-2);margin:0 1px}
 .score-fixed col.c-total{width:80px}
 .score-fixed col.c-trk{width:40px} /* r1388：60→40（用户拍板） */
 /* r1388：学生列固定首列（左对齐、sticky 白底）；班级内容 11px（居中由 score-center 继承）；排名/进退内容 11px */
@@ -540,13 +542,14 @@ tbody tr:hover{background:var(--surface-2)}
   .rec-table col.rec-c3,.rec-table th.rec-c3,.rec-table td.rec-c3{width:auto} /* r1317：桌面 180px 不落到手机 */
   .rec-table col.rec-c4{width:60px} /* r1468：70→60 */
   .rec-table col.rec-c5{width:55px} /* r1468：60→55 */
-  .rec-table col.rec-c6{width:32px}
+  .rec-table col.rec-c6{width:36px} /* r1481：32→36，删除键 26px + 左右 padding 8px 不再溢出单元格（溢出会在表格右缘渲染出一根灰竖条） */
   .rec-table th.rec-c1,.rec-table td.rec-c1{width:65px;font-weight:600;line-height:1.15;white-space:normal;word-break:break-all;text-align:center}
   .rec-table td.rec-c1{font-size:15px}
   .rec-table th.rec-c2,.rec-table td.rec-c2{width:50px;font-size:11px} /* r1468：65/13→50/11 */
   .rec-table th.rec-c4,.rec-table td.rec-c4{width:60px;font-size:11px} /* r1468：70/13→60/11 */
+  .rec-table th.rec-c2,.rec-table th.rec-c4{font-size:13px} /* r1479：班级/时间表头字号对齐「学生」13px（正文 td 仍 11px） */
   .rec-table th.rec-c5,.rec-table td.rec-c5{width:55px;font-weight:600;white-space:normal;font-size:13px} /* r1468：60/14→55/13 */
-  .rec-table th.rec-c6,.rec-table td.rec-c6{width:32px;text-align:center}
+  .rec-table th.rec-c6,.rec-table td.rec-c6{width:36px;text-align:center}
   .rec-table td.rec-c4{text-align:right} /* r1468：字号移到上面统一设（13→11px） */
   .rec-table td.rec-c5{text-align:center}
   .rec-table th:not(.rec-c1):not(.rec-c5):not(.rec-c6),.rec-table td:not(.rec-c1):not(.rec-c5):not(.rec-c6){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -630,7 +633,8 @@ tbody tr:hover{background:var(--surface-2)}
   }
 }
 /* 删除键：红色 ✕ 图标（无背景/无边框）—— 全平台（网页/平板/手机）通用 */
-.rec-del{border:0;background:transparent;color:var(--danger);font-size:16px;line-height:1;cursor:pointer;padding:5px;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+.rec-del{border:0;background:transparent;color:var(--danger);font-size:16px;line-height:1;cursor:pointer;padding:5px;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;outline:0} /* r1481：复位原生 button 外观——移动端原生残留会在叉右侧画出一个灰点 */
+.rec-del svg{width:14px;height:14px;display:block}
 .rec-del:hover{background:var(--danger-soft,#fbeaea)}
 .rec-del:focus-visible{outline:2px solid var(--danger);outline-offset:1px}
 /* 手机端（≤640px）：课表表格隐藏，改为「课时卡片」网格（一排三列） */
@@ -3439,7 +3443,7 @@ function buildRecTable(){
   <tr><td class="rec-c1"><span class="s-name" data-action="stu-detail" data-id="${r.studentId}">${esc(s.name)}</span></td><td class="rec-c2">${esc(classNameOf(s.classId))}</td><td class="rec-c3">${esc(r.type)}${r.examName?`<div style="font-size:11px;color:var(--text-2);margin-top:0">${esc(r.examName)}</div>`:''}</td>
   <td class="rec-c5" style="color:${r.delta>=0?'var(--ok)':'var(--danger)'}">${r.delta>0?'+':''}${r.delta} 分</td>
   <td class="rec-c4">${esc(r.date.slice(2))}</td>
-  <td>${r.src==='ep'||r.src==='ans'?'':`<button class="rec-del" data-action="${r.src==='viol'?'del-viol':'del-hw'}" data-id="${r.id}" aria-label="删除" title="删除">✕</button>`}</td></tr>`;}).join(''):
+  <td>${r.src==='ep'||r.src==='ans'?'':`<button class="rec-del" data-action="${r.src==='viol'?'del-viol':'del-hw'}" data-id="${r.id}" aria-label="删除" title="删除">${iconSvg('x',14)}</button>`}</td></tr>`;}).join(''):
   `<tr><td colspan="6">${emptyState('🗒','暂无记录')}</td></tr>`;
   return `<div class="card rec-card" style="padding:0;overflow:hidden"><table class="rec-table"><colgroup><col class="rec-c1"><col class="rec-c2"><col class="rec-c3"><col class="rec-c5"><col class="rec-c4"><col class="rec-c6"></colgroup><thead><tr><th class="rec-c1">学生</th><th class="rec-c2">班级</th><th class="rec-c3">类型</th><th class="rec-c5">积分</th><th class="rec-c4">时间</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
@@ -4568,12 +4572,12 @@ function gradeScoreHtml(ev){
   });
   const totalRank={};list.slice().sort((a,b)=>tot[b]-tot[a]).forEach((n,i)=>totalRank[n]=i+1);
   const subTh=subs.map(sid=>{const s=subj(sid);const act=st.key===sid;const ar=act?(st.dir==='asc'?' ▲':' ▼'):'';return `<th class="c-sub" data-action="grade-score-sort" data-k="${sid}" onpointerdown="lpStart(event,'${sid}')" onpointerup="lpCancel()" onpointerleave="lpCancel()" style="cursor:pointer;user-select:none${act?';color:var(--primary);font-weight:700':''}">${esc(s?s.name:'?')}${ar}</th><th class="c-rk" style="color:var(--text-2);font-weight:400;font-size:12px">排名</th>`;}).join('');
-  const cols=`<colgroup><col class="c-name" style="width:50px"><col class="c-cls">${subs.map(()=>'<col class="c-sub" style="width:50px"><col class="c-rk" style="width:30px">').join('')}<col class="c-total" style="width:50px"><col class="c-trk" style="width:30px"></colgroup>`; /* r1388：学生首列+班级第二列 */
+  const cols=`<colgroup><col class="c-name" style="width:50px"><col class="c-cls">${subs.map(()=>'<col class="c-sub" style="width:50px"><col class="c-rk" style="width:32px">').join('')}<col class="c-total" style="width:50px"><col class="c-trk" style="width:30px"></colgroup>`; /* r1388：学生首列+班级第二列 */
   const header=`<tr><th class="c-name" data-action="grade-score-sort" data-k="name" style="cursor:pointer${st.key==='name'?';color:var(--primary);font-weight:700':''}">学生${st.key==='name'?(st.dir==='asc'?' ▲':' ▼'):''}</th>
     <th class="c-cls" data-action="grade-score-sort" data-k="cls" style="cursor:pointer${st.key==='cls'?';color:var(--primary);font-weight:700':''}">班级${st.key==='cls'?(st.dir==='asc'?' ▲':' ▼'):''}</th>
     ${subTh}
     <th class="c-total" data-action="grade-score-sort" data-k="total" style="cursor:pointer${st.key==='total'?';color:var(--primary);font-weight:700':''}">总分${st.key==='total'?(st.dir==='asc'?' ▲':' ▼'):''}</th><th class="c-trk" style="color:var(--text-2);font-weight:400;font-size:12px">排名</th></tr>`;
-  const rows=list.map(n=>{const cid0=stuByName(n)?stuByName(n).classId:'';const lpSid=subs[0]||'';const lpEv=`onpointerdown="lpSubjStuStart('${esc(n)}',event,'${esc(lpSid)}')" onpointerup="lpSubjStuCancel()" onpointerleave="lpSubjStuCancel()"`;const lpAttrs=lpEv+` style="cursor:pointer"`;const subCells=subs.map((sid,i)=>{const o=subExams[i];const e=pickSubExam(o,n);let sc=e?e.scores[n]:null;const pe=(prevPickByStu[n]||{})[sid];const ps=pe?pe.scores[n]:null;let ar='';if(ps!=null&&sc!=null){const d=sc-ps;const dim=Math.abs(d)<=5?'opacity:.4':'';if(d>0)ar='<span style="color:var(--ok);font-size:10px;margin-left:2px;'+dim+'">▲</span>';else if(d<0)ar='<span style="color:var(--danger);font-size:10px;margin-left:2px;'+dim+'">▼</span>';}if(sc!=null){const _ca=(belowAvgOn()&&e)?examClassAvgOf(e,cid0):null;const _num=(_ca!=null&&sc<_ca)?'<span style="color:var(--warn)">'+sc+'</span>':''+sc;sc='<b>'+_num+'</b>'+ar;}if(sc==null)return `<td>—</td><td class="c-rk">—</td>`;/* r1205：单科排名按学生自己班级那条 exam 算（原 o.rk 只取 all[0] 一个班的考试，其余班恒 —） */const rkMap=examClassRank(e);const rk=rkMap?rkMap[n]:null;return `<td class="c-sub" ${lpAttrs}>${sc}</td><td class="c-rk" style="color:var(--text-2)">${rk!=null?rk:'—'}</td>`;}).join('');return `<tr data-name="${esc(n)}"><td class="c-name" style="font-weight:700" ${lpAttrs}>${esc(n)}</td><td class="c-cls">${esc(classNameOf(cid0))}</td>${subCells}<td class="c-total" style="font-weight:700;cursor:pointer" ${lpEv}>${tot[n]}</td><td class="c-trk">${totalRank[n]!=null?totalRank[n]:'—'}</td></tr>`;}).join('');
+  const rows=list.map(n=>{const cid0=stuByName(n)?stuByName(n).classId:'';const lpSid=subs[0]||'';const lpEv=`onpointerdown="lpSubjStuStart('${esc(n)}',event,'${esc(lpSid)}')" onpointerup="lpSubjStuCancel()" onpointerleave="lpSubjStuCancel()"`;const lpAttrs=lpEv+` style="cursor:pointer"`;const subCells=subs.map((sid,i)=>{const o=subExams[i];const e=pickSubExam(o,n);let sc=e?e.scores[n]:null;const pe=(prevPickByStu[n]||{})[sid];const ps=pe?pe.scores[n]:null;let ar='';if(ps!=null&&sc!=null){const d=sc-ps;const dim=Math.abs(d)<=5?'opacity:.4':'';if(d>0)ar='<span style="color:var(--ok);font-size:10px;margin-left:2px;'+dim+'">▲</span>';else if(d<0)ar='<span style="color:var(--danger);font-size:10px;margin-left:2px;'+dim+'">▼</span>';}if(sc!=null){const _ca=(belowAvgOn()&&e)?examClassAvgOf(e,cid0):null;const _num=(_ca!=null&&sc<_ca)?'<span style="color:var(--warn)">'+sc+'</span>':''+sc;sc='<b>'+_num+'</b>'+ar;}if(sc==null)return `<td>—</td><td class="c-rk">—</td>`;/* r1205：单科排名按学生自己班级那条 exam 算（原 o.rk 只取 all[0] 一个班的考试，其余班恒 —） */const rkMap=examClassRank(e);const rk=rkMap?rkMap[n]:null;return `<td class="c-sub" ${lpAttrs}>${sc}</td><td class="c-rk" style="color:var(--text-2)">${rkCellHtml(e,n,rk)}</td>`; /* r1479：班/校排名 */}).join('');return `<tr data-name="${esc(n)}"><td class="c-name" style="font-weight:700" ${lpAttrs}>${esc(n)}</td><td class="c-cls">${esc(classNameOf(cid0))}</td>${subCells}<td class="c-total" style="font-weight:700;cursor:pointer" ${lpEv}>${tot[n]}</td><td class="c-trk">${totalRank[n]!=null?totalRank[n]:'—'}</td></tr>`;}).join('');
   const hint='';
   /* r86：长按绑定「姓名 / 分数 / 总分」三处；整行 <tr> 不绑（防左右滑误触）。
      班级/单科排名/总排名 格保持无长按。 */
@@ -4690,7 +4694,7 @@ function gradeSubjectHtml(ev){
       const d=prev!=null?sc-prev:0;
       const rkMap=examClassRank(e);
       const rk=rkMap?rkMap[n]:null;
-      const _ca=belowAvgOn()?examClassAvgOf(e,cid0):null;const _scHtml=(_ca!=null&&sc<_ca)?'<span style="color:var(--warn)">'+sc+'</span>':sc;return `<td ${lpAttrs}><b>${_scHtml}</b></td><td class="c-jb" style="color:${d>0?'var(--ok)':d<0?'var(--danger)':'var(--text-2)'}">${d>0?'▲+'+d:d<0?'▼'+d:'—'}</td><td class="c-rk">${rk!=null?rk:'—'}</td>`; /* r1389：行单元格补类，11px 生效 */
+      const _ca=belowAvgOn()?examClassAvgOf(e,cid0):null;const _scHtml=(_ca!=null&&sc<_ca)?'<span style="color:var(--warn)">'+sc+'</span>':sc;return `<td ${lpAttrs}><b>${_scHtml}</b></td><td class="c-jb" style="color:${d>0?'var(--ok)':d<0?'var(--danger)':'var(--text-2)'}">${d>0?'▲+'+d:d<0?'▼'+d:'—'}</td><td class="c-rk">${rkCellHtml(e,n,rk)}</td>`; /* r1389：行单元格补类，11px 生效；r1479：班/校排名 */
     }).join('');
     return `<tr data-name="${esc(n)}"><td class="c-name" style="font-weight:700" ${lpAttrs}>${esc(n)}</td><td class="c-cls" style="color:var(--text-2)">${esc(classNameOf(cid0))}</td>${cells}<td style="font-weight:700;cursor:pointer" ${lpEv}>${avgMap[n]!=null?avgMap[n].toFixed(1):'—'}</td><td class="c-ark">${avgRank[n]!=null?avgRank[n]:'—'}</td></tr>`;
   }).join('');
@@ -6014,6 +6018,19 @@ function examAddClsOpts(){return [{k:ALL_CLASS,l:'全部班级',pick:'examAddCls
 function examAddClsPick(v){const f=document.querySelector('form[data-form="exam-add"]');const hid=f&&f.querySelector('input[name="gcls"]');if(hid)hid.value=v;const w=document.getElementById('examadd_cls_wrap');const t=w&&w.querySelector('.bk-trigger-text');if(t)t.textContent=examAddClsLabel(v);const cw=document.getElementById('examAddClsWrap');if(cw)cw.style.display=v==='__custom__'?'block':'none';closeAllBkPops();}
 function examAddSubjOpts(){return S.subjects.map(s=>({k:s.name,l:s.name,pick:'examAddSubjPick'}));}
 function examAddSubjPick(v){const f=document.querySelector('form[data-form="exam-add"]');const inp=f&&f.querySelector('input[name="gsubj"]');if(inp)inp.value=v;const p=document.getElementById('examadd_subj_pop');if(p)p.querySelectorAll('.bk-range-opt').forEach(o=>{const on=o.dataset.v===v;o.style.background=on?'var(--primary-soft)':'';o.style.color=on?'var(--primary)':'';o.style.fontWeight=on?'600':'';});closeAllBkPops();}
+/* r1479：名次显示——优先用导入的「班排名/校排名」（名次/人数）；没有则回退按成绩高低的名次 */
+function examRankOf(e,name){const r=(e&&e.ranks&&e.ranks[name])||null;return r||{};}
+function examClassCount(e,cid){if(!e||!e.scores)return 0;let n=0;Object.keys(e.scores).forEach(nm=>{const st=stuByName(nm);if(st&&st.classId===cid)n++;});return n;}
+function rkCellHtml(e,name,fb){
+  /* r1480/r1481：格式 = 班名次/校名次（如 1/11）。
+     有班名次用导入值；只有校名次时，班名次按成绩高低算（fb=班内名次）；只有班名次就只显示班名次；都没有按成绩高低显示单名次。 */
+  const r=examRankOf(e,name);
+  const fbR=(fb!=null)?fb:null;
+  const pair=(b,s)=>'<span class="rk-pair">'+b+'<i>/</i>'+s+'</span>';
+  if(r.b!=null&&r.s!=null)return pair(r.b,r.s);
+  if(r.s!=null)return pair(fbR!=null?fbR:'—',r.s);   /* r1481：只有校排名 → 班名次按成绩高低补齐 */
+  if(r.b!=null)return '<span class="rk-pair">'+r.b+'</span>';
+  return (fbR!=null)?String(fbR):'—';}
 function examClassRank(e){const g={};const byClass={};Object.keys(e.scores).forEach(n=>{const s=S.students.find(x=>x.name===n);const cid=s?s.classId:'';const arr=byClass[cid]=byClass[cid]||[];arr.push(n);});
   for(const cid in byClass){byClass[cid].sort((a,b)=>e.scores[b]-e.scores[a]);byClass[cid].forEach((n,i)=>g[n]=i+1);}return g;}
 function stuByName(n){return S.students.find(s=>s.name===n);}
@@ -9953,7 +9970,13 @@ function findUnifiedColumns(h){
   const subjIdx=h.findIndex(x=>/^(科目|学科|课程|subject|course)$/i.test(n(x)));
   const examIdx=h.findIndex(x=>/^(考试名|考试名称|考试|测验名|测验|exam|test)$/i.test(n(x)));
   const dateIdx=h.findIndex(x=>/^(考试时间|考试日期|日期|时间|date)$/i.test(n(x)));
-  return {nameIdx,scoreIdx,clsIdx,semIdx,subjIdx,examIdx,dateIdx};}
+  const rkIdx=h.findIndex(x=>/^(班排名|班级排名|班内排名|班级名次|班名次|classrank|rankclass)$/i.test(n(x))); /* r1479：班排名列 */
+  const crkIdx=h.findIndex(x=>/^(校排名|学校排名|全校排名|年级排名|校名次|schoolrank|rankschool)$/i.test(n(x))); /* r1479：校排名列 */
+  return {nameIdx,scoreIdx,clsIdx,semIdx,subjIdx,examIdx,dateIdx,rkIdx,crkIdx};}
+/* r1479：名次单元格解析——「3」→「名次3」；「3/11」→「名次3/人数11」；空/非数字→null */
+function parseRankCell(v){const s=String(v==null?'':v).replace(/["'\u201C\u201D]/g,'').trim();if(!s)return null;
+  const m=s.match(/^(\d+)\s*[\/\uff0f]\s*(\d+)$/);if(m)return {r:+m[1],n:+m[2]};
+  const one=parseFloat(s);if(!isNaN(one))return {r:one};return null;}
 function gradeRecordsFromRows(allRows,subId,meta,autoCreate){
   const res={exams:[],total:0,skipped:0,unmatched:0,createdClasses:[],createdSubjects:[]};
   const src=(allRows||[]).filter(r=>r&&r.length);
@@ -9966,6 +9989,7 @@ function gradeRecordsFromRows(allRows,subId,meta,autoCreate){
   const uc=findUnifiedColumns(h);
   const nameIdx=fc.nameIdx,scoreIdx=fc.scoreIdx,clsIdx=fc.clsIdx;
   const semIdx=uc.semIdx,subjIdx=uc.subjIdx,examIdx=uc.examIdx,dateIdx=uc.dateIdx;
+  const rkIdx=uc.rkIdx,crkIdx=uc.crkIdx; /* r1479：班排名/校排名列 */
   const defName=meta.name||'',defSem=meta.sem||'';
   const defCls=(meta.classId&&meta.classId!==ALL_CLASS)?meta.classId:'';
   const isAuto=!meta.classId||meta.classId===ALL_CLASS;
@@ -9992,8 +10016,16 @@ function gradeRecordsFromRows(allRows,subId,meta,autoCreate){
     if(semIdx>=0){const s=gradeSemOfText(String(r[semIdx]||'').trim());if(s)sem=s;}
     const date=(dateIdx>=0)?(normDateStr(String(r[dateIdx]||''))||defDate):defDate;
     const key=sem+'|'+cid+'|'+ename+'|'+sub+'|'+date;
-    if(!map[key])map[key]={subjectId:sub,name:ename,date:date,scores:{},classId:cid,sem:sem};
-    map[key].scores[nm]=sc;res.total++;
+    if(!map[key])map[key]={subjectId:sub,name:ename,date:date,scores:{},classId:cid,sem:sem,ranks:{}};
+    map[key].scores[nm]=sc;
+    const bk=(rkIdx>=0)?parseRankCell(r[rkIdx]):null; /* r1479：班排名 */
+    const sk=(crkIdx>=0)?parseRankCell(r[crkIdx]):null; /* r1479：校排名 */
+    let bR=(bk&&bk.r!=null)?bk.r:null,bN=(bk&&bk.n!=null)?bk.n:null,sR=(sk&&sk.r!=null)?sk.r:null,sN=(sk&&sk.n!=null)?sk.n:null;
+    /* r1480：只给一列且写成「a/b」时 → a=班名次、b=校名次 */
+    if(bR==null&&sR!=null&&sN!=null){bR=sR;bN=sN;sR=sN;sN=null;}
+    if(sR==null&&bR!=null&&bN!=null){sR=bN;sN=null;bN=null;}
+    if(bR!=null||sR!=null)map[key].ranks[nm]={b:bR,bn:bN,s:sR,sn:sN};
+    res.total++;
   });
   Object.keys(map).forEach(k=>{if(Object.keys(map[k].scores).length)res.exams.push(map[k]);});
   return res;}
@@ -10126,12 +10158,13 @@ function downloadGradeTemplate(){
   const c1=demo.length>=1?demo[0].name:'高一(3)班';
   const c2=demo.length>=2?demo[1].name:'高二(1)班';
   const rows=[
-    ['学期','班级','考试名','科目','考试时间','姓名','分数'],
-    [semName,c1,'第一次月考','数学','2026-03-15','张三',85],
-    [semName,c1,'第一次月考','数学','2026-03-15','李四',92],
-    [semName,c2,'第一次月考','数学','2026-03-15','王五',78],
-    [semName,c1,'期中考试','数学','2026-04-20','张三',90],
-    [semName,c2,'期中考试','数学','2026-04-20','王五',88]
+    /* r1479：列顺序 学期-考试名-科目-考试时间-班级-姓名-分数-班排名-校排名；排名可写「1」或「1/11」 */
+    ['学期','考试名','科目','考试时间','班级','姓名','分数','班排名','校排名'],
+    [semName,'第一次月考','数学','2026-03-15',c1,'张三',85,1,3],
+    [semName,'第一次月考','数学','2026-03-15',c1,'李四',92,2,1],
+    [semName,'第一次月考','数学','2026-03-15',c2,'王五',78,5,12],
+    [semName,'期中考试','数学','2026-04-20',c1,'张三',90,1,2],
+    [semName,'期中考试','数学','2026-04-20',c2,'王五',88,4,9]
   ];
   doExport('成绩导入模板',[{name:'成绩',rows:rows}],toCsv(rows));}
 /* r71：「单班多次考试」宽表模板——一列一场考试，带 科目 / 学期 / 日期 元信息行 */
@@ -10176,7 +10209,7 @@ function importGrade(subId,meta){const sj=subj(subId);if(sj)sj.pending=false;
         if(uc.semIdx>=0||uc.subjIdx>=0||uc.examIdx>=0||uc.dateIdx>=0){
           const r=gradeRecordsFromRows(flat,subId,meta,meta.autoCreate!==false);
           if(!r.exams.length){toast('未识别到有效的 姓名,分数 数据；请确保文件含「姓名」与「分数」两列');return;}
-          r.exams.forEach(e=>{S.exams.push({id:uid(),subjectId:e.subjectId,name:e.name,date:e.date,scores:e.scores,classId:e.classId,sem:e.sem});});
+          r.exams.forEach(e=>{S.exams.push({id:uid(),subjectId:e.subjectId,name:e.name,date:e.date,scores:e.scores,classId:e.classId,sem:e.sem,ranks:(e.ranks&&Object.keys(e.ranks).length)?e.ranks:null});}); /* r1479：带班/校排名 */
           recomputeExamPoints();save();viewReload('grades');
           const clsCovered=[...new Set(r.exams.map(e=>e.classId).filter(Boolean))];
           const subjCovered=[...new Set(r.exams.map(e=>e.subjectId).filter(Boolean))];
