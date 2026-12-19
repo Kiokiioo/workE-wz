@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1487</title>
+<title>工作E · v20260902-r1488</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1298,6 +1298,10 @@ form[data-form="rec"] .field.row input[type="text"]{width:100%;min-width:0}
   /* r1478 记录弹层日期框：grid 三等分格子仅约102px，iOS 真机 16px 日期内容放不下挤成两行。
      视觉字号降到 12（scale 0.75 + 补偿盒 1/0.75），仍保持 16px 布局字号防 iOS 聚焦缩放；高度/负边距按 0.75 重算（38/0.75=50.67，回收12.67）。 */
   form[data-form="rec"] input[type="date"]{font-size:16px!important;transform:scale(0.75);transform-origin:left top;
+    width:calc(100% / 0.75)!important;height:50.67px!important;min-height:50.67px!important;
+    margin-top:0!important;margin-bottom:-12.67px!important;white-space:nowrap}
+  /* r1488 新增考试 考试时间框：与记录弹层同构，grid 列约100px，16px 日期放不下挤两行 → scale 0.75 视觉12px + 补偿盒，whitespace nowrap */
+  form[data-form="exam-add"] input[type="date"]{font-size:16px!important;transform:scale(0.75);transform-origin:left top;
     width:calc(100% / 0.75)!important;height:50.67px!important;min-height:50.67px!important;
     margin-top:0!important;margin-bottom:-12.67px!important;white-space:nowrap}
   /* C. 待办弹窗：日期/重复次数是 flex 子项，width 不参与 flex 定尺，改用 flex-basis / 固定宽补偿 */
