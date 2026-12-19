@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1488</title>
+<title>工作E · v20260902-r1490</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1038,6 +1038,14 @@ form[data-form="exam-add"]>.field.row>.field label{font-size:13px;color:var(--te
 /* r116p：编辑成绩弹窗与添加同款——下拉 bk-range 弹层 + 五框 38高/99圆角 */
 form[data-form="exam-edit"] .bk-range-trigger{height:38px;border-radius:99px}
 form[data-form="exam-edit"] input:not([type=hidden]):not([type=checkbox]){height:38px;box-sizing:border-box;border-radius:99px;padding:0 14px}
+/* r1489：编辑成绩弹窗布局同新增考试——三列均分 + 考试时间/考试名称同排，间距12，标签框8 */
+form[data-form="exam-edit"]>.field.row{display:grid;gap:12px;margin:0 0 12px}
+form[data-form="exam-edit"]>.field.row:not(.examadd-row2){grid-template-columns:repeat(3,minmax(0,1fr))}
+form[data-form="exam-edit"]>.field.row.examadd-row2{grid-template-columns:repeat(3,minmax(0,1fr))}
+form[data-form="exam-edit"]>.field.row.examadd-row2>.field:last-child{grid-column:span 2}
+form[data-form="exam-edit"]>.field.row>.field{display:flex;flex-direction:column;gap:8px;margin:0;min-width:0}
+form[data-form="exam-edit"]>.field.row>.field label{font-size:13px;color:var(--text-2);margin:0!important;line-height:1.3}
+form[data-form="exam-edit"] input[type="date"]{font-size:13px;text-align:left}
 /* 教学进度-添加课程弹窗：课程名称/颜色/学期/班级/科目 统一 高38 + 圆角99 */
 form[data-form="course"] .bk-range-trigger{height:38px;border-radius:99px}
 form[data-form="course"] input:not([type=hidden]):not([type=checkbox]):not(.bk-trigger-input){height:38px;box-sizing:border-box;border-radius:99px;padding:0 14px}
@@ -1302,6 +1310,10 @@ form[data-form="rec"] .field.row input[type="text"]{width:100%;min-width:0}
     margin-top:0!important;margin-bottom:-12.67px!important;white-space:nowrap}
   /* r1488 新增考试 考试时间框：与记录弹层同构，grid 列约100px，16px 日期放不下挤两行 → scale 0.75 视觉12px + 补偿盒，whitespace nowrap */
   form[data-form="exam-add"] input[type="date"]{font-size:16px!important;transform:scale(0.75);transform-origin:left top;
+    width:calc(100% / 0.75)!important;height:50.67px!important;min-height:50.67px!important;
+    margin-top:0!important;margin-bottom:-12.67px!important;white-space:nowrap}
+  /* r1489 编辑成绩 考试时间框：同新增考试，grid 列约100px，防日期挤两行 */
+  form[data-form="exam-edit"] input[type="date"]{font-size:16px!important;transform:scale(0.75);transform-origin:left top;
     width:calc(100% / 0.75)!important;height:50.67px!important;min-height:50.67px!important;
     margin-top:0!important;margin-bottom:-12.67px!important;white-space:nowrap}
   /* C. 待办弹窗：日期/重复次数是 flex 子项，width 不参与 flex 定尺，改用 flex-basis / 固定宽补偿 */
@@ -5138,7 +5150,11 @@ function stuCmpEvent(it){
    班均游标＝黑 2px 短线（同成绩页均分游标），游标上方 8/9px 灰字班均数字；卡底均分＝筛选成绩平均分（非总分） */
 function stuCmpCard(sev,id,itemIdx){
   const s=stu(id);const n=s?s.name:'';const cls=classNameOf(s?s.classId:'');
-  const exams=sev.exams.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  /* r1490：一堂跨班——渲染前按学生班级过滤，剔除他班记录（旧数据无 classId 时用姓名在 scores 里兜底） */
+  const exams=sev.exams.filter(e=>{
+    if(e.classId&&s.classId)return e.classId===s.classId;
+    return !!(e.scores&&n&&Object.prototype.hasOwnProperty.call(e.scores,n));
+  }).sort((a,b)=>a.date.localeCompare(b.date));
   let sum=0,cnt=0,miss=0;
   const rows=exams.map(e=>{
     const sc=e.scores[n];
@@ -6327,13 +6343,12 @@ function editExam(id){const e=S.exams.find(x=>x.id===id);if(!e)return;
   const subId=e.subjectId||'';
   const lines=Object.keys(e.scores).map(n=>`${n},${e.scores[n]}`).join('\n');
   openModal('编辑成绩 · '+esc(e.name),`<form data-form="exam-edit" data-id="${id}">
-    <div class="field row"><div class="field" style="flex:1"><label>时间（学期）</label>${selHtml('editsem',examEditSemLabel(sem),bkOpts(examEditSemOpts(),sem))}<input type="hidden" name="gsem" value="${esc(sem)}"></div>
-      <div class="field" style="flex:1"><label>班级</label>${selHtml('editcls',examEditClsLabel(cid),bkOpts(examEditClsOpts(),cid))}<input type="hidden" name="gcls" value="${esc(cid)}"></div>
-      <div class="field" style="flex:1"><label>科目</label>${selHtml('editsubj',examEditSubjLabel(subId),bkOpts(examEditSubjOpts(),subId))}<input type="hidden" name="gsubj" value="${esc(subId)}"></div></div>
+    <div class="field row"><div class="field"><label>时间（学期）</label>${selHtml('editsem',examEditSemLabel(sem),bkOpts(examEditSemOpts(),sem))}<input type="hidden" name="gsem" value="${esc(sem)}"></div>
+      <div class="field"><label>科目</label>${selHtml('editsubj',examEditSubjLabel(subId),bkOpts(examEditSubjOpts(),subId))}<input type="hidden" name="gsubj" value="${esc(subId)}"></div>
+      <div class="field"><label>班级</label>${selHtml('editcls',examEditClsLabel(cid),bkOpts(examEditClsOpts(),cid))}<input type="hidden" name="gcls" value="${esc(cid)}"></div></div>
     <div class="field" id="examAddClsWrap" style="display:none">${field('新班级名称','<input name="className" placeholder="如 高三(2)班">')}</div>
     <div class="field" id="examAddSubjWrap" style="display:none">${field('新科目名称','<input name="subjectNew" placeholder="如 物理">')}</div>
-    ${field('考试名称','<input name="name" required value="'+esc(e.name)+'">')}
-    ${field('考试时间','<input type="date" name="date" value="'+esc(e.date)+'">')}
+    <div class="field row examadd-row2"><div class="field"><label>考试时间</label><input type="date" name="date" value="${esc(e.date)}"></div><div class="field"><label>考试名称</label><input name="name" required value="${esc(e.name)}"></div></div>
     ${field('成绩（每行 姓名,分数）','<textarea name="scores">'+esc(lines)+'</textarea>')}
     <div class="modal-foot"><button type="button" onclick="closeModal()" title="取消" aria-label="取消" style="width:38px;height:38px;border-radius:99px;border:1px solid var(--border);background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#444441;flex:none">${iconSvg('取消叉',20)}</button><button type="submit" title="保存" aria-label="保存" style="width:38px;height:38px;border-radius:99px;border:none;background:var(--primary);color:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none">${iconSvg('保存勾',22)}</button></div></form>`);}
 /* 成绩管理-编辑弹窗：时间/班级/科目 bk-range 弹层（与添加同款，科目按 id + 自定义；r116p） */
