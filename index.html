@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1490</title>
+<title>工作E · v20260902-r1492</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -646,6 +646,7 @@ tbody tr:hover{background:var(--surface-2)}
     background:var(--surface);padding:8px 8px 7px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow);min-width:0}
   /* r1381：隔周课节遇不上课的学期周 → 色条变灰（=首页日历无日期方格 .day.muted 的视觉色） */
   .tt-card.tt-bw-off{border-left-color:color-mix(in srgb,var(--surface-2) 35%,var(--surface))}
+  .tt-card.pick{outline:2px solid var(--primary);outline-offset:-2px;background:var(--primary-soft);box-shadow:0 2px 8px rgba(79,107,237,.18)}
   .tt-r1,.tt-r2,.tt-r3{display:flex;align-items:center;gap:6px;min-width:0}
   .tt-r1{justify-content:space-between}
   .tt-day{font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;flex:none;
@@ -668,7 +669,7 @@ tbody tr:hover{background:var(--surface-2)}
 .tt-m-item{display:flex;flex-direction:column;gap:1px;align-items:flex-start;text-align:left;border-left:3px solid hsl(var(--dh,210),68%,56%);border-radius:6px;background:hsl(var(--dh,210),72%,97%);padding:3px 5px;margin:2px 0;cursor:pointer;min-width:0;box-shadow:0 1px 2px rgba(20,30,60,.06);transition:filter .12s}
 .tt-m-item{display:flex;flex-direction:column;gap:1px;align-items:flex-start;text-align:left;border-left:3px solid hsl(var(--dh,210),68%,56%);border-radius:6px;background:hsl(var(--dh,210),72%,97%);padding:3px 5px;margin:2px 0;cursor:pointer;min-width:0;box-shadow:0 1px 2px rgba(20,30,60,.06);transition:filter .12s}
 .tt-m-item:hover{filter:brightness(.97);background:hsl(var(--dh,210),72%,94%)}
-.tt-m-item.pick{outline:2px solid var(--primary);outline-offset:-1px;background:var(--primary-soft)}
+.tt-m-item.pick{outline:2px solid var(--primary);outline-offset:-2px;background:var(--primary-soft);box-shadow:0 2px 8px rgba(79,107,237,.18)}
 .tt-mi-subj{font-size:12px;font-weight:700;line-height:1.2;color:var(--text);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tt-mi-cls{font-size:10px;line-height:1.2;color:var(--text-2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tt-mi-time{font-size:10px;color:var(--text-2);opacity:.85}
@@ -6730,8 +6731,8 @@ function toggleDrawFold(key,t){S._drawFold=S._drawFold||{week:false,older:false}
   const h=fold.querySelector('.draw-fold-h');if(h)h.classList.toggle('collapsed',S._drawFold[key]);
   const b=fold.querySelector('.draw-fold-b');if(b)b.style.display=S._drawFold[key]?'none':'block';
   const ch=fold.querySelector('.chev');if(ch)ch.classList.toggle('open',!S._drawFold[key]);}
-function clearDrawHistory(group){const msg=group==='week'?'确认清除「七天内」的抽签记录？':'确认清除「更早」的抽签记录？';if(!confirm(msg))return;
-  const cutoff=Date.now()-7*86400000;
+function clearDrawHistory(group){const msg=group==='week'?'确认清除「七天内」的抽签记录？':'确认清除「更早」的抽签记录？';const title=group==='week'?'清除「七天内」抽签记录':'清除「更早」抽签记录';confirmIconModal(title,msg,'do-clear-draw|'+group,'trash',true);}
+function clearDrawHistoryDo(group){const cutoff=Date.now()-7*86400000;
   S._drawHistory=(S._drawHistory||[]).filter(h=>{const d=new Date(h.time);const inWeek=!isNaN(d)&&d.getTime()>=cutoff;
     return group==='week'?(!inWeek):inWeek;});
   save();viewReload('students');toast('已清除');}
@@ -8431,6 +8432,7 @@ document.body.addEventListener('click',e=>{
   else if(a==='home-toggle-todo'){homeToggleTodo(id,t);}
   else if(a==='toggle-draw-fold'){toggleDrawFold(t.dataset.key,t);}
   else if(a==='clear-draw-history'){clearDrawHistory(t.dataset.key);}
+  else if(a&&a.indexOf('do-clear-draw|')===0){closeModal();clearDrawHistoryDo(a.split('|')[1]);}
   else if(a==='abandon-todo'){const x=S.todos.find(y=>y.id===id);if(!x)return;x.status='abandoned';x.closedAt=todayISO();save();viewReload(curView());toast('已放弃，归入「未完成」');}
   else if(a==='restart-todo'){const x=S.todos.find(y=>y.id===id);if(!x)return;x.status='active';x.closedAt='';
     if(x.due&&daysLeft(x.due)<0)x.due=todayISO();save();viewReload(curView());toast('已重新开始');}
@@ -8528,7 +8530,8 @@ document.body.addEventListener('click',e=>{
   else if(a==='del-cr'){delCustomRule(id);}
   else if(a==='edit-cr'){openEditRule('cr',id);} /* r1469：修改自定义规则 */
   else if(a==='edit-reg'){openEditRule('reg',id);} /* r1469：修改内置常规规则（data-key 传入） */
-  else if(a==='del-reg'){if(!confirm('删除后该规则不再显示、记录类型下拉中对应选项也会消失，确定删除？'))return;S.regHidden=S.regHidden||{};S.regHidden[id]=true;save();viewReload('students');toast('已删除规则');} /* r1469：删除内置常规规则=隐藏，历史记录不受影响 */
+  else if(a==='del-reg'){confirmIconModal('删除规则','删除后该规则不再显示、记录类型下拉中对应选项也会消失，确定删除？','do-del-reg|'+id,'trash',true);} /* r1469：删除内置常规规则=隐藏，历史记录不受影响 */
+  else if(a&&a.indexOf('do-del-reg|')===0){closeModal();const rid=a.split('|')[1];S.regHidden=S.regHidden||{};S.regHidden[rid]=true;save();viewReload('students');toast('已删除规则');}
   else if(a==='edit-exam'){if(!id){toast('请先选择或自定义科目');openCustomSub();return;}modalExam(id);}
   else if(a==='add-exam'){modalExamAdd();}
   else if(a==='pick-subj'){S._gradeFiltered=true;S._gradeSub=t.dataset.id;S._gradeView='subject';viewReload('grades');}
@@ -8584,7 +8587,8 @@ document.body.addEventListener('click',e=>{
   else if(a==='edit-tt-row'){modalTt(id);}
   else if(a==='add-tt-cell'){const day=parseInt(t.dataset.day,10)||1,period=parseInt(t.dataset.period,10)||1;const fc=S.classes.find(c=>!c.archived&&c.name!=='全部班级');modalTt(null,{day,period,classId:(fc&&fc.id)||ALL_CLASS});}
   else if(a==='del-tt'){S.timetable=S.timetable.filter(y=>y.id!==id);save();viewReload('settings');}
-  else if(a==='del-draw-rec'){const h=(S._drawHistory||[]).find(x=>x.id===id);if(!h)return;const d=h.delta!=null?h.delta:0;if(!confirm('删除该抽签记录'+(d?'并撤销其加减分（'+d+' 分）？':'？')))return;if(d){const claimed=new Set();drawRecMatchAnswers(h).forEach(an=>{const s=stu(an.studentId);if(s)s.points-=an.delta;claimed.add(an.id);});if(claimed.size)S.answers=S.answers.filter(a=>!claimed.has(a.id));}S._drawHistory=S._drawHistory.filter(x=>x.id!==id);save();viewReload('students');toast('已删除');}
+  else if(a==='del-draw-rec'){const h=(S._drawHistory||[]).find(x=>x.id===id);if(!h)return;const d=h.delta!=null?h.delta:0;confirmIconModal('删除该抽签记录','删除该抽签记录'+(d?'并撤销其加减分（'+d+' 分）？':'？'),'do-del-draw-rec|'+id,'trash',true);}
+  else if(a&&a.indexOf('do-del-draw-rec|')===0){closeModal();const rid=a.split('|')[1];const h=(S._drawHistory||[]).find(x=>x.id===rid);if(!h)return;const d=h.delta!=null?h.delta:0;if(d){const claimed=new Set();drawRecMatchAnswers(h).forEach(an=>{const s=stu(an.studentId);if(s)s.points-=an.delta;claimed.add(an.id);});if(claimed.size)S.answers=S.answers.filter(a=>!claimed.has(a.id));}S._drawHistory=S._drawHistory.filter(x=>x.id!==rid);save();viewReload('students');toast('已删除');}
   else if(a==='edit-draw-rec'){modalDrawRecEdit(id);}
   else if(a==='imp-plan'){if(planLocked()){toast('请先解锁排序');return;}modalImportPlan();}
   else if(a==='plan-add-modal'){if(planLocked()){toast('请先解锁排序');return;}modalPlanNew();} /* r1337：+ 号圆形图标即新增按钮 */
@@ -8881,7 +8885,7 @@ function gradeConfirmDel(ids){
   _gradeIePending=ids;
   if(!ids.length){toast('没有可删除的考试');return;}
   if(ids.length===1){delExam(ids[0]);_gradeIePending=null;return;}
-  confirmModal('批量删除','确定删除选中的 '+ids.length+' 场考试及成绩？删除后这些考试产生的积分也会同步撤销，且不可恢复。','do-grade-ie-del','danger');
+  confirmIconModal('批量删除','确定删除选中的 '+ids.length+' 场考试及成绩？删除后这些考试产生的积分也会同步撤销，且不可恢复。','do-grade-ie-del','trash',true);
 }
 function doGradeIeDel(){closeModal();
   const ids=_gradeIePending||[];_gradeIePending=null;
@@ -8893,7 +8897,7 @@ function gradeConfirmArc(ids){
   _gradeIePending=ids;
   if(!ids.length){toast('没有可归档的考试');return;}
   if(ids.length<=1){archiveExams(ids);_gradeIePending=null;return;}
-  confirmModal('批量归档','将把选中的 '+ids.length+' 场考试移入「成绩归档」（按科目分组，同学期同科目唯一，重复自动覆盖），并从当前列表移除。','do-grade-ie-arc','primary');
+  confirmIconModal('批量归档','将把选中的 '+ids.length+' 场考试移入「成绩归档」（按科目分组，同学期同科目唯一，重复自动覆盖），并从当前列表移除。','do-grade-ie-arc','保存勾');
 }
 function doGradeIeArc(){closeModal();
   const ids=_gradeIePending||[];_gradeIePending=null;
@@ -8971,7 +8975,7 @@ function courseConfirmDel(ids){
   _courseIePending=ids;
   if(!ids.length){toast('没有可删除的教学进度');return;}
   if(ids.length===1){S.courses=S.courses.filter(y=>y.id!==ids[0]);save();reloadCourses();_courseIePending=null;return;}
-  confirmModal('批量删除教学进度','确定删除选中的 '+ids.length+' 条教学进度（含进度记录）？此操作不可恢复。','do-course-ie-del','danger');
+  confirmIconModal('批量删除教学进度','确定删除选中的 '+ids.length+' 条教学进度（含进度记录）？此操作不可恢复。','do-course-ie-del','trash',true);
 }
 function doCourseIeDel(){closeModal();const ids=_courseIePending||[];_courseIePending=null;S.courses=S.courses.filter(c=>!ids.includes(c.id));save();reloadCourses();toast('已删除 '+ids.length+' 条教学进度');}
 function courseConfirmExp(ids){
@@ -9006,7 +9010,7 @@ function delSelectedIds(){const ids=[];if(DEL_MODE)document.querySelectorAll(':i
 function delConfirmSel(key){const cfg=DEL_CFG[key];if(!cfg)return;const ids=delSelectedIds();delClear();
   if(!ids.length){toast('没有可删除的条目');return;}cfg.del(ids,false);}
 function delAll(key){const cfg=DEL_CFG[key];if(!cfg)return;const ids=cfg.ids();delClear();cfg.del(ids,true);}
-function delPendingDo(fn,label,n){_delPending={fn,label,n};confirmModal('批量删除'+label,'确定删除选中的 '+n+' 条'+label+'？此操作不可恢复。','do-del-pending','danger');}
+function delPendingDo(fn,label,n){_delPending={fn,label,n};confirmIconModal('批量删除'+label,'确定删除选中的 '+n+' 条'+label+'？此操作不可恢复。','do-del-pending','trash',true);}
 function doDelPending(){closeModal();const p=_delPending;_delPending=null;if(p){p.fn();toast('已删除 '+p.n+' 条'+p.label);}}
 /* 删除模式：点选条目卡片正文 toggle .pick 高亮（长按已触发则跳过；不进入删除模式时本监听直接 return） */
 document.addEventListener('click',e=>{
@@ -9203,7 +9207,7 @@ function todoEnterDelete(){
     clearTodoIeMode();
     if(!ids.length){toast('请先勾选要删除的教学待办');return;}
     _todoDelSelPending=ids;
-    confirmModal('批量删除教学待办','确定删除选中的 '+ids.length+' 条教学待办？此操作不可恢复！','do-todo-del-sel','danger');
+    confirmIconModal('批量删除教学待办','确定删除选中的 '+ids.length+' 条教学待办？此操作不可恢复！','do-todo-del-sel','trash',true);
     return;}
   if(TODO_MODE)clearTodoIeMode();
   TODO_MODE='delete';const b=document.getElementById('todo_del_btn');if(b)b.classList.add('active');
