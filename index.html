@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1493</title>
+<title>工作E · v20260902-r1496</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -644,8 +644,12 @@ tbody tr:hover{background:var(--surface-2)}
   .tt-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:stretch}
   .tt-card{border:1px solid var(--border);border-left:3px solid hsl(var(--dh,210),70%,60%);border-radius:var(--radius-sm);
     background:var(--surface);padding:8px 8px 7px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow);min-width:0}
-  /* r1381：隔周课节遇不上课的学期周 → 色条变灰（=首页日历无日期方格 .day.muted 的视觉色） */
-  .tt-card.tt-bw-off{border-left-color:color-mix(in srgb,var(--surface-2) 35%,var(--surface))}
+  /* r1496：本周不上的隔周课——外框/色条用 var(--border)#e3e8f0，胶囊/双键底用 var(--surface-2)#f0f3f9，文字浅灰 */
+  .tt-card.tt-bw-off{border-color:var(--border)}
+  .tt-card.tt-bw-off .tt-day{background:var(--surface-2);color:#9a9a95}
+  .tt-card.tt-bw-off .tt-subj{color:#9a9a95}
+  .tt-card.tt-bw-off .tt-cls,.tt-card.tt-bw-off .tt-period,.tt-card.tt-bw-off .tt-time{color:#b9b9b4}
+  .tt-card.tt-bw-off .ic-btn,.tt-card.tt-bw-off .ic-btn-del{background:var(--surface-2);color:#9a9a95}
   .tt-card.pick{outline:2px solid var(--primary);outline-offset:-2px;background:var(--primary-soft);box-shadow:0 2px 8px rgba(79,107,237,.18)}
   .tt-r1,.tt-r2,.tt-r3{display:flex;align-items:center;gap:6px;min-width:0}
   .tt-r1{justify-content:space-between}
