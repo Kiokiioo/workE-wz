@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1492</title>
+<title>工作E · v20260902-r1493</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -8505,10 +8505,11 @@ document.body.addEventListener('click',e=>{
   else if(a==='cl-plan-jump'){closeModal();_editLeaveAt=Date.now();const _c=cls(S._clId);if(_c)S._planClass=_c.id;location.hash='settings';}
   else if(a==='stu-tab'){const wrap=document.querySelector('.view-students .grade-tabs');const old=wrap&&wrap.querySelector('.tab.active');if(old){const wr=wrap.getBoundingClientRect();const or=old.getBoundingClientRect();_stuThumbPrev={left:or.left-wr.left,width:or.width};}stuTab=t.dataset.t;if(t.dataset.cls){if(t.dataset.t==='rec')S._recCls=t.dataset.cls;else S._stuCls=t.dataset.cls;}if(stuTab==='draw'){S._drawDrawn=[];S._drawBatch=null;S._drawGroups=null;save();}if(stuTab==='rules')rulesFoldReset(); /* r1468：进入规则页恢复默认折叠 */viewReload('students');}
   else if(a==='edit-class'){modalClass(id);}
-  else if(a==='del-class'){S.classArchives=(S.classArchives||[]).filter(y=>y.id!==id);S.classes=S.classes.filter(y=>y.id!==id);S.students=S.students.filter(y=>y.classId!==id);
-    S.violations=S.violations.filter(y=>y.cls!==id);S.homeworks=S.homeworks.filter(y=>y.cls!==id);
-    S.answers=S.answers.filter(y=>{const st=stu(y.studentId);return st&&st.classId!==id;});
-    S.plan=S.plan.filter(y=>y.classId!==id);save();reloadCur('students');toast('班级及学生已删除');}
+  else if(a==='del-class'){confirmIconModal('删除班级','删除后该班级及其学生、教学进度、作业、违规与相关记录将一并删除，且不可恢复。确定删除？','do-del-class|'+id,'trash',true);} /* r1493：删除班级补确认弹层（图标键） */
+  else if(a&&a.indexOf('do-del-class|')===0){const cid=a.split('|')[1];closeModal();S.classArchives=(S.classArchives||[]).filter(y=>y.id!==cid);S.classes=S.classes.filter(y=>y.id!==cid);S.students=S.students.filter(y=>y.classId!==cid);
+    S.violations=S.violations.filter(y=>y.cls!==cid);S.homeworks=S.homeworks.filter(y=>y.cls!==cid);
+    S.answers=S.answers.filter(y=>{const st=stu(y.studentId);return st&&st.classId!==cid;});
+    S.plan=S.plan.filter(y=>y.classId!==cid);save();reloadCur('students');toast('班级及学生已删除');}
   else if(a==='bulk-stu'){bulkAddStu(id);}
   else if(a==='stu-imp'){stuEnterImport();}
   else if(a==='stu-exp'){stuEnterExport();}
