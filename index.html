@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1496</title>
+<title>工作E · v20260902-r1499</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1888,6 +1888,7 @@ const BK_CLASS_FREE=['todo','note','review'];
 const esc=s=>(s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function daysLeft(iso){if(!iso)return null;const a=new Date(todayISO()),b=new Date(iso);return Math.round((b-a)/86400000);}
 const cls=id=>S.classes.find(c=>c.id===id)||((S.classArchives||[]).find(c=>c.id===id)); /* r1409：真归档班级移入 classArchives，解析双数组 */
+const classAlive=id=>!!cls(id); /* r1498：班级是否仍存在（在读+归档），用于剔除失效旧 id */
 const stu=id=>S.students.find(s=>s.id===id);
 const subj=id=>S.subjects.find(s=>s.id===id);
 const course=id=>S.courses.find(c=>c.id===id);
@@ -4444,6 +4445,72 @@ function gradeSubjectsForClass(cid){
   S.exams.forEach(e=>{ if(e.subjectId&&(names.size===0||Object.keys(e.scores).some(n=>names.has(n)))&&!ids.includes(e.subjectId))ids.push(e.subjectId); });
   return ids;
 }
+/* r1498：归组时只收「仍能解析出班级」的 id（cls() 在读+归档双数组），
+   失效旧 id 不再进 ev.classIds —— 避免学生对比班级选择器出现空白项、涉及班级计数虚高。 */
+/* r1497：考试记录归属的「有效班级 id」——班级删除重建后 exam.classId 留旧 id，
+   按 scores 里的学生名反查当前班级（与班级对比口径一致）。
+   原 id 仍有效则原样返回，不跨班串数据；空/全部班级保持原语义。只读派生，不改存储。 */
+function examClsOf(e){
+  if(!e)return '';
+  const raw=e.classId;
+  if(!raw||raw===ALL_CLASS)return raw;
+  if(cls(raw))return raw;
+  const cnt={};
+  (S.students||[]).forEach(s=>{if(!s||!s.name||!s.classId)return;if(e.scores&&e.scores[s.name]!=null)cnt[s.classId]=(cnt[s.classId]||0)+1;});
+  let best='',bn=0;Object.keys(cnt).forEach(c=>{if(cnt[c]>bn){bn=cnt[c];best=c;}});
+  return best||raw;
+}
+/* r1499：某班在一条 exam 里的「有效分数行」——该班当前学生名单 ∩ exam.scores 的键。
+   成绩按姓名存、归属按 classId 存，转班/删人后名单即为准，归属口径在这里统一收口。 */
+function clsScoreNames(ex,cid){
+  if(!ex||!ex.scores||!cid)return [];
+  const pool=(cid===ALL_CLASS)?S.students.filter(s=>activeClassIds().has(s.classId)):S.students.filter(s=>s.classId===cid);
+  const set=new Set(pool.map(s=>s.name));
+  return Object.keys(ex.scores).filter(n=>set.has(n));
+}
+/* r1499：转班认领 —— 该班学生在这个 exam 里有分，且【这些人已不在 exam 的原归属班】。
+   若该班学生在原归属班仍在（同名学生），判为串班，不认领 —— 保住 r1202 的同名防串班设计。 */
+function movedIntoCls(ex,cid,ec){
+  if(!ex||!cid||!ec)return false;
+  const names=clsScoreNames(ex,cid);
+  if(!names.length)return false;
+  const still=(S.students||[]).some(s=>s.classId===ec&&names.indexOf(s.name)>=0);
+  return !still;
+}
+/* r1499：该班是否「认领」这条 exam —— exam 归属该班，或该班学生【已从原归属班转走】且在里面有分。 */
+function examOfCls(ex,cid){
+  if(!ex||!cid)return false;
+  const ec=examClsOf(ex);
+  if(ec&&ec!==ALL_CLASS)return ec===cid||movedIntoCls(ex,cid,ec);
+  return clsScoreNames(ex,cid).length>0;
+}
+/* r1499：删除学生时清成绩——按「班级 + 姓名」精确清。
+   只清归属该生所在班别的 exam；未指定班别的 exam 仅当「别班没有同名学生」时才清，避免牵连别班同名者。 */
+function purgeStuScores(stu){
+  if(!stu)return 0;
+  const cid=stu.classId,nm=stu.name;
+  if(!nm)return 0;
+  const otherHasSame=(S.students||[]).some(s=>s.id!==stu.id&&s.classId!==cid&&s.name===nm);
+  let n=0;
+  (S.exams||[]).forEach(e=>{
+    if(!e||!e.scores||!(nm in e.scores))return;
+    const ec=examClsOf(e);
+    if(ec===cid){delete e.scores[nm];n++;return;}
+    if((!ec||ec===ALL_CLASS)&&!otherHasSame){delete e.scores[nm];n++;}
+  });
+  S.exams=(S.exams||[]).filter(e=>Object.keys(e.scores||{}).length>0);
+  return n;
+}
+/* r1499：转班时把该生的登记记录（违规/作业/抽签）的班级归属一起带到新班。
+   只改「明确属于旧班」的记录；未标班级（ALL_CLASS）或无 cls 的记录保持原样。 */
+function moveStuRecordsToCls(stuId,oldCls,newCls){
+  if(!stuId||!oldCls||!newCls||oldCls===newCls)return 0;
+  let n=0;
+  S.violations.forEach(v=>{if(v.studentId===stuId&&v.cls===oldCls){v.cls=newCls;n++;}});
+  S.homeworks.forEach(h=>{if(h.studentId===stuId&&h.cls===oldCls){h.cls=newCls;n++;}});
+  S.answers.forEach(a=>{if(a.studentId===stuId&&a.cls===oldCls){a.cls=newCls;n++;}});
+  return n;
+}
 /* ---- 成绩分析：考试事件归组 + 四页签渲染 ---- */
 function eventNameOf(e){return e&&e.name&&e.name.indexOf('·')>-1?e.name.split('·').slice(1).join('·').trim():e.name;}
 function examEvents(){
@@ -4462,7 +4529,8 @@ function examEvents(){
     const exs=(map[k]||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
     const subs=[...new Set(exs.map(e=>e.subjectId))].filter(Boolean);
     const cls=new Set();exs.forEach(e=>{
-      if(e.classId)cls.add(e.classId);
+      const ec=examClsOf(e);
+      if(ec&&ec!==ALL_CLASS&&classAlive(ec))cls.add(ec);
       else Object.keys(e.scores||{}).forEach(n=>{const c=stuCls[n];if(c)cls.add(c);});
     });
     const sub=subs[0];
@@ -4567,16 +4635,16 @@ function gradeTrendHtml(){
 function subjName(id){const s=subj(id);return s?s.name:(id||'');}
 function avgAllClassesSubject(ev,sid){
   const act=activeClassIds();let arr=[];
-  ev.exams.forEach(ex=>{if(ex.subjectId!==sid)return;let names;
-    if(ex.classId&&ex.classId!==ALL_CLASS){if(!act.has(ex.classId))return;names=Object.keys(ex.scores);}
-    else names=Object.keys(ex.scores).filter(n=>{const st=stuByName(n);return st&&act.has(st.classId);});
+  /* r1499：统一按「当前活跃班名单」取分——转班/删人后名单即为准，不再按 exam 归属整份取 */
+  ev.exams.forEach(ex=>{if(ex.subjectId!==sid)return;
+    const names=Object.keys(ex.scores||{}).filter(n=>{const st=stuByName(n);return st&&act.has(st.classId);});
     names.forEach(n=>arr.push(ex.scores[n]));});
   if(!arr.length)return null;return arr.reduce((a,b)=>a+b,0)/arr.length;
 }
 function avgClassSubject(ev,sid,cid){
-  const ex=ev.exams.find(x=>x.subjectId===sid&&(!x.classId||x.classId===ALL_CLASS||x.classId===cid));if(!ex)return null;
-  const cNameSet=new Set(S.students.filter(s=>s.classId===cid).map(s=>s.name));
-  const names=(ex.classId&&ex.classId!==ALL_CLASS)?Object.keys(ex.scores):Object.keys(ex.scores).filter(n=>cNameSet.has(n));
+  /* r1499：exam 归属该班 或 该班学生在里面有分（转班后成绩跟着人走）；取分一律按当前名单 */
+  const ex=ev.exams.find(x=>x.subjectId===sid&&examOfCls(x,cid));if(!ex)return null;
+  const names=clsScoreNames(ex,cid);
   if(!names.length)return null;return names.reduce((a,n)=>a+ex.scores[n],0)/names.length;
 }
 function gradeDistHtml(){
@@ -4587,13 +4655,12 @@ function gradeDistHtml(){
   const subList=(!subId)?ev.subjects.slice():[subId];
   if(!subList.length)return `<div class="card"><div class="section-title" style="display:flex;align-items:center;gap:4px"><span style="color:#5b6675;display:inline-flex">${iconSvg('直方图',22)}</span><span>分数段分布（${esc(ev.name)}）</span></div><div class="sub">该考试暂无科目成绩</div></div>`;
   const head='<th style="min-width:80px;width:80px">班级</th>'+subList.map(s=>`<th>${esc(subjName(s))}</th>`).join('');
-  const rows=clsList.map(C=>`<tr><td style="padding-left:4px;padding-right:4px">${esc(C.name)}</td>`+subList.map(s=>{const ex=ev.exams.find(x=>x.subjectId===s&&(!x.classId||x.classId===ALL_CLASS||x.classId===C.id));const avg=ex?examClassAvgOf(ex,C.id):null;const fs=ex?fullScore(examStage(ex),subjName(s)):100;return distCellHtml(distForClassSubject(ev,C.id,s),avg,fs);}).join('')+'</tr>').join('');
+  const rows=clsList.map(C=>`<tr><td style="padding-left:4px;padding-right:4px">${esc(C.name)}</td>`+subList.map(s=>{const ex=ev.exams.find(x=>x.subjectId===s&&examOfCls(x,C.id));const avg=ex?examClassAvgOf(ex,C.id):null;const fs=ex?fullScore(examStage(ex),subjName(s)):100;return distCellHtml(distForClassSubject(ev,C.id,s),avg,fs);}).join('')+'</tr>').join('');
   return `<div class="card"><div class="section-title" style="display:flex;align-items:center;gap:4px"><span style="color:#5b6675;display:inline-flex">${iconSvg('直方图',22)}</span><span>分数段分布（${esc(ev.name)}）</span></div><div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div><div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--text-2);margin-top:10px;padding-left:2px"><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#1faa6b"></span>优秀</span><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#11999e"></span>80-89</span><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#4f6bed"></span>70-79</span><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#e8a33d"></span>60-69</span><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#e0533d"></span>不及格</span><span style="display:inline-flex;align-items:center;gap:4px;margin-left:6px"><span style="width:2px;height:10px;background:#2C2C2A;display:inline-block"></span>均分游标<span style="width:8px;height:8px;border-radius:50%;background:#1faa6b;display:inline-block;margin-left:3px"></span>优<span style="width:8px;height:8px;border-radius:50%;background:#888780;display:inline-block;margin-left:3px"></span>常态<span style="width:8px;height:8px;border-radius:50%;background:#E24B4A;display:inline-block;margin-left:3px"></span>未及格</span></div></div>`;
 }
 function distForClassSubject(ev,cid,sid){
-  const ex=ev.exams.find(x=>x.subjectId===sid&&(!x.classId||x.classId===ALL_CLASS||x.classId===cid));if(!ex)return null;
-  const cNameSet=new Set(S.students.filter(s=>s.classId===cid).map(s=>s.name));
-  const names=(ex.classId&&ex.classId!==ALL_CLASS)?Object.keys(ex.scores):Object.keys(ex.scores).filter(n=>cNameSet.has(n));
+  const ex=ev.exams.find(x=>x.subjectId===sid&&examOfCls(x,cid));if(!ex)return null;
+  const names=clsScoreNames(ex,cid);
   if(!names.length)return null;const sc={};names.forEach(n=>sc[n]=ex.scores[n]);return distOf(sc);
 }
 function distCellHtml(dist,avg,fs){
@@ -4621,7 +4688,8 @@ function gradeScoreHtml(ev){
   const subExams=subs.map(sid=>{const all=ev.exams.filter(x=>x.subjectId===sid);return {sid,sub:subj(sid),all,rep:all[0]||null};});
   /* r1205：o.rk 预计算（examClassRank(o.rep)）已删——rep 只是 all[0] 一个班的考试，用它当全表排名源会让其余班恒为 —；排名改在行渲染时按学生自己班级的 exam 现算 */
   /* 该生在该科目组里挑哪条 exam：首选 cid 匹配那条，否则用 rep 兜底 */
-  function pickSubExam(o,n){const c=stuByName(n)?stuByName(n).classId:'';if(!c)return o.rep;const m=o.all.find(e=>e.classId===c);return m||o.rep;}
+  /* r1499：本班 exam 且有分 → 任何有她分的 exam（转班后成绩在旧班 exam 里）→ 本班 exam（缺考）→ rep 兜底 */
+  function pickSubExam(o,n){const c=stuByName(n)?stuByName(n).classId:'';if(!c)return o.rep;const m=o.all.find(e=>examClsOf(e)===c&&e.scores&&e.scores[n]!=null)||o.all.find(e=>e.scores&&e.scores[n]!=null)||o.all.find(e=>examClsOf(e)===c);return m||o.rep;}
   const tot={};list.forEach(n=>{let s=0;subs.forEach((sid,i)=>{const e=pickSubExam(subExams[i],n);if(e&&e.scores[n]!=null)s+=e.scores[n];});tot[n]=s;});
   /* 进退对比：该生所在班级那条 exam 的上一次同 sid 考试（不限 ev） */
   const prevPickByStu={};
@@ -4709,7 +4777,8 @@ function gradeSubjectHtml(ev){
   function pickExam(g,n){
     const c=(typeof n==='string'&&stuByName(n))?stuByName(n).classId:'';
     if(!c)return g.rep;
-    const m=g.all.find(e=>e.classId===c);
+    /* r1499：同 pickSubExam —— 本班 exam 有分 → 任何有她分的 exam（转班后）→ 本班 exam（缺考）→ rep */
+    const m=g.all.find(e=>examClsOf(e)===c&&e.scores&&e.scores[n]!=null)||g.all.find(e=>e.scores&&e.scores[n]!=null)||g.all.find(e=>examClsOf(e)===c);
     return m||g.rep;
   }
   /* 学生集合：union 各组所有 exam 的 scores keys（避免某学生只在 rep 里没出现的被漏掉） */
@@ -5145,7 +5214,8 @@ function stuCmpScopeEvents(semId,examId){
 function stuCmpEvent(it){
   const scoped=stuCmpScopeEvents(it.semId,it.examId);
   const classIds=it.classIds||[];const subjIds=it.subjIds||[];
-  const exams=[].concat.apply([],scoped.map(e=>e.exams)).filter(e=>(!classIds.length||classIds.includes(e.classId))&&(!subjIds.length||subjIds.includes(e.subjectId)));
+  /* r1499：班级范围纳入「该班学生有分」的 exam —— 转班后成绩留在旧班 exam 里也能被新班看到 */
+  const exams=[].concat.apply([],scoped.map(e=>e.exams)).filter(e=>(!classIds.length||classIds.includes(e.classId)||classIds.some(cid=>clsScoreNames(e,cid).length>0))&&(!subjIds.length||subjIds.includes(e.subjectId)));
   const subjects=[...new Set(exams.map(e=>e.subjectId))].filter(Boolean);
   return {id:'stucmp',name:it.label||'学生对比',subjects,exams};
 }
@@ -5156,8 +5226,15 @@ function stuCmpEvent(it){
 function stuCmpCard(sev,id,itemIdx){
   const s=stu(id);const n=s?s.name:'';const cls=classNameOf(s?s.classId:'');
   /* r1490：一堂跨班——渲染前按学生班级过滤，剔除他班记录（旧数据无 classId 时用姓名在 scores 里兜底） */
+  /* r1490：一堂跨班——渲染前按学生班级过滤，剔除他班记录（旧数据无 classId 时用姓名在 scores 里兜底）
+     r1499：转班后成绩留在旧班 exam 里，故「该生有分」也算她的（不再只看 exam 归属） */
   const exams=sev.exams.filter(e=>{
-    if(e.classId&&s.classId)return e.classId===s.classId;
+    if(!e)return false;
+    if(e.classId&&s.classId&&e.classId===s.classId)return true;
+    /* r1499：他班 exam —— 仅当「该生已从那个班转走」且她在这条 exam 里有分，才算她的；
+       同名学生仍在原班 → 判为串班，剔除（保住 r1490 一堂跨班不串行）。 */
+    const ec=examClsOf(e);
+    if(ec&&ec!==ALL_CLASS&&ec!==s.classId&&!movedIntoCls(e,s.classId,ec))return false;
     return !!(e.scores&&n&&Object.prototype.hasOwnProperty.call(e.scores,n));
   }).sort((a,b)=>a.date.localeCompare(b.date));
   let sum=0,cnt=0,miss=0;
@@ -5930,7 +6007,7 @@ function gradeClassFilter(){const cid=S._gradeClass;
   if(q)names=names.filter(n=>n.toLowerCase().includes(q));
   return new Set(names);}
 /* r1202：班级识别守卫——选了具体班级时，只认该班的考试记录（classId 空=全部班级，人人适用）；防同名学生串班 */
-function examClsOk(e){const cid=S._gradeClass;if(!cid||cid===ALL_CLASS)return true;return !e.classId||e.classId===cid;}
+function examClsOk(e){const cid=S._gradeClass;if(!cid||cid===ALL_CLASS)return true;const ec=examClsOf(e);if(!ec||ec===ALL_CLASS||ec===cid)return true;/* r1499：转班兜底 —— 该班学生已从原归属班转走且在此有分才认领 */return movedIntoCls(e,cid,ec);}
 function gradeMgmtHtml(){
   S._gradeSelectMode=false;
   const subIdForAct=S._gradeSubCol||(S.subjects&&S.subjects[0]&&S.subjects[0].id)||'';
@@ -7201,9 +7278,8 @@ function classStuDel(stuId,ev){if(ev){ev.stopPropagation();ev.preventDefault();}
   const s=S.students.find(x=>x.id===stuId);if(!s)return;
   if(!confirm('确定从名单中删除「'+s.name+'」？该学生的成绩/登记记录会一并清除。'))return;
   const stuName=s.name;
-  // 成绩（按姓名清 e.scores）
-  S.exams.forEach(e=>{if(e.scores&&stuName in e.scores)delete e.scores[stuName];});
-  S.exams=S.exams.filter(e=>Object.keys(e.scores||{}).length>0);
+  // 成绩（r1499：按「班级 + 姓名」精确清，只清归属该生所在班别的 exam，不牵连别班同名者）
+  purgeStuScores(s);
   // 登记记录（按 studentId 清 violations / homeworks / answers）
   S.violations=S.violations.filter(v=>v.studentId!==stuId);
   S.homeworks=S.homeworks.filter(h=>h.studentId!==stuId);
@@ -8213,7 +8289,10 @@ modal.addEventListener('submit',e=>{
     /* r1311：弹层显示的是「范围内积分」，只有用户手动改过该输入框才把新值写回累计字段 s.points；
        未改动则保留原值，避免把范围值误写进累计积分造成数据被覆盖。 */
     const pe=f.elements['points'];const pv=pe?pe.value:'';if(pe&&String(pv)!==String(pe.defaultValue))o.points=+pv||0;
-    if(id){Object.assign(stu(id),o);stu(id)._at=Date.now();}else S.students.push({id:uid(),...o,points:o.points!==undefined?o.points:0,_at:Date.now(),todoItems:[],contactItems:[]});save();closeModal();viewReload('students');toast('已保存');}
+    if(id){const old=stu(id);const oc=old.classId;Object.assign(old,o);old._at=Date.now();
+      /* r1499：转班 → 登记记录（违规/作业/抽签）的班级归属跟随到新班 */
+      if(oc&&cid&&oc!==cid)moveStuRecordsToCls(id,oc,cid);}
+    else S.students.push({id:uid(),...o,points:o.points!==undefined?o.points:0,_at:Date.now(),todoItems:[],contactItems:[]});save();closeModal();viewReload('students');toast('已保存');}
   else if(form==='qa_stu'){if(!submitQaStu())return;}
   else if(form==='rec'){
     const clsName=v('cls').trim();
@@ -9045,7 +9124,7 @@ function deleteClasses(ids){if(!ids.length){toast('没有可删除的班级');re
   if(ids.length===1){run();save();viewReload('students');toast('班级及学生已删除');return;}
   delPendingDo(()=>{run();save();viewReload('students');},'班级（含学生与记录）',ids.length);}
 function deleteStudents(ids){if(!ids.length){toast('没有可删除的学生');return;}
-  const run=()=>{ids.forEach(id=>{S.students=S.students.filter(s=>s.id!==id);S.violations=S.violations.filter(v=>v.studentId!==id);S.homeworks=S.homeworks.filter(h=>h.studentId!==id);S.answers=S.answers.filter(a=>a.studentId!==id);});};
+  const run=()=>{ids.forEach(id=>{const st=S.students.find(s=>s.id===id);if(st)purgeStuScores(st);S.students=S.students.filter(s=>s.id!==id);S.violations=S.violations.filter(v=>v.studentId!==id);S.homeworks=S.homeworks.filter(h=>h.studentId!==id);S.answers=S.answers.filter(a=>a.studentId!==id);});};
   if(ids.length===1){run();save();viewReload('students');toast('已删除 1 名学生');return;}
   delPendingDo(()=>{run();save();viewReload('students');},'学生',ids.length);}
 function deleteTimetable(ids){if(!ids.length){toast('没有可删除的课表');return;}
