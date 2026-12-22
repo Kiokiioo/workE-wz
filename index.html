@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1499</title>
+<title>工作E · v20260902-r1500</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1474,7 +1474,12 @@ input.ck:checked::after{content:'';position:absolute;left:0;top:0;right:0;bottom
 .ick:hover{background:var(--surface-2);color:var(--text)}
 .ick.danger{color:rgba(224,83,61,.65)}
 .ick.danger:hover{color:var(--danger);background:rgba(224,83,61,.1)}
-/* 教学进度安排列表：分隔线改虚线（与首页待办/抽签记录一致） */#planList .rec{border-bottom:1px dashed var(--border)}
+/* r1500 教学进度安排：4S 清单式时间轴（淡蓝竖线+圆点+8px间距）+ D4 虚线分隔 */
+#planList .rec{border-bottom:1px dashed #dfe4ee;padding:8px 4px 8px 26px;gap:8px}
+#planList .rec-wrap:last-child .rec{border-bottom:none}
+#planList .rec::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:2px;background:#dbe3fb;z-index:0}
+#planList .rec .tl-node{position:absolute;left:3px;top:11px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #c3d0f7;z-index:1;flex:none}
+#planList .rec .tl-node.done{background:var(--primary);border-color:var(--primary)}
 /* 移动端左滑功能键 */
 .rec-wrap{position:relative;overflow:hidden}
 /* 教学进度安排列表：操作键常驻行右（已取消左滑手势），沿用 .ic-btn 紧凑圆键，不再预留右侧空间 */
@@ -7109,24 +7114,17 @@ function planItemsHtml(){
     const ids=Array.isArray(p.doneClasses)?p.doneClasses.slice():(p.done&&p.classId&&p.classId!==ALL_CLASS?[p.classId]:[]);
     return ids.filter(cid=>cid&&classNameOf(cid)).map(cid=>'<span class="tag" style="background:var(--primary-soft);color:var(--primary)">'+esc(classNameOf(cid))+'</span>').join('');
   };
-  return vis.map((p,pi)=>{
-    const sc=planSubjColor(p.subject);
+  return vis.map(p=>{
     const ids=Array.isArray(p.doneClasses)?p.doneClasses.slice():(p.done&&p.classId&&p.classId!==ALL_CLASS?[p.classId]:[]);
-    const bar=ids.filter(cid=>cid&&classNameOf(cid)).length?sc:'var(--border)';
-    /* r1371：第一条色条改独立元素（上端99px圆角、下端方角），其余条保持原 border-left 方角；底色/虚线/边距不动 */
-    const isFirst=pi===0,isLast=pi===vis.length-1;
-    /* r1371 首条上端圆角 + r1376 末条下端圆角：首条 99px 99px 0 0 / 末条 0 0 99px 99px / 单条全 99px；中间条保持 border-left 方角 */
-    const barEl=(isFirst||isLast)?`<span style="position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:${isFirst&&isLast?'99px':isFirst?'99px 99px 0 0':'0 0 99px 99px'};background:${bar};pointer-events:none"></span>`:'';
-    const recBarStyle=(isFirst||isLast)?'padding-left:12px;position:relative;overflow:hidden':'border-left:3px solid '+bar+';padding-left:9px;position:relative;overflow:hidden';
+    const isDone=ids.filter(cid=>cid&&classNameOf(cid)).length>0;
     return `<div class="rec-wrap" data-id="${p.id}">
-  <div class="rec" style="align-items:center;gap:8px;${recBarStyle}" draggable="${planLocked()?'false':'true'}" data-id="${p.id}">
-    ${barEl}
-    <span style="position:absolute;right:10px;bottom:-10px;font-size:46px;font-weight:600;font-style:italic;line-height:1;color:${sc};opacity:.15;pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 92%);mask-image:linear-gradient(90deg,#000 55%,transparent 92%)">${esc(p.subject||'无')}</span>
+  <div class="rec" draggable="${planLocked()?'false':'true'}" data-id="${p.id}">
+    <span class="tl-node${isDone?' done':''}"></span>
     <span style="flex:1;min-width:0;display:block;position:relative;z-index:1">
-      <span style="display:flex;align-items:center;gap:8px;line-height:1.35">
-        <span style="flex:0 1 auto;min-width:0">${esc(p.title)}</span>${p.tag?'<span class="tag" style="flex:none">'+esc(p.tag)+'</span>':''}<span style="flex:1"></span>
+      <span style="display:flex;align-items:center;gap:8px;line-height:1.4">
+        <span style="font-size:15px;font-weight:600;flex:0 1 auto;min-width:0">${esc(p.title)}</span>${p.tag?'<span class="tag" style="flex:none">'+esc(p.tag)+'</span>':''}<span style="flex:1"></span>
       </span>
-      <span style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:6px">${doneTags(p)}<span style="flex:1"></span>
+      <span style="display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:4px">${doneTags(p)}<span style="flex:1"></span>
         <span style="display:flex;gap:8px;flex:none;align-items:center">
           <button class="ic-btn-del" type="button" data-action="plan-del" data-id="${p.id}" title="删除" aria-label="删除">${iconSvg('x',12)}</button>
           <button class="ic-btn" type="button" data-action="plan-edit" data-id="${p.id}" title="编辑" aria-label="编辑">${iconSvg('edit',12)}</button>
