@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1505</title>
+<title>工作E · v20260902-r1506</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -7104,7 +7104,7 @@ function planLockApply(){
   [imp,add].forEach(x=>{if(!x)return;const lk=planLocked();x.disabled=lk;x.style.opacity=lk?'.45':'';x.style.pointerEvents=lk?'none':'';});
   document.querySelectorAll('#planList .rec').forEach(r=>{r.draggable=!planLocked();});
 }
-/* r1353：教学进度安排行重构——行左状态色条（已完成=科目色/未完成灰）+ 科目全称斜体水印沉右下角（r1360 由首字改全称，用户选定 B 方案：46px/斜体/opacity .18/字重900/描边1px（r1505 F方案）/mask 55%→92% 不变）；
+/* r1353：教学进度安排行重构——行左状态色条（已完成=科目色/未完成灰）+ 科目全称斜体水印沉右下角（r1360 由首字改全称，用户选定 B 方案：46px/斜体/opacity .15/字重600/描边1.2px（r1506 D方案）/mask 55%→92% 不变）；
    行1 标题+额外/新增标签，行2 班级标签(左)+删除/编辑键(最右)；科目色取该科目未归档课程自选色，回退主题蓝 */
 function planSubjColor(subj){
   const s=(subj||'').trim();
@@ -7124,7 +7124,7 @@ function planItemsHtml(){
     const sc=planSubjColor(p.subject);
     return `<div class="rec-wrap" data-id="${p.id}">
   <div class="rec" draggable="${planLocked()?'false':'true'}" data-id="${p.id}">
-    <span style="position:absolute;right:10px;bottom:-10px;font-size:46px;font-weight:900;font-style:italic;line-height:1;color:${sc};opacity:.18;-webkit-text-stroke:1px currentColor;pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 92%);mask-image:linear-gradient(90deg,#000 55%,transparent 92%)">${esc(p.subject||'无')}</span>
+    <span style="position:absolute;right:10px;bottom:-10px;font-size:46px;font-weight:600;font-style:italic;line-height:1;color:${sc};opacity:.15;-webkit-text-stroke:1.2px currentColor;pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 92%);mask-image:linear-gradient(90deg,#000 55%,transparent 92%)">${esc(p.subject||'无')}</span>
     <span class="tl-node${isDone?' done':''}"${isDone?' style="background:'+sc+'"':''}></span>
     <span style="flex:1;min-width:0;display:block;position:relative;z-index:1">
       <span style="display:flex;align-items:center;gap:8px;line-height:1.4">
