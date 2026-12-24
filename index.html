@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1513</title>
+<title>工作E · v20260902-r1515</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -7117,11 +7117,11 @@ function planSubjColor(subj){
   const c=(S.courses||[]).find(x=>!x.archived&&((x.subject||'').trim()===s)&&x.color);
   return (c&&c.color)||'var(--primary)';
 }
-/* r1511：教学进度「新增/额外」标签 = Y 对话气泡（左尖尾）+ 主色 16% 透明淡染；
+/* r1511：教学进度「新增/额外」标签 = Y 对话气泡（左尖尾）；
    r1512：额外回归 r1510 .tag 原配色（text-2 灰字 + chip 灰蓝实底），班级标签去加粗；
-   r1513：新增改为圆点色实底 + 白字（备选 B）。
-   新增主色=本条时间轴圆点/水印色 sc；圆角矩形与左尖尾写在同一 path 单次填充，接缝无加深；
-   SVG 1:1 坐标系（全局 svg{width:100%} 下 viewBox="0 0 w 18" + left:0），文字零偏移 */
+   r1513：新增改为圆点色实底 + 白字（备选 B）；
+   r1514：新增/额外形状改为 __plan_y_new_shade.png 中的圆角矩形 + CSS 左三角尖尾（border-radius:8px），配色不变；班级标签不动；
+   r1515：三角加宽居中（left:-5px;top:3px;border 6px/8px），完全覆盖 8px 圆角弧线交界，消除上下小缺口 */
 function planTagBubble(tag,mainColor,bgColor,textColor){
   const t=esc(tag);
   const resolve=v=>{let s=String(v||'').trim();if(s.startsWith('var('))s=(getComputedStyle(document.documentElement).getPropertyValue(s.slice(4,-1).trim())||'#4f6bed').trim();return s;};
@@ -7131,10 +7131,8 @@ function planTagBubble(tag,mainColor,bgColor,textColor){
   let bg=bgColor?resolve(bgColor):'rgba('+rgb+',.16)';
   const brgb=rgbOf(bg);if(brgb)bg='rgb('+brgb+')';
   const tc=textColor?(rgbOf(resolve(textColor))||rgb):rgb;
-  const w=Math.ceil([...String(tag)].reduce((n,ch)=>n+(ch.charCodeAt(0)>127?10:6),0)+14);
-  const d='M 8 0 H '+(w-8)+' Q '+w+' 0 '+w+' 8 V 10 Q '+w+' 18 '+(w-8)+' 18 H 8 Q 0 18 0 10 V 8 Q 0 0 8 0 Z M 0 5 L -5 9 L 0 13 Z';
-  return '<span class="tag" style="flex:none;position:relative;display:inline-block;white-space:nowrap;background:transparent;color:rgb('+tc+');font-size:10px;font-weight:600;padding:2px 7px;border-radius:0">'+
-    '<svg style="position:absolute;left:0;top:0;overflow:visible;z-index:0" width="'+w+'" height="18" viewBox="0 0 '+w+' 18"><path d="'+d+'" fill="'+bg+'"/></svg><span style="position:relative;z-index:1">'+t+'</span></span>';
+  return '<span class="tag" style="flex:none;position:relative;display:inline-block;white-space:nowrap;background:'+bg+';color:rgb('+tc+');font-size:10px;font-weight:600;padding:2px 7px;border-radius:8px">'+
+    '<span style="position:absolute;left:-5px;top:3px;width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-right:8px solid '+bg+'"></span><span>'+t+'</span></span>';
 }
 function planItemsHtml(){
   const vis=planVisibleItems();
