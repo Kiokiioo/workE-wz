@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1515</title>
+<title>工作E · v20260902-r1516</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -7646,12 +7646,17 @@ function field(label,input){return `<div class="field"><label>${label}</label>${
 
 function dueAutoCheck(){const cb=document.getElementById('hasDueCb');if(cb&&!cb.checked)cb.checked=true;}
 function repAutoCheck(){const cb=document.getElementById('repCb');if(cb&&!cb.checked)cb.checked=true;}
+/* r1516：待办「新增」类别默认——具体分类筛选下取该分类；「全部/完成」或其他入口取上次选择的类别（每端本地记忆，不进云端同步） */
+const TODO_CATS=['任务','教学','工作','学生','活动','生活','其他'];
+function todoLastCatGet(){const v=store.get('_todoLastCat','');return TODO_CATS.indexOf(v)>=0?v:'';}
+function todoLastCatSet(v){if(TODO_CATS.indexOf(v)>=0)store.set('_todoLastCat',v);}
+function todoDefaultCat(){const tab=S._todoTab||'all';return (tab!=='all'&&tab!=='done'&&TODO_CATS.indexOf(tab)>=0)?tab:(todoLastCatGet()||'教学');}
 function modalTodo(id,presetDue){const t=id?S.todos.find(x=>x.id===id):{};const hasDue=!!(t.due);
   const rep=t.repeat||null;const repN=rep?rep.n:1,repU=rep?rep.unit:'日';
-  const cats=['任务','教学','工作','学生','活动','生活','其他'];
+  const cats=TODO_CATS;
   const pris=['高','中','低'];
   const units=['日','周','月','年'];
-  const catVal=t.cat||'教学',priVal=t.pri||'中',unitVal=repU;
+  const catVal=t.cat||todoDefaultCat(),priVal=t.pri||'中',unitVal=repU;
   const dueVal=t.due||presetDue||todayISO();
   const catTrig=`<div class="bk-range-wrap"><button type="button" class="bk-range-trigger" style="height:38px;border-radius:99px" onclick="bkSelOpen('todo_cat_pop',event)"><span class="bk-trigger-text">${esc(catVal)}</span></button><div class="bk-range-pop" id="todo_cat_pop" style="display:none">${bkOpts(cats.map(c=>({k:c,l:c,pick:'todoCatPick'})),catVal)}</div></div><input type="hidden" name="cat" value="${esc(catVal)}">`;
   const priTrig=`<div class="bk-range-wrap"><button type="button" class="bk-range-trigger" style="height:38px;border-radius:99px" onclick="bkSelOpen('todo_pri_pop',event)"><span class="bk-trigger-text">${esc(priVal)}</span></button><div class="bk-range-pop" id="todo_pri_pop" style="display:none">${bkOpts(pris.map(p=>({k:p,l:p,pick:'todoPriPick'})),priVal)}</div></div><input type="hidden" name="pri" value="${esc(priVal)}">`;
@@ -8288,6 +8293,7 @@ modal.addEventListener('submit',e=>{
   const v=n=>f.elements[n]?f.elements[n].value:'';
   if(form==='todo'){const id=f.dataset.id;const hasDue=document.getElementById('hasDueCb')&&document.getElementById('hasDueCb').checked;
     const type=hasDue?'deadline':'task';const cat=(v('cat')||'教学').trim();
+    todoLastCatSet(cat); /* r1516：记住本次类别，供「全部」筛选下新增时默认 */
     const repOn=document.getElementById('repCb')&&document.getElementById('repCb').checked;
     const repeat=repOn?{n:Math.max(1,Math.min(999,+v('repN')||1)),unit:v('repUnit')||'日'}:null;
     const o={type,title:v('title'),pri:v('pri'),cat,repeat,status:id?(S.todos.find(x=>x.id===id).status):'active'};
@@ -9644,7 +9650,7 @@ function selHtml(id,summary,opts){return `<div class="bk-range-wrap" id="${id}_w
 function bkSelOpen(pid,e){e.stopPropagation();const p=document.getElementById(pid);const open=p&&p.style.display==='block';closeAllBkPops();if(p&&!open){let trig=p.previousElementSibling;if(!trig||!trig.classList||!trig.classList.contains('bk-range-trigger')){trig=p.parentElement&&p.parentElement.querySelector('.bk-range-trigger');}p.style.display='block';if(trig&&trig.classList&&trig.classList.contains('bk-range-trigger'))trig.classList.add('open');const inModal=p.closest('.modal');if(inModal&&trig){const r=trig.getBoundingClientRect();p.style.position='fixed';p.style.top=(r.bottom+4)+'px';p.style.left=r.left+'px';p.style.minWidth=Math.max(r.width,140)+'px';p.style.zIndex='70';const ph=p.offsetHeight;const flipUp=window.innerHeight-r.bottom<ph+8;if(flipUp){p.style.top=Math.max(8,r.top-ph-4)+'px';}else if(p.offsetHeight+parseFloat(p.style.top)>window.innerHeight-8){p.style.top=Math.max(8,window.innerHeight-ph-8)+'px';}if(parseFloat(p.style.left)+p.offsetWidth>window.innerWidth-8){p.style.left=Math.max(8,window.innerWidth-p.offsetWidth-8)+'px';}}}}
 /* 待办弹窗：类别/优先级/重复单位 下拉（bk-range 弹层，与学期弹层同款）选择回填 */
 function todoBkPick(map,val){const pop=document.querySelector('form[data-form="todo"] #todo_'+map+'_pop');const wrap=pop&&pop.closest('.bk-range-wrap');if(wrap){const txt=wrap.querySelector('.bk-trigger-text');if(txt)txt.textContent=val;const hid=document.querySelector('form[data-form="todo"] [name="'+map+'"]');if(hid)hid.value=val;}closeAllBkPops();}
-function todoCatPick(v){todoBkPick('cat',v);}
+function todoCatPick(v){todoBkPick('cat',v);todoLastCatSet(v);}
 function todoPriPick(v){todoBkPick('pri',v);}
 function todoUnitPick(v){todoBkPick('repUnit',v);}
 function bkSelPick(fn,val){if(window[fn])window[fn](val);}
