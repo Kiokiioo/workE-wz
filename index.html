@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1517</title>
+<title>工作E · v20260902-r1518</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1930,10 +1930,13 @@ function planDoneDateOf(p,cid){return (p.doneDates&&p.doneDates[cid])||(planDone
 /* 读出时按「本班是否完成」投射 done/doneDate；写入一律回 S.plan 原条目（按 id 寻址） */
 function planWithDone(p,cid){if(!p||!p.doneClasses)return p;const done=planDoneBy(p,cid);
   return Object.assign({},p,{done:done,doneDate:planDoneDateOf(p,cid)});}
-function classPlan(cid,subj){return S.plan.filter(p=>(p.classId===cid||p.classId===ALL_CLASS||!p.classId)&&(!subj||(p.subject||'')===subj)).map(p=>planWithDone(p,cid)).sort((a,b)=>a.order-b.order);}
+/* r1518：跨班同内容合并后，归属班级记在 srcClasses；读取按「本班 + ALL_CLASS + srcClasses」判断，
+   未参与合并的班仍不可见（守住 r1351 单班 temp 不污染其他班课程进度的口径） */
+function planInClass(p,cid){return !!p&&(!p.classId||p.classId===cid||p.classId===ALL_CLASS||(Array.isArray(p.srcClasses)&&p.srcClasses.indexOf(cid)>=0));}
+function classPlan(cid,subj){return S.plan.filter(p=>planInClass(p,cid)&&(!subj||(p.subject||'')===subj)).map(p=>planWithDone(p,cid)).sort((a,b)=>a.order-b.order);}
 function coursePlan(c){if(!c)return [];const cid=classIdOfName(c.cls);const subj=(c.subject||'').trim();
   const sem=semIdOfName(c.sem)||'';
-  return S.plan.filter(p=>(!p.classId||p.classId===cid||p.classId===ALL_CLASS)&&(!subj||(p.subject||'')===subj)
+  return S.plan.filter(p=>planInClass(p,cid)&&(!subj||(p.subject||'')===subj)
     &&(!p.sem||!sem||p.sem===sem)).map(p=>planWithDone(p,cid)).sort((a,b)=>a.order-b.order);}
 function isArchivedClass(cid){const c=cls(cid);return !!(c&&c.archived);}
 function activeClassIds(){return new Set(S.classes.filter(c=>!c.archived).map(c=>c.id));}
@@ -7088,7 +7091,7 @@ function planVisibleItems(){
   /* r1184：学期筛选容错——孤儿学期（p.sem 指向已删除/重建后失联的学期 id）视为无学期，恒显示。
      否则学期删除/重建（或跨端合并复活）后，导入的条目在任何学期筛选下都不可见，
      而「教学进度」卡片不筛学期照常显示 → 两边条目对不上（用户看到的「不同步」）。 */
-  return planScopeItems().filter(p=>!p||!p.classId||p.classId===ALL_CLASS||!isArchivedClass(p.classId))
+  return planScopeItems().filter(p=>!p||!p.classId||p.classId===ALL_CLASS||!isArchivedClass(p.classId)||(Array.isArray(p.srcClasses)&&p.srcClasses.some(cid=>!isArchivedClass(cid))))
     .filter(p=>(S._planSem===ALL_CLASS||!p.sem||p.sem===S._planSem||!S.semesters.some(s=>s.id===p.sem))
     &&(S._planSubject===''||(p.subject||'')===S._planSubject)).sort((a,b)=>a.order-b.order);
 }
@@ -7457,8 +7460,9 @@ function fld2(label,inner){return `<div class="field" style="flex:1;min-width:0;
 function planRenameInLogs(oldTitle,newTitle,scope){
   oldTitle=String(oldTitle||'').trim();newTitle=String(newTitle||'').trim();
   if(!oldTitle||!newTitle||oldTitle===newTitle)return;
+  const scopeNames=scope?(Array.isArray(scope.clsNames)?scope.clsNames:(scope.clsName?[scope.clsName]:[])):null;
   (S.courses||[]).forEach(c=>{
-    if(scope&&(String(c.cls||'').trim()!==String(scope.clsName||'').trim()||String(c.subject||'')!==String(scope.subject||'')))return;
+    if(scope&&scopeNames&&(scopeNames.indexOf(String(c.cls||'').trim())<0||String(c.subject||'')!==String(scope.subject||'')))return;
     (c.progressLog||[]).forEach(r=>{
     ['doneTasks','extraDone','nextTask','unfinished'].forEach(k=>{const a=r[k]; /* r1422：补 unfinished——教学进度安排改名后进度记录里「待完成」仍显示第一版 */
       if(Array.isArray(a)){let ch=false;
@@ -7474,12 +7478,17 @@ function planRenameInLogs(oldTitle,newTitle,scope){
 }
 /* r1424：删除 temp（超额/待完成）任务时同步清理课程记录——今日课表「⚠ 待完成」行读 c.unfinished 快照，
    删除任务不清快照则残留删除前内容；进度记录 unfinished 同理。范围限定单班单科（同 r1423，防跨班同名误清）。 */
+/* r1518：收集 temp 条目的所有归属班级（首建班 + 合并班 + 已完成班），供改名/删快照圈定范围 */
+function planSnapClasses(p){
+  const ids=[];const add=id=>{if(id&&ids.indexOf(id)<0)ids.push(id);};
+  add(p&&p.classId);(p&&p.srcClasses||[]).forEach(add);(p&&p.doneClasses||[]).forEach(add);return ids;
+}
 function planDeleteUnfinishedSnap(classId,subj,title){
-  const cn=(cls(classId)||{}).name||'';
-  if(!cn||!title)return;
+  const cns=(Array.isArray(classId)?classId:[classId]).map(id=>(cls(id)||{}).name||'').filter(Boolean);
+  if(!cns.length||!title)return;
   const tt=String(title).trim();
   (S.courses||[]).forEach(c=>{
-    if(c.archived||String(c.cls||'').trim()!==cn||String(c.subject||'')!==String(subj||''))return;
+    if(c.archived||cns.indexOf(String(c.cls||'').trim())<0||String(c.subject||'')!==String(subj||''))return;
     let ch=false;
     if(Array.isArray(c.unfinished)){const b=c.unfinished.length;c.unfinished=c.unfinished.filter(x=>String(x).trim()!==tt);if(c.unfinished.length!==b){ch=true;}}
     (c.progressLog||[]).forEach(r=>{
@@ -7809,11 +7818,27 @@ function saveProgressForm(f){
   const ins=doneCp.length?Math.max(...doneCp.map(p=>p.order)):0;
   const bumpN=extra.length+nts.length;
   /* r107：被挪位的条目也要盖 _at（旧写法只改 order 不盖戳 → 对端旧值可反压） */
-  if(bumpN){const bumped=[];S.plan.forEach(p=>{if((!p.classId||p.classId===cl||p.classId===ALL_CLASS)&&(!subj||(p.subject||'')===subj)&&p.order>ins){p.order+=bumpN;bumped.push(p);}});touchPlan(bumped);} /* r1420：补 !p.classId——coursePlan 读取把无归属老任务算给每个班，下移却漏掉 → order 并列顺序错乱 */
+  if(bumpN){const bumped=[];S.plan.forEach(p=>{if(planInClass(p,cl)&&(!subj||(p.subject||'')===subj)&&p.order>ins){p.order+=bumpN;bumped.push(p);}});touchPlan(bumped);} /* r1420：补 !p.classId——coursePlan 读取把无归属老任务算给每个班，下移却漏掉 → order 并列顺序错乱 */
   let ord=ins+1;
+  /* r1518：同类型（额外+额外 / 新增+新增）跨班同内容自动合并为一条，srcClasses 记所有并入班级；
+     跨类型不合并（新增 vs 额外语义不同）。classId 仍挂首建班，读取层 planInClass 按 srcClasses 放行归属班 */
+  const pSem=c.sem?semIdOfName(c.sem):'';
+  const planMergeTemp=(t,tag)=>{
+    const hit=S.plan.find(q=>q&&q.temp&&q.tag===tag&&q.title===t&&(q.subject||'')===subj&&(q.sem||'')===pSem);
+    if(hit){
+      hit.srcClasses=Array.isArray(hit.srcClasses)?hit.srcClasses.slice():([hit.classId].filter(Boolean));
+      if(!hit.srcClasses.length&&Array.isArray(hit.doneClasses))hit.srcClasses=hit.doneClasses.slice();
+      if(hit.srcClasses.indexOf(cl)<0)hit.srcClasses.push(cl);
+      if(tag==='额外'){hit.doneClasses=Array.isArray(hit.doneClasses)?hit.doneClasses.slice():[];if(hit.doneClasses.indexOf(cl)<0)hit.doneClasses.push(cl);hit.doneDates=hit.doneDates||{};hit.doneDates[cl]=when;}
+      touchPlan(hit);return;
+    }
+    S.plan.push({id:uid(),classId:cl,subject:subj,title:t,order:ord++,done:false,
+      doneClasses:tag==='额外'?[cl]:[],doneDates:tag==='额外'?{[cl]:when}:{},
+      temp:true,tag,sem:pSem,srcClasses:[cl],_at:Date.now()});
+  };
   /* r1351：超额完成/待完成只挂当前班级（classId:cl），不再 ALL_CLASS 全局——避免进入其他班级的课程进度 */
-  extra.forEach(t=>{S.plan.push({id:uid(),classId:cl,subject:subj,title:t,order:ord++,done:false,doneClasses:[cl],doneDates:{[cl]:when},temp:true,tag:'额外',sem:c.sem?semIdOfName(c.sem):'',_at:Date.now()});});
-  nts.forEach(t=>{S.plan.push({id:uid(),classId:cl,subject:subj,title:t,order:ord++,done:false,doneClasses:[],doneDates:{},temp:true,tag:'新增',sem:c.sem?semIdOfName(c.sem):'',_at:Date.now()});});
+  extra.forEach(t=>planMergeTemp(t,'额外'));
+  nts.forEach(t=>planMergeTemp(t,'新增'));
   c.unfinished=nts.slice();c.unfinishedDate=when;c._at=Date.now(); /* r1417：待完成 textarea 实为 name=nextTask（v('unfinished') 字段不存在恒空，⚠待完成行因此失效）；存本次记录的待完成，下次记录自动更新，未记录则为空即隐藏。r1422：补盖 _at——课程字段改动不盖戳会被跨端旧值反压。r1436：补 unfinishedDate=记录日期——⚠行仅记录当天显示、下节课浮顶判断均依赖它 */
   const plan=coursePlan(c);const tot=plan.length,dn=plan.filter(p=>p.done).length;
   c.progress=tot?Math.round(dn/tot*100):0;
@@ -8471,7 +8496,8 @@ modal.addEventListener('submit',e=>{
       });
       /* r1423：超额/待完成（temp）任务只属于单班单科（r1351），改名同步限定到该班该科——
          基础任务（全局/多班共用）保持全局替换（标题出现在各班 progressLog 属正常映射） */
-      const _rnScope=(p.temp&&p.classId&&p.classId!==ALL_CLASS)?{clsName:(cls(p.classId)||{}).name||'',subject:oldSubj}:null;
+      const _rnIds=(p.temp&&p.classId&&p.classId!==ALL_CLASS)?planSnapClasses(p):null;
+      const _rnScope=_rnIds?{clsNames:_rnIds.map(id=>(cls(id)||{}).name||'').filter(Boolean),subject:oldSubj}:null;
       planRenameInLogs(oldTitle,title,_rnScope);
       tagStates.forEach(t=>{if(t.on!==!!wasDone[t.cid])planLogToggleClass(t.cid,subj,title,t.on);});
       touchPlan(p);save();closeModal();
@@ -8714,7 +8740,7 @@ document.body.addEventListener('click',e=>{
   else if(a==='plan-del'){const p=S.plan.find(x=>x.id===id);if(p){_pendingPlanDel=id;openModal('删除教学任务',`<p style="margin:0 0 12px;color:var(--text-2);font-size:14px">确定删除「${esc(p.title)}」？</p><div class="modal-foot"><button type="button" onclick="closeModal()" title="取消" aria-label="取消" style="width:38px;height:38px;border-radius:99px;border:1px solid var(--border);background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#444441;flex:none">${iconSvg('取消叉',20)}</button><button type="button" class="btn" data-action="do-plan-del" title="确认删除" aria-label="确认删除" style="flex:none;width:38px;height:38px;border-radius:99px;border:none;background:var(--danger);color:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center">${iconSvg('trash',20)}</button></div>`);}} /* r1419：取消/确认文字键→38px 图标圆键（方案A：确认=红底垃圾桶），仅删除教学任务弹层；通用 confirmModal 不动 */
   /* r107：删除不再全表重编 order（展示按 order 相对排序，留空洞无碍）——旧写法 forEach(p,k)=>p.order=k+1
      会按数组位置改写所有班条目的 order，把其他班 ↑/↓/拖拽造成的排序改动一并打回数组旧序。 */
-  else if(a==='do-plan-del'){const _dp=S.plan.find(x=>x.id===_pendingPlanDel);if(_dp&&_dp.temp)planDeleteUnfinishedSnap(_dp.classId,_dp.subject,_dp.title); /* r1424：删 temp 任务同步清课程待完成快照，防今日课表残留 */S.plan=S.plan.filter(x=>x.id!==_pendingPlanDel);_pendingPlanDel='';save();closeModal();planRender();toast('已删除');}
+  else if(a==='do-plan-del'){const _dp=S.plan.find(x=>x.id===_pendingPlanDel);if(_dp&&_dp.temp)planDeleteUnfinishedSnap(planSnapClasses(_dp),_dp.subject,_dp.title); /* r1424：删 temp 任务同步清课程待完成快照，防今日课表残留 */S.plan=S.plan.filter(x=>x.id!==_pendingPlanDel);_pendingPlanDel='';save();closeModal();planRender();toast('已删除');}
   else if(a==='do-cp-del'){const pid=_pendingCpDelPid;_pendingCpDelPid='';closeModal();
     /* r1346：班级详情的条目来自课程确认记录，删除须同步从该班课程的 progressLog 撤销 */
     const _clv=(/^#clview\/(.+)$/.exec(location.hash||'')||[])[1]||(S._clId||'');
@@ -8756,14 +8782,14 @@ document.body.addEventListener('click',e=>{
     let ord=maxOrd+1;
     const _delTemp=[]; /* r1424：收集本次连带删除的 temp 任务，删除后清课程待完成快照 */
     while(true){
-      const next=S.plan.find(x=>x.order===ord&&(x.classId===cid||x.classId===ALL_CLASS)&&(!subj||!x.subject||x.subject===subj)&&x.temp);
+      const next=S.plan.find(x=>x.order===ord&&planInClass(x,cid)&&(!subj||!x.subject||x.subject===subj)&&x.temp);
       if(!next)break;
       _delTemp.push(next);
       S.plan=S.plan.filter(x=>x.id!==next.id);ord++;
     }
     /* r1424：删除/撤销的 temp（超额/待完成）任务同步清课程快照——今日课表「⚠ 待完成」行读 c.unfinished，不清则残留 */
-    if(p0.temp)planDeleteUnfinishedSnap(p0.classId,subj,p0.title);
-    _delTemp.forEach(x=>planDeleteUnfinishedSnap(x.classId,x.subject,x.title));
+    if(p0.temp)planDeleteUnfinishedSnap(planSnapClasses(p0),subj,p0.title);
+    _delTemp.forEach(x=>planDeleteUnfinishedSnap(planSnapClasses(x),x.subject,x.title));
     // 重排同班级+科目顺序，保证 1..n 连续
     const list=S.plan.filter(x=>(x.classId===cid||x.classId===ALL_CLASS)&&(!subj||!x.subject||x.subject===subj)).sort((a,b)=>a.order-b.order);
     let i=1;list.forEach(x=>x.order=i++);
