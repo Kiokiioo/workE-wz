@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1518</title>
+<title>工作E · v20260902-r1519</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -7196,13 +7196,46 @@ function planReorder(from,to,after){
   touchPlan(S.plan);   /* r105：重排即全表盖戳——整个 plan 集合以本端为最新 */
   save();planRender();
 }
+/* r1519：按 DOM 顺序手术式重排可见条目（只在可见槽位内换位，不可见条目原位不动） */
+function planCommitDrag(ids){
+  if(planLocked()||!Array.isArray(ids)||ids.length<2)return;
+  const vis=new Set(ids),byId=new Map(S.plan.map(p=>[p.id,p]));
+  const slots=[];S.plan.forEach((p,i)=>{if(vis.has(p.id))slots.push(i);});
+  if(slots.length!==ids.length)return;
+  const moved=ids.map(id=>byId.get(id));
+  if(moved.some(p=>!p))return;
+  if(ids.every((id,k)=>S.plan[slots[k]]&&S.plan[slots[k]].id===id))return;
+  slots.forEach((si,k)=>{S.plan[si]=moved[k];});
+  S.plan.forEach((p,k)=>p.order=k+1);
+  touchPlan(S.plan);
+  save();planRender();
+}
 /* 长按/拖拽初始化（桌面 HTML5 drag + 移动端长按 500ms 触发），一次性全局委托。
    实时让位：源行占位随指针在列表内搬移（其他行即时上下移动填补），松手按 DOM 顺序落定数据 */
+/* 长按/拖拽初始化（桌面 HTML5 drag + 移动端长按 420ms 触发），一次性全局委托。
+   实时让位：源行占位随指针在列表内搬移（其他行即时上下移动填补），松手按 DOM 顺序落定数据。
+   r1519：① 补回缺失的 planCommitDrag；② 长按用最新坐标、位移>10px 取消长按放行滚动，
+   生效后锁 body（iOS 唯一可靠阻断原生滚动链法）；③ rAF 节流让位 + commit try/finally 清残态。 */
 (function initPlanDrag(){
   if(window.__planDragInit)return;window.__planDragInit=1;
   const body=document.body;
-  let dragId=null,touch=null,timer=null,off=null,ghost=null;
+  let dragId=null,touch=null,timer=null,off=null,ghost=null,raf=0,lastPt=null,bodyLock=null;
   const wraps=()=>[...document.querySelectorAll('#planList .rec-wrap')];
+  const lockBody=()=>{
+    if(bodyLock!==null)return;
+    const sy=window.pageYOffset||document.documentElement.scrollTop||0;
+    const sw=window.innerWidth-(document.documentElement.clientWidth||window.innerWidth);
+    body.style.position='fixed';body.style.top=(-sy)+'px';
+    body.style.left='0';body.style.right='0';body.style.width='100%';
+    if(sw>0&&sw<40)body.style.paddingRight=sw+'px';
+    bodyLock=sy;
+  };
+  const unlockBody=()=>{
+    if(bodyLock===null)return;
+    const sy=bodyLock;bodyLock=null;
+    body.style.position='';body.style.top='';body.style.left='';body.style.right='';body.style.width='';body.style.paddingRight='';
+    try{window.scrollTo(0,sy);}catch(_){}
+  };
   /* 克隆浮卡：源行加 .drag-source 变淡占位，克隆 fixed 跟随指针（白卡圆角浮起） */
   const makeGhost=(row,x,y)=>{
     ghost=row.cloneNode(true);
@@ -7232,17 +7265,27 @@ function planReorder(from,to,after){
     const rec=target.querySelector('.rec');
     if(rec)rec.classList.add(after?'drag-after':'drag-before');
     if(after){if(target.nextElementSibling!==src)list.insertBefore(src,target.nextElementSibling);}
-    else{if(target!==src)list.insertBefore(src,target);}
+    else{if(target.previousElementSibling!==src)list.insertBefore(src,target);}
   };
-  /* r107：按当前 DOM 顺序落定数据 —— 委托给全局 planCommitDrag（手术式，只动可见条目），见其注释 */
+  /* rAF 节流：高频 touchmove 只保留最新一帧做让位，避免反复重排抖动 */
+  const queueShift=(x,y)=>{
+    lastPt={x,y};
+    if(raf)return;
+    raf=requestAnimationFrame(()=>{raf=0;if(lastPt)shift(lastPt.x,lastPt.y);});
+  };
+  const cancelShift=()=>{if(raf){cancelAnimationFrame(raf);raf=0;}lastPt=null;};
+  /* r107：按当前 DOM 顺序落定数据 —— 委托给全局 planCommitDrag（手术式，只动可见条目） */
   const commit=()=>{
     const list=document.getElementById('planList');if(!list)return;
-    planCommitDrag([...list.querySelectorAll('.rec-wrap')].map(w=>w.dataset.id));
+    try{planCommitDrag([...list.querySelectorAll('.rec-wrap')].map(w=>w.dataset.id));}
+    finally{clearState();}
   };
   const clearState=()=>{
+    cancelShift();
     if(ghost&&ghost.parentNode)ghost.parentNode.removeChild(ghost);ghost=null;
     wraps().forEach(w=>{const rr=w.querySelector('.rec');if(rr)rr.classList.remove('drag-before','drag-after');w.classList.remove('drag-source');});
     window.__planDragOn=false;
+    unlockBody();
     dragId=null;touch=null;off=null;
   };
   body.addEventListener('dragstart',e=>{
@@ -7257,36 +7300,40 @@ function planReorder(from,to,after){
   body.addEventListener('dragover',e=>{
     if(!dragId)return;e.preventDefault();e.dataTransfer.dropEffect='move';
     moveGhost(e.clientX,e.clientY);
-    shift(e.clientX,e.clientY);
+    queueShift(e.clientX,e.clientY);
   });
   body.addEventListener('drop',e=>{
     if(!dragId)return;e.preventDefault();
     moveGhost(e.clientX,e.clientY);
     shift(e.clientX,e.clientY);
     commit();
-    clearState();
   });
   body.addEventListener('dragend',clearState);
   body.addEventListener('touchstart',e=>{
     if(planLocked())return;
+    clearTimeout(timer);
     const row=e.target.closest('#planList .rec');if(!row||e.target.closest('input,button'))return;
-    const t=e.touches[0];
-    touch={id:row.dataset.id,row,active:false};
+    const t=e.touches[0];if(!t)return;
+    touch={id:row.dataset.id,row,active:false,sx:t.clientX,sy:t.clientY,x:t.clientX,y:t.clientY};
     timer=setTimeout(()=>{
-      if(touch&&!touch.active){touch.active=true;makeGhost(row,t.clientX,t.clientY);}
-    },500);
+      if(touch&&!touch.active){touch.active=true;lockBody();makeGhost(touch.row,touch.x,touch.y);}
+    },420);
   },{passive:true});
   body.addEventListener('touchmove',e=>{
-    if(!touch||!touch.active)return;e.preventDefault();
-    const t=e.touches[0];
-    moveGhost(t.clientX,t.clientY);
-    shift(t.clientX,t.clientY);
-  },{passive:false});
-  body.addEventListener('touchend',e=>{
-    clearTimeout(timer);
     if(!touch)return;
-    if(touch.active)commit();
-    clearState();
+    const t=e.touches[0];if(!t)return;
+    touch.x=t.clientX;touch.y=t.clientY;
+    if(!touch.active){
+      if(Math.hypot(t.clientX-touch.sx,t.clientY-touch.sy)>10){clearTimeout(timer);touch=null;}
+      return;
+    }
+    if(e.cancelable)e.preventDefault();
+    moveGhost(t.clientX,t.clientY);
+    queueShift(t.clientX,t.clientY);
+  },{passive:false});
+  body.addEventListener('touchend',()=>{
+    clearTimeout(timer);
+    if(touch&&touch.active)commit();else clearState();
   });
   body.addEventListener('touchcancel',()=>{clearTimeout(timer);clearState();});
 })();
