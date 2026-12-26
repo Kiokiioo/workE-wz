@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1519</title>
+<title>工作E · v20260902-r1520</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -7210,31 +7210,26 @@ function planCommitDrag(ids){
   touchPlan(S.plan);
   save();planRender();
 }
-/* 长按/拖拽初始化（桌面 HTML5 drag + 移动端长按 500ms 触发），一次性全局委托。
-   实时让位：源行占位随指针在列表内搬移（其他行即时上下移动填补），松手按 DOM 顺序落定数据 */
 /* 长按/拖拽初始化（桌面 HTML5 drag + 移动端长按 420ms 触发），一次性全局委托。
    实时让位：源行占位随指针在列表内搬移（其他行即时上下移动填补），松手按 DOM 顺序落定数据。
-   r1519：① 补回缺失的 planCommitDrag；② 长按用最新坐标、位移>10px 取消长按放行滚动，
-   生效后锁 body（iOS 唯一可靠阻断原生滚动链法）；③ rAF 节流让位 + commit try/finally 清残态。 */
+   r1520（iOS 真机根因）：touch-action:pan-y 会让 iOS 在 touchstart 阶段就把手势判给原生滚动链，
+   长按后再锁 body 已来不及，touchmove 不再可靠派发 → 浮卡停在起点卡住。
+   故在列表行 touchstart 起手即 preventDefault 彻底接管手势（按钮/输入框除外，保留原生点击），
+   JS 自行实现跟手滚动 + 松手惯性；长按 420ms 且位移 ≤8px 进入拖拽，松手落定并清残态。 */
 (function initPlanDrag(){
   if(window.__planDragInit)return;window.__planDragInit=1;
   const body=document.body;
-  let dragId=null,touch=null,timer=null,off=null,ghost=null,raf=0,lastPt=null,bodyLock=null;
+  let dragId=null,touch=null,timer=null,off=null,ghost=null,raf=0,lastPt=null;
   const wraps=()=>[...document.querySelectorAll('#planList .rec-wrap')];
-  const lockBody=()=>{
-    if(bodyLock!==null)return;
-    const sy=window.pageYOffset||document.documentElement.scrollTop||0;
-    const sw=window.innerWidth-(document.documentElement.clientWidth||window.innerWidth);
-    body.style.position='fixed';body.style.top=(-sy)+'px';
-    body.style.left='0';body.style.right='0';body.style.width='100%';
-    if(sw>0&&sw<40)body.style.paddingRight=sw+'px';
-    bodyLock=sy;
-  };
-  const unlockBody=()=>{
-    if(bodyLock===null)return;
-    const sy=bodyLock;bodyLock=null;
-    body.style.position='';body.style.top='';body.style.left='';body.style.right='';body.style.width='';body.style.paddingRight='';
-    try{window.scrollTo(0,sy);}catch(_){}
+  const inertia=v=>{
+    let vel=v*16;
+    const step=()=>{
+      if(Math.abs(vel)<0.6)return;
+      try{window.scrollBy(0,vel);}catch(_){}
+      vel*=0.94;
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   };
   /* 克隆浮卡：源行加 .drag-source 变淡占位，克隆 fixed 跟随指针（白卡圆角浮起） */
   const makeGhost=(row,x,y)=>{
@@ -7285,7 +7280,6 @@ function planCommitDrag(ids){
     if(ghost&&ghost.parentNode)ghost.parentNode.removeChild(ghost);ghost=null;
     wraps().forEach(w=>{const rr=w.querySelector('.rec');if(rr)rr.classList.remove('drag-before','drag-after');w.classList.remove('drag-source');});
     window.__planDragOn=false;
-    unlockBody();
     dragId=null;touch=null;off=null;
   };
   body.addEventListener('dragstart',e=>{
@@ -7312,28 +7306,40 @@ function planCommitDrag(ids){
   body.addEventListener('touchstart',e=>{
     if(planLocked())return;
     clearTimeout(timer);
-    const row=e.target.closest('#planList .rec');if(!row||e.target.closest('input,button'))return;
+    const row=e.target.closest('#planList .rec');
+    if(!row||e.target.closest('input,button,a,select,textarea'))return;
     const t=e.touches[0];if(!t)return;
-    touch={id:row.dataset.id,row,active:false,sx:t.clientX,sy:t.clientY,x:t.clientX,y:t.clientY};
+    /* ★ iOS 关键：起手即拦住原生滚动/缩放，整段手势由 JS 掌控，touchmove 绝不丢失 */
+    if(e.cancelable)e.preventDefault();
+    touch={id:row.dataset.id,row,active:false,scrolling:false,sx:t.clientX,sy:t.clientY,x:t.clientX,y:t.clientY,lastY:t.clientY,lastT:Date.now(),vy:0};
     timer=setTimeout(()=>{
-      if(touch&&!touch.active){touch.active=true;lockBody();makeGhost(touch.row,touch.x,touch.y);}
+      if(touch&&!touch.active&&!touch.scrolling){touch.active=true;makeGhost(touch.row,touch.x,touch.y);}
     },420);
-  },{passive:true});
+  },{passive:false});
   body.addEventListener('touchmove',e=>{
     if(!touch)return;
     const t=e.touches[0];if(!t)return;
+    if(e.cancelable)e.preventDefault();
+    const dy=touch.lastY-t.clientY;
+    const now=Date.now(),dt=Math.max(1,now-touch.lastT);
+    touch.vy=dy/dt;
+    touch.lastY=t.clientY;touch.lastT=now;
     touch.x=t.clientX;touch.y=t.clientY;
-    if(!touch.active){
-      if(Math.hypot(t.clientX-touch.sx,t.clientY-touch.sy)>10){clearTimeout(timer);touch=null;}
+    if(touch.active){
+      moveGhost(t.clientX,t.clientY);
+      queueShift(t.clientX,t.clientY);
       return;
     }
-    if(e.cancelable)e.preventDefault();
-    moveGhost(t.clientX,t.clientY);
-    queueShift(t.clientX,t.clientY);
+    if(!touch.scrolling&&Math.hypot(t.clientX-touch.sx,t.clientY-touch.sy)>8){clearTimeout(timer);touch.scrolling=true;}
+    if(touch.scrolling){try{window.scrollBy(0,dy);}catch(_){}}
   },{passive:false});
   body.addEventListener('touchend',()=>{
     clearTimeout(timer);
-    if(touch&&touch.active)commit();else clearState();
+    if(touch&&touch.active){commit();}
+    else{
+      if(touch&&touch.scrolling&&Math.abs(touch.vy)>0.05)inertia(touch.vy);
+      clearState();
+    }
   });
   body.addEventListener('touchcancel',()=>{clearTimeout(timer);clearState();});
 })();
