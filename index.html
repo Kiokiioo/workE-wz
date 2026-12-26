@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1520</title>
+<title>工作E · v20260902-r1521</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -7215,17 +7215,44 @@ function planCommitDrag(ids){
    r1520（iOS 真机根因）：touch-action:pan-y 会让 iOS 在 touchstart 阶段就把手势判给原生滚动链，
    长按后再锁 body 已来不及，touchmove 不再可靠派发 → 浮卡停在起点卡住。
    故在列表行 touchstart 起手即 preventDefault 彻底接管手势（按钮/输入框除外，保留原生点击），
-   JS 自行实现跟手滚动 + 松手惯性；长按 420ms 且位移 ≤8px 进入拖拽，松手落定并清残态。 */
+   JS 自行实现跟手滚动 + 松手惯性；长按 420ms 且位移 ≤8px 进入拖拽，松手落定并清残态。
+   r1521：#planList 自身是 max-height:240px;overflow:auto 的独立滚动容器，起手 preventDefault 后
+   只滚 window 会导致列表滑不动、外层页面反被滚走；改为从起手元素向上收集可滚容器逐级链式滚动。 */
 (function initPlanDrag(){
   if(window.__planDragInit)return;window.__planDragInit=1;
   const body=document.body;
   let dragId=null,touch=null,timer=null,off=null,ghost=null,raf=0,lastPt=null;
   const wraps=()=>[...document.querySelectorAll('#planList .rec-wrap')];
-  const inertia=v=>{
+  /* 从起手元素向上收集所有可纵向滚动的祖先容器（含 #planList 独立滚动区），最后回退 window */
+  const scrollTargets=start=>{
+    const out=[];let n=start;
+    while(n&&n!==document.body&&n!==document.documentElement){
+      const cs=getComputedStyle(n);
+      if(/(auto|scroll)/.test(cs.overflowY)&&n.scrollHeight>n.clientHeight+1)out.push(n);
+      n=n.parentElement;
+    }
+    out.push(window);return out;
+  };
+  /* 按原生滚动链逐级消费 dy：先滚最内层，到边界后把余量传给外层，避免外层页面先跑 */
+  const scrollChain=(targets,dy)=>{
+    let rest=dy;
+    for(const t of targets){
+      if(Math.abs(rest)<0.5)break;
+      const cur=t===window?(window.scrollY||document.documentElement.scrollTop||0):t.scrollTop;
+      const max=t===window?Math.max(0,document.documentElement.scrollHeight-window.innerHeight):Math.max(0,t.scrollHeight-t.clientHeight);
+      const next=Math.max(0,Math.min(max,cur+rest));
+      const applied=next-cur;
+      if(Math.abs(applied)>0.01){
+        if(t===window){try{window.scrollTo(0,next);}catch(_){}}else{t.scrollTop=next;}
+      }
+      rest-=applied;
+    }
+  };
+  const inertia=(v,targets)=>{
     let vel=v*16;
     const step=()=>{
       if(Math.abs(vel)<0.6)return;
-      try{window.scrollBy(0,vel);}catch(_){}
+      scrollChain(targets,vel);
       vel*=0.94;
       requestAnimationFrame(step);
     };
@@ -7311,7 +7338,7 @@ function planCommitDrag(ids){
     const t=e.touches[0];if(!t)return;
     /* ★ iOS 关键：起手即拦住原生滚动/缩放，整段手势由 JS 掌控，touchmove 绝不丢失 */
     if(e.cancelable)e.preventDefault();
-    touch={id:row.dataset.id,row,active:false,scrolling:false,sx:t.clientX,sy:t.clientY,x:t.clientX,y:t.clientY,lastY:t.clientY,lastT:Date.now(),vy:0};
+    touch={id:row.dataset.id,row,active:false,scrolling:false,sx:t.clientX,sy:t.clientY,x:t.clientX,y:t.clientY,lastY:t.clientY,lastT:Date.now(),vy:0,targets:scrollTargets(e.target)};
     timer=setTimeout(()=>{
       if(touch&&!touch.active&&!touch.scrolling){touch.active=true;makeGhost(touch.row,touch.x,touch.y);}
     },420);
@@ -7331,13 +7358,13 @@ function planCommitDrag(ids){
       return;
     }
     if(!touch.scrolling&&Math.hypot(t.clientX-touch.sx,t.clientY-touch.sy)>8){clearTimeout(timer);touch.scrolling=true;}
-    if(touch.scrolling){try{window.scrollBy(0,dy);}catch(_){}}
+    if(touch.scrolling){scrollChain(touch.targets,dy);}
   },{passive:false});
   body.addEventListener('touchend',()=>{
     clearTimeout(timer);
     if(touch&&touch.active){commit();}
     else{
-      if(touch&&touch.scrolling&&Math.abs(touch.vy)>0.05)inertia(touch.vy);
+      if(touch&&touch.scrolling&&Math.abs(touch.vy)>0.05)inertia(touch.vy,touch.targets);
       clearState();
     }
   });
