@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1524</title>
+<title>工作E · v20260902-r1527</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -5123,7 +5123,7 @@ function cmpThrPop(k,classId){
     <div class="hint" style="font-size:11px;color:var(--text-3);margin-bottom:8px">点击修改下方数值，实时更新该分数人数</div>
     <div class="field"><label>设定分数线的数值</label><div style="display:flex;align-items:center;gap:8px"><span>${label}</span><input class="cmp-thr" type="number" name="thrv" value="${th[k]}" style="width:74px;padding:6px 8px;font-size:15px;font-weight:800;color:var(--primary);text-align:center"><span>分</span></div></div>
     <div class="hint" style="font-size:11px;color:var(--text-3);margin-top:6px">${esc(tip)} 人（随输入实时更新）</div>
-    <div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">取消</button><button type="button" class="btn primary" onclick="cmpThrApply('${k}',this.form)">确定</button></div></form>`);
+    <div class="modal-foot"><button type="button" class="btn" onclick="closeModal()" title="取消" aria-label="取消" style="width:38px;height:38px;border-radius:99px;border:1px solid var(--border);background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#444441;flex:none">${iconSvg('取消叉',20)}</button><button type="button" onclick="cmpThrApply('${k}',this.form)" title="确定" aria-label="确定" style="width:38px;height:38px;border-radius:99px;border:none;background:var(--primary);color:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none">${iconSvg('保存勾',22)}</button></div></form>`); /* r1527：取消/确定文字键→38px 图标圆键（取消叉白底描边 + 保存勾实色蓝底，同项目图标键家族） */
 }
 function cmpThrApply(k,form){
   const v=form&&form.querySelector('[name="thrv"]')?+form.querySelector('[name="thrv"]').value:0;
@@ -7629,7 +7629,8 @@ function modalPlanAdd(id){const editing=!!id;const p=editing?S.plan.find(x=>x.id
     if(si)si.addEventListener('input',function(){planAddRenderTags(this.value);});} /* r1344：手输科目也跟着换标签 */
   var mh=document.querySelector('.modal-head');if(mh)mh.style.paddingBottom='0';
 }
-/* r1344 编辑弹层班级标签：该科目课程涉及的班级，蓝=已完成 / 灰=未完成；点击双向切换（待保存） */
+/* r1344 编辑弹层班级标签：该科目课程涉及的班级，完成/未完成点击双向切换（待保存）；
+   r1526：选中态与教学进度安排 planItemsHtml() 班级标签一致（主色荧光笔斜体），未选中态用更淡灰荧光笔斜体（B 方案） */
 function planSubjectClassIds(subj){
   const s=(subj||'').trim();if(!s)return [];
   const out=[];
@@ -7637,17 +7638,22 @@ function planSubjectClassIds(subj){
     const cid=classIdOfName(c.cls);if(cid&&classNameOf(cid)&&out.indexOf(cid)<0)out.push(cid);});
   return out;
 }
+function planClassTagStyle(on){
+  return (on
+    ? 'background:linear-gradient(transparent 28%,var(--primary-soft) 28%,var(--primary-soft) 90%,transparent 90%);color:var(--primary)'
+    : 'background:linear-gradient(transparent 28%,rgba(143,155,175,.12) 28%,rgba(143,155,175,.12) 90%,transparent 90%);color:var(--text-3)')
+    +';font-style:italic;font-weight:400;padding:1px 6px;border-radius:0;margin-left:0;cursor:pointer;-webkit-tap-highlight-color:transparent';
+}
 function planClassTagsHtml(subj,doneClasses,p){
   const ids=planSubjectClassIds(subj);if(!ids.length)return '';
   return '<div id="planClassTags" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">'+ids.map(cid=>{
     const on=p?planDoneBy(p,cid):(Array.isArray(doneClasses)&&doneClasses.indexOf(cid)>=0); /* r1344：兼容旧模型 done 字段 */
-    return '<span class="tag clickable plan-class-tag" data-cid="'+esc(cid)+'" data-done="'+(on?'1':'0')+'" onclick="planClassTagToggle(this)" style="margin-left:0;background:'+(on?'var(--primary-soft)':'#e6e8ee')+';color:'+(on?'var(--primary)':'#8a93a5')+';cursor:pointer;-webkit-tap-highlight-color:transparent">'+esc(classNameOf(cid))+'</span>';
+    return '<span class="tag clickable plan-class-tag" data-cid="'+esc(cid)+'" data-done="'+(on?'1':'0')+'" onclick="planClassTagToggle(this)" style="'+planClassTagStyle(on)+'">'+esc(classNameOf(cid))+'</span>';
   }).join('')+'</div>';
 }
 function planClassTagToggle(el){
   const on=el.dataset.done!=='1';el.dataset.done=on?'1':'0';
-  el.style.background=on?'var(--primary-soft)':'#e6e8ee';
-  el.style.color=on?'var(--primary)':'#8a93a5';
+  el.style.cssText=planClassTagStyle(on);
   el.innerHTML=esc(classNameOf(el.dataset.cid)||el.textContent.trim());
 }
 function planAddRenderTags(subj){
