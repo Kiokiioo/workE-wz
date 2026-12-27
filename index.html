@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1529</title>
+<title>工作E · v20260902-r1530</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1028,6 +1028,12 @@ html:has(.modal-back.show),html:has(.modal-back.show) body{overscroll-behavior:n
 .modal-foot{padding:0;margin-top:0;border-top:none;display:flex;justify-content:flex-end;gap:8px}
 .modal-body:has(form[data-form="imp-grade"]) .modal-foot{margin-top:16px}
 .modal-body:has(form[data-form="addrule"]) .modal-foot{margin-top:12px} /* r1468：添加规则弹层 控件行与取消/确认键间距 12 */
+/* r1530：调节「大于/小于」数值弹层——删提示1，标题→标签 8 / 标签→数值行 8 / 数值行→提示2 8 / 提示2→按键行 12；顶边→标题与按键行→底边仍各 16 */
+.modal-body:has(form[data-form="cmp-thr"]){padding-top:0}
+form[data-form="cmp-thr"] .field{margin-bottom:8px}
+form[data-form="cmp-thr"] .field label{margin-bottom:8px}
+form[data-form="cmp-thr"] .hint{margin-top:0}
+form[data-form="cmp-thr"] .modal-foot{margin-top:12px}
 /* 弹窗统一：输入框/选择框 38；底部按钮 36 + 99 圆角（pill） */
 .modal-body input:not([type=checkbox]),.modal-body select{height:38px;box-sizing:border-box;padding:0 12px}
 .modal-foot .btn{height:36px;box-sizing:border-box;padding:0 18px;border-radius:99px}
@@ -5121,11 +5127,10 @@ function cmpThrPop(k,classId){
   const cls=classNameOf(classId);
   const det=(window.__cmpDetail||{})[classId]||{};
   const cnt=k==='pass'?(det.meta?det.meta.p70:0):(det.meta?det.meta.below40:0);
-  const tip=('当前 '+cls+' '+label+' '+th[k]+' 分人数：')+cnt;
+  const tip=('当前 '+cls+' '+label+' '+th[k]+' 分人数：')+cnt+' 人';
   openModal('调节「'+label+'」的数值',`<form data-form="cmp-thr" onsubmit="return false">
-    <div class="hint" style="font-size:11px;color:var(--text-3);margin-bottom:8px">点击修改下方数值，实时更新该分数人数</div>
     <div class="field"><label>设定分数线的数值</label><div style="display:flex;align-items:center;gap:0"><span>${label}</span><input class="cmp-thr" type="number" name="thrv" value="${th[k]}" style="width:50px;height:38px;line-height:38px;padding:0;border:0 !important;border-bottom:1px dashed var(--bg) !important;border-radius:0;background:transparent;font-size:24px;font-weight:800;color:var(--primary);text-align:center;outline:none;box-shadow:none;appearance:textfield;-webkit-appearance:none"><!-- r1528：50px 无框 + 底部底色虚线 + 24px 居中数字；r1529：数值行 gap 0 --><span>分</span></div></div>
-    <div class="hint" style="font-size:11px;color:var(--text-3);margin-top:6px">${esc(tip)} 人（随输入实时更新）</div>
+    <div class="hint" style="font-size:11px;color:var(--text-3)">${esc(tip)}</div>
     <div class="modal-foot"><button type="button" class="btn" onclick="closeModal()" title="取消" aria-label="取消" style="width:38px;height:38px;border-radius:99px;border:1px solid var(--border);background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#444441;flex:none">${iconSvg('取消叉',20)}</button><button type="button" onclick="cmpThrApply('${k}',this.form)" title="确定" aria-label="确定" style="width:38px;height:38px;border-radius:99px;border:none;background:var(--primary);color:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none">${iconSvg('保存勾',22)}</button></div></form>`); /* r1527：取消/确定文字键→38px 图标圆键（取消叉白底描边 + 保存勾实色蓝底，同项目图标键家族） */
 }
 function cmpThrApply(k,form){
@@ -6252,7 +6257,7 @@ function trendSelRender(){
   if(!hot){g.style.display='none';g.innerHTML='';return;}
   const cx=hot.dataset.x,cy=hot.dataset.y,col=hot.dataset.c,val=hot.dataset.v;
   g.style.display='block';
-  g.innerHTML=`<circle cx="${cx}" cy="${cy}" r="7" fill="var(--surface)" stroke="${col}" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="3" fill="${col}"/><text x="${cx}" y="${(+cy-14).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="${col}">${val}</text>`;
+  g.innerHTML=`<circle cx="${cx}" cy="${cy}" r="7" fill="var(--surface)" stroke="${col}" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="3" fill="${col}"/><text x="${cx}" y="${(+cy-12).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${col}" stroke="#f5f7fb" stroke-width="3" stroke-linejoin="round" paint-order="stroke fill">${val}</text>`;
 }
 function trendSvg(exams){const vals=exams.map(e=>{const v=Object.values(e.scores);return v.reduce((a,b)=>a+b,0)/v.length;});
   const W=600,H=160,pad=28;const max=Math.max(...vals,100),min=Math.min(...vals,0);
@@ -6300,7 +6305,7 @@ function trendSvgMulti(series,xLabels){
   const pk=S._trendPick;
   const hot=pk&&document.querySelector(`#trendScroll [data-action="trend-pick"][data-si="${pk.si}"][data-vi="${pk.vi}"]`);
   if(hot){const cx=hot.dataset.x,cy=hot.dataset.y,col=hot.dataset.c,val=hot.dataset.v;
-    scrolly+=`<g id="trendSel" style="pointer-events:none"><circle cx="${cx}" cy="${cy}" r="7" fill="var(--surface)" stroke="${col}" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="3" fill="${col}"/><text x="${cx}" y="${(+cy-14).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="${col}">${val}</text></g>`;
+    scrolly+=`<g id="trendSel" style="pointer-events:none"><circle cx="${cx}" cy="${cy}" r="7" fill="var(--surface)" stroke="${col}" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="3" fill="${col}"/><text x="${cx}" y="${(+cy-12).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${col}" stroke="#f5f7fb" stroke-width="3" stroke-linejoin="round" paint-order="stroke fill">${val}</text></g>`;
   }else scrolly+=`<g id="trendSel" style="display:none;pointer-events:none"></g>`;
   scrolly+=`</svg>`;
   xLabels.forEach((lb,i)=>{const leftPct=(x(i)/W2*100).toFixed(2);const topPct=((H-padB+8)/H*100).toFixed(2);
