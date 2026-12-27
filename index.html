@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1527</title>
+<title>工作E · v20260902-r1528</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1282,7 +1282,7 @@ form[data-form="rec"] .field.row input[type="text"]{width:100%;min-width:0}
 @media(max-width:767px){
   input:not(.cmp-thr),textarea,select,.bk-sel-trigger{font-size:16px!important}
   input:not(.cmp-thr):not(.ne-title)::placeholder,textarea::placeholder{font-size:13px} /* r116k 笔记标题占位跟随输入框 24px */
-  .cmp-thr{font-size:12px!important}
+  .cmp-thr{font-size:24px!important} /* r1528：阈值数值框 24px 粗体，覆盖原 12px 限制 */
   /* r116v+r116w：所有 <16px 的可聚焦控件一次性静态提到 16px computed（iOS 永不 auto-zoom），
      再用 transform:scale(13/16)=0.8125 把视觉压回 13px。
      根因：iOS Safari 在触摸起手的最初瞬间就锁定缩放决策，touchstart 里临时改字号（r116k 守卫）在真机上不可靠——
@@ -1364,6 +1364,9 @@ html[data-theme="dark"] .cmp-cards{--danger-soft:#3b2323;--ok-soft:#1d352a;--cal
 .cmp-lab b{color:var(--text);font-weight:800;cursor:pointer}
 .cmp-lab em{font-style:normal;color:var(--text);font-weight:800;cursor:pointer}
 .cmp-thr{width:40px;padding:1px 3px;font-size:12px;line-height:1.4;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);text-align:center}
+/* r1528：去 number 原生 spinner + 聚焦去光晕，保证 24px 数字在 50px 框内真正水平垂直居中 */
+input.cmp-thr::-webkit-inner-spin-button,input.cmp-thr::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#modal .field input.cmp-thr:focus{box-shadow:none;outline:none}
 .cmp-pop{position:fixed;z-index:1200;background:var(--bg);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:10px 12px;max-width:260px;font-size:12px;color:var(--text)}
 .cmp-pop-title{font-size:12px;font-weight:600;color:var(--primary);margin-bottom:6px}
 .cmp-pop-row{line-height:1.7;white-space:nowrap}
@@ -2197,7 +2200,7 @@ function router(){
   if(TEACH_ORDER.includes(r)){S._teachTab=r;save();location.hash='teach';return;}
   if(!VIEWS[r]){location.hash='home';return;}
   /* 重新进入成绩页：视图与筛选重置为「趋势」tab 的默认（全部学期/全部考试/全部班级/最近考试科目）；页内切换子视图不受影响 */
-  if(r==='grades'&&_prevRoute!=='grades'&&!_gradeFromCl){S._gradeView='trend';gradeDefaultFor('trend');S._gradeFiltered=false;S._cmpItems=[];S._stuCmp=[];S._gradeScoreSort=undefined;S._gradeSubjSort=undefined;S._trendNums=false;_gradeThumbPrev=null;}
+  if(r==='grades'&&_prevRoute!=='grades'&&!_gradeFromCl){S._gradeView='trend';gradeDefaultFor('trend');S._gradeFiltered=false;S._cmpItems=[];S._stuCmp=[];S._gradeScoreSort=undefined;S._gradeSubjSort=undefined;S._trendNums=false;S._trendPick=null;_gradeThumbPrev=null;}
   /* 重新进入学情跟进：子标签与筛选恢复默认（班级/记录均默认全部班级）；页内切换子标签不受影响 */
   if(r==='students'&&_prevRoute!=='students'&&!_clBackToClass&&!_stuBackFlag){stuTab='stu';S._stuCls='all';S._stuSearch='';S._recCls='all';S._recTime=undefined;S._recFrom='';S._recTo='';S._stuTime=undefined;S.draw.cond={type:'none',subjectId:'',min:'',max:''}; /* r1278：从其他页面重新进入学生页，抽签条件恢复默认不限制（页内切 tab 不受影响） */ /* r1234：时间筛选重置回默认当前学期 */save();_stuThumbPrev=null;}
   if(_clBackToClass){_clBackToClass=false;stuTab='class';S._stuCls='all';S._stuSearch='';save();}
@@ -3117,7 +3120,7 @@ function clGradeAnalyze(){
   const cid=S._clId;if(!cid||!cls(cid))return;
   _gradeFromCl=cid;
   S._gradeView='trend';S._gradeSem='';S._gradeEvent='';S._gradeClass=cid;S._gradeSubCol='';S._gradeSub='';
-  S._gradeFiltered=false;S._cmpItems=[];S._stuCmp=[];S._gradeScoreSort=undefined;S._gradeSubjSort=undefined;S._trendNums=false;_gradeThumbPrev=null;
+  S._gradeFiltered=false;S._cmpItems=[];S._stuCmp=[];S._gradeScoreSort=undefined;S._gradeSubjSort=undefined;S._trendNums=false;S._trendPick=null;_gradeThumbPrev=null;
   _editLeaveAt=Date.now();save();location.hash='grades';
 }
 /* r1330 成绩页右滑返回：从班级页进来的回到该班级详情页成绩 tab，并清掉来源标记 */
@@ -4658,7 +4661,7 @@ function gradeTrendHtml(){
   const clsLabel=(!cid||cid===ALL_CLASS)?'全部班级':(cls(cid)?cls(cid).name:'');
   const subLabel=(!subId)?'全部科目':subjName(subId);
   const legend=series.map(s=>`<span style="display:inline-flex;align-items:center;gap:5px;margin:2px 12px 2px 0;font-size:12px;color:var(--text-2)"><span style="width:14px;height:3px;background:${s.color};border-radius:2px;display:inline-block"></span>${esc(s.label)}</span>`).join('');
-  const chart=`<div class="card" style="margin-bottom:16px"><div class="section-title" style="display:inline-flex;align-items:center;gap:4px"><span style="color:#5b6675;display:inline-flex">${iconSvg('上升折线',22)}</span><span>成绩趋势 · ${esc(clsLabel)} · ${esc(subLabel)}</span></div>${series.length?trendSvgMulti(series,xLabels):'<div class="sub">暂无成绩数据</div>'}${series.length?`<div style="margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button type="button" class="btn sm trend-toggle-nums" data-action="trend-toggle-nums" style="height:28px">${S._trendNums?'隐藏数值':'显示数值'}</button><div style="display:flex;flex-wrap:wrap">${legend}</div></div>`:''}</div>`;
+  const chart=`<div class="card" style="margin-bottom:16px"><div class="section-title" style="display:inline-flex;align-items:center;gap:4px"><span style="color:#5b6675;display:inline-flex">${iconSvg('上升折线',22)}</span><span>成绩趋势 · ${esc(clsLabel)} · ${esc(subLabel)}</span></div>${series.length?trendSvgMulti(series,xLabels):'<div class="sub">暂无成绩数据</div>'}${series.length?`<div style="margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="display:flex;flex-wrap:wrap">${legend}</div></div>`:''}</div>`;
   const dist=gradeDistHtml();
   return chart+dist;
 }
@@ -5121,7 +5124,7 @@ function cmpThrPop(k,classId){
   const tip=('当前 '+cls+' '+label+' '+th[k]+' 分人数：')+cnt;
   openModal('调节「'+label+'」的数值',`<form data-form="cmp-thr" onsubmit="return false">
     <div class="hint" style="font-size:11px;color:var(--text-3);margin-bottom:8px">点击修改下方数值，实时更新该分数人数</div>
-    <div class="field"><label>设定分数线的数值</label><div style="display:flex;align-items:center;gap:8px"><span>${label}</span><input class="cmp-thr" type="number" name="thrv" value="${th[k]}" style="width:74px;padding:6px 8px;font-size:15px;font-weight:800;color:var(--primary);text-align:center"><span>分</span></div></div>
+    <div class="field"><label>设定分数线的数值</label><div style="display:flex;align-items:center;gap:8px"><span>${label}</span><input class="cmp-thr" type="number" name="thrv" value="${th[k]}" style="width:50px;height:38px;line-height:38px;padding:0;border:0 !important;border-bottom:1px dashed var(--bg) !important;border-radius:0;background:transparent;font-size:24px;font-weight:800;color:var(--primary);text-align:center;outline:none;box-shadow:none;appearance:textfield;-webkit-appearance:none"><!-- r1528：50px 无框 + 底部底色虚线 + 24px 居中数字 --><span>分</span></div></div>
     <div class="hint" style="font-size:11px;color:var(--text-3);margin-top:6px">${esc(tip)} 人（随输入实时更新）</div>
     <div class="modal-foot"><button type="button" class="btn" onclick="closeModal()" title="取消" aria-label="取消" style="width:38px;height:38px;border-radius:99px;border:1px solid var(--border);background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#444441;flex:none">${iconSvg('取消叉',20)}</button><button type="button" onclick="cmpThrApply('${k}',this.form)" title="确定" aria-label="确定" style="width:38px;height:38px;border-radius:99px;border:none;background:var(--primary);color:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none">${iconSvg('保存勾',22)}</button></div></form>`); /* r1527：取消/确定文字键→38px 图标圆键（取消叉白底描边 + 保存勾实色蓝底，同项目图标键家族） */
 }
@@ -6241,6 +6244,16 @@ function distBars(d){const max=Math.max(1,...Object.values(d));const cols={'<60'
   `<div style="flex:1;text-align:center"><div style="height:${d[k]/max*100}%;background:${cols[k]};border-radius:6px 6px 0 0;min-height:${d[k]?4:0}px"></div><div style="font-size:12px;margin-top:4px">${k}</div><div style="font-size:11px;color:var(--text-2)">${d[k]}人</div></div>`).join('')}</div>`;}
 function distTable(d){return `<table><tbody>${Object.keys(d).map(k=>`<tr><td>${k} 分</td><td>${d[k]} 人</td></tr>`).join('')}</tbody></table>`;}
 function prog(name,prev,latest){if(!prev||prev.scores[name]==null)return 0;return latest.scores[name]-prev.scores[name];}
+/* r1528：只更新选中点 SVG 节点，不重建趋势图、不丢横向滚动位置 */
+function trendSelRender(){
+  const g=document.getElementById('trendSel');if(!g)return;
+  const pk=S._trendPick;
+  const hot=pk&&document.querySelector(`#trendScroll [data-action="trend-pick"][data-si="${pk.si}"][data-vi="${pk.vi}"]`);
+  if(!hot){g.style.display='none';g.innerHTML='';return;}
+  const cx=hot.dataset.x,cy=hot.dataset.y,col=hot.dataset.c,val=hot.dataset.v;
+  g.style.display='block';
+  g.innerHTML=`<circle cx="${cx}" cy="${cy}" r="7" fill="var(--surface)" stroke="${col}" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="3" fill="${col}"/><text x="${cx}" y="${(+cy-14).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="${col}">${val}</text>`;
+}
 function trendSvg(exams){const vals=exams.map(e=>{const v=Object.values(e.scores);return v.reduce((a,b)=>a+b,0)/v.length;});
   const W=600,H=160,pad=28;const max=Math.max(...vals,100),min=Math.min(...vals,0);
   const x=i=>pad+i*(W-2*pad)/(Math.max(1,vals.length-1));const y=v=>H-pad-(v-min)/(max-min||1)*(H-2*pad);
@@ -6263,7 +6276,7 @@ function trendSvgMulti(series,xLabels){
   const plotH=H-padT-padB;
   const x=i=>n<=1?(W2/2):i*GAP;       // 左对齐，曲线区从 0 起排
   const y=v=>{const t=(v-min)/((max-min)||1);return H-padB-t*plotH;};
-  const showNums=!!S._trendNums;
+  /* r1528：取消整组数字，改为点击单个点显示该点分数 */
   // —— 左侧固定 Y 轴列 ——
   let ycol=`<div style="flex:0 0 ${axisW}px;position:relative;height:${H}px;font-size:0;line-height:0">`;
   const yTicks=[];for(let v=Math.ceil(min/10)*10;v<=max;v+=10)if(v>=20&&v!==30&&v!==50)yTicks.push(v);
@@ -6274,16 +6287,21 @@ function trendSvgMulti(series,xLabels){
   let scrolly=`<div id="trendScroll" style="flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;margin-top:0">`;
   scrolly+=`<div style="position:relative;width:${W2}px;font-size:0;line-height:0">`;
   scrolly+=`<div style="padding-bottom:${(H/W2*100).toFixed(4)}%"></div>`;
-  scrolly+=`<svg viewBox="0 0 ${W2} ${H}" preserveAspectRatio="none" style="position:absolute;top:0;left:0;width:100%;height:100%;display:block">`;
+  scrolly+=`<svg viewBox="0 0 ${W2} ${H}" preserveAspectRatio="none" data-action="trend-pick-clear" style="position:absolute;top:0;left:0;width:100%;height:100%;display:block">`;
   scrolly+=`<line x1="0" y1="${H-padB}" x2="${W2-padR}" y2="${H-padB}" stroke="var(--border)"/>`;
   // Y 参考线（与左侧刻度同 y）随曲线一起滚动；60 红线
   yTicks.forEach(v=>{const yy=(+y(v)).toFixed(1);const isKey=v===60;scrolly+=`<line x1="0" y1="${yy}" x2="${W2-padR}" y2="${yy}" stroke="${isKey?'#e5484d':'var(--border)'}" stroke-dasharray="3 3" opacity="${isKey?0.9:0.5}"/>`;});
-  series.forEach(se=>{let cur=[],segs=[];se.values.forEach((v,i)=>{if(v==null){if(cur.length>1)segs.push(cur);cur=[];}else cur.push(i);});if(cur.length>1)segs.push(cur);
-    segs.forEach(seg=>{const poly=seg.map(i=>`${x(i).toFixed(1)},${y(se.values[i]).toFixed(1)}`).join(' ');scrolly+=`<polyline points="${poly}" fill="none" stroke="${se.color}" stroke-width="2" data-action="trend-toggle-nums" style="cursor:pointer"/>`;});
-    se.values.forEach((v,i)=>{if(v!=null)scrolly+=`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3" fill="${se.color}" data-action="trend-toggle-nums" style="cursor:pointer"/>`;});});
-  scrolly+=`<g id="trendNums" style="display:${showNums?'block':'none'}">`;
-  series.forEach(se=>{se.values.forEach((v,i)=>{if(v!=null)scrolly+=`<text x="${x(i).toFixed(1)}" y="${(+y(v)-9).toFixed(1)}" font-size="11" fill="${se.color}" text-anchor="middle" font-weight="600">${v.toFixed(0)}</text>`;});});
-  scrolly+=`</g>`;
+  series.forEach((se,si)=>{let cur=[],segs=[];se.values.forEach((v,i)=>{if(v==null){if(cur.length>1)segs.push(cur);cur=[];}else cur.push(i);});if(cur.length>1)segs.push(cur);
+    segs.forEach(seg=>{const poly=seg.map(i=>`${x(i).toFixed(1)},${y(se.values[i]).toFixed(1)}`).join(' ');scrolly+=`<polyline points="${poly}" fill="none" stroke="${se.color}" stroke-width="2"/>`;});
+    se.values.forEach((v,i)=>{if(v==null)return;const cx=x(i).toFixed(1),cy=y(v).toFixed(1);
+      scrolly+=`<circle cx="${cx}" cy="${cy}" r="3" fill="${se.color}"/>`;
+      scrolly+=`<circle cx="${cx}" cy="${cy}" r="11" fill="transparent" data-action="trend-pick" data-si="${si}" data-vi="${i}" data-x="${cx}" data-y="${cy}" data-c="${se.color}" data-v="${v.toFixed(0)}" style="cursor:pointer"/>`;});});
+  /* r1528：选中态同心双环 + 正上方裸数字，纯 SVG 同坐标系，与折线共用 cx/cy */
+  const pk=S._trendPick;
+  const hot=pk&&document.querySelector(`#trendScroll [data-action="trend-pick"][data-si="${pk.si}"][data-vi="${pk.vi}"]`);
+  if(hot){const cx=hot.dataset.x,cy=hot.dataset.y,col=hot.dataset.c,val=hot.dataset.v;
+    scrolly+=`<g id="trendSel" style="pointer-events:none"><circle cx="${cx}" cy="${cy}" r="7" fill="var(--surface)" stroke="${col}" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="3" fill="${col}"/><text x="${cx}" y="${(+cy-14).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="${col}">${val}</text></g>`;
+  }else scrolly+=`<g id="trendSel" style="display:none;pointer-events:none"></g>`;
   scrolly+=`</svg>`;
   xLabels.forEach((lb,i)=>{const leftPct=(x(i)/W2*100).toFixed(2);const topPct=((H-padB+8)/H*100).toFixed(2);
     scrolly+=`<span style="position:absolute;top:${topPct}%;left:${leftPct}%;transform:translateX(-50%);font-size:11px;line-height:1;color:var(--text-2);background:var(--surface);padding:1px 2px;white-space:nowrap">${esc(lb)}</span>`;});
@@ -8793,11 +8811,15 @@ document.body.addEventListener('click',e=>{
     else if(a==='stucmp-remove'){stuCmpRemove(+t.dataset.i);}
     else if(a==='stucmp-delstu'){stuCmpDelStu(+t.dataset.i,t.dataset.sid);}
   else if(a==='grade-sort'){gradeSortToggle(t.dataset.key);}
-  else if(a==='trend-toggle-nums'){
-    // 只切换数值标签显隐：翻转内存态 + 切换 #trendNums 的 display，不重建 SVG、不滚动、不持久化
-    S._trendNums=!S._trendNums;
-    const g=document.getElementById('trendNums');
-    if(g)g.style.display=S._trendNums?'block':'none';
+  else if(a==='trend-pick'){
+    // r1528：点击单个点，显示该点分数（同心双环 + 曲线色粗体数字）
+    S._trendPick={si:+t.dataset.si,vi:+t.dataset.vi};
+    trendSelRender();
+  }
+  else if(a==='trend-pick-clear'){
+    // r1528：点击空白处消去选中态
+    S._trendPick=null;
+    trendSelRender();
   }
   else if(a==='grade-stat'){gradeStatNames(t.dataset.eid,t.dataset.type);}
   else if(a==='grade-subj-stat'){gradeSubjStatNames(t.dataset.type);}
