@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1523</title>
+<title>工作E · v20260902-r1524</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -284,7 +284,7 @@ a{color:inherit;text-decoration:none}
 .tag.points{background:rgba(79,107,237,.12);color:var(--primary)}
 /* 学情跟进-学生：名字后胶囊按钮（需关注）+ 待办/沟通条目 + 已处理列表 */
 /* r1468：关注键胶囊改圆圈（默认灰边框空心圈；开启红边框+中心红点）。编辑学生弹窗的需关注切换沿用同款 */
-.stu-cap{appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:2px solid #C9C9C4;background:transparent;cursor:pointer;padding:0;position:relative;transition:border-color .15s ease;box-sizing:border-box} /* r1522：18px 对齐积分圆环与编辑键；去按钮原生盒保证红点双向居中 */
+.stu-cap{appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:2px solid var(--surface-2);background:transparent;cursor:pointer;padding:0;position:relative;transition:border-color .15s ease;box-sizing:border-box} /* r1522：18px 对齐积分圆环与编辑键；去按钮原生盒保证红点双向居中；r1524：默认灰边改 var(--surface-2) 对齐修改键底色 */
 .stu-cap.on{border-color:var(--danger)}
 .stu-cap.on .stu-cap-dot{display:block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--danger)} /* r1522：真实子元素 + flex 双向居中，替代 ::after 绝对定位 */
 .stu-item{display:inline-block;padding:1px 8px;margin:0 6px 4px 0;border-radius:99px;background:var(--surface-2);color:var(--text-2);cursor:pointer;user-select:none;font-size:12px;line-height:1.4;white-space:normal} /* r1463：去灰色边框（配色保持原样） */
