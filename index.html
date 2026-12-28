@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1530</title>
+<title>工作E · v20260902-r1531</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -7944,7 +7944,10 @@ function saveProgressForm(f){
      跨类型不合并（新增 vs 额外语义不同）。classId 仍挂首建班，读取层 planInClass 按 srcClasses 放行归属班 */
   const pSem=c.sem?semIdOfName(c.sem):'';
   const planMergeTemp=(t,tag)=>{
-    const hit=S.plan.find(q=>q&&q.temp&&q.tag===tag&&q.title===t&&(q.subject||'')===subj&&(q.sem||'')===pSem);
+    /* r1531：待完成（新增）不得复用「本班已完成」的同名 temp——否则 c.unfinished 快照有内容但 S.plan 无未完成条目，
+       表现为今日课表 ⚠ 待完成显示，而教学进度安排/今日任务/将完成里都不出现；命中已完成条目时新建未完成 temp。
+       额外（超额完成）仍保持跨班合并语义，不受此限 */
+    const hit=S.plan.find(q=>q&&q.temp&&q.tag===tag&&q.title===t&&(q.subject||'')===subj&&(q.sem||'')===pSem&&(tag==='额外'||!planDoneBy(q,cl)));
     if(hit){
       hit.srcClasses=Array.isArray(hit.srcClasses)?hit.srcClasses.slice():([hit.classId].filter(Boolean));
       if(!hit.srcClasses.length&&Array.isArray(hit.doneClasses))hit.srcClasses=hit.doneClasses.slice();
