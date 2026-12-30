@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1531</title>
+<title>工作E · v20260902-r1533</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -328,7 +328,7 @@ a{color:inherit;text-decoration:none}
 .proc-acts .act-add{padding:0;border:0;border-radius:50%;background:var(--surface-2);color:#444441;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
 .proc-acts .act-add svg{width:10px;height:10px;display:block}
 .proc-text[contenteditable]{outline:none;cursor:text}
-.proc-note .pn-del{margin-left:auto;margin-right:24px;width:18px;height:18px;border-radius:50%;padding:0;border:0;background:#fdecea;color:#e0533d;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;line-height:0;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;box-sizing:border-box;outline:0}
+.proc-note .pn-del{margin-left:auto;margin-right:24px;width:18px;height:18px;border-radius:50%;padding:0;border:0;background:#fdecea;background:color-mix(in srgb, var(--danger) 11%, transparent);color:var(--danger);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;line-height:0;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;box-sizing:border-box;outline:0}
 .proc-note .pn-del svg{width:10px;height:10px;display:block}
 .tag.unfin{background:rgba(138,92,246,.16);color:#8a5cf6;font-weight:600}
 .tag.cat{margin-left:0}
@@ -778,11 +778,12 @@ input[type="date"]{appearance:none;-webkit-appearance:none;border-radius:99px}
 .ic-btn:active{transform:scale(.92)}
 .ic-btn svg{width:12px;height:12px}
 /* 备课笔记-卡片：删除按钮（X带圈，红 #e0533d，软红底/边对应生成） */
-.ic-btn-del{width:18px;height:18px;border-radius:50%;padding:0;border:0;background:#fdecea;color:#e0533d;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;line-height:0;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;transition:background .12s ease,transform .08s ease;box-sizing:border-box;outline:0}
+.ic-btn-del{width:18px;height:18px;border-radius:50%;padding:0;border:0;background:#fdecea;background:color-mix(in srgb, var(--danger) 11%, transparent);color:var(--danger);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;line-height:0;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;transition:background .12s ease,transform .08s ease;box-sizing:border-box;outline:0}
 .ic-btn-del:focus,.ic-btn-del:focus-visible{outline:0;box-shadow:none;border:0}
-.ic-btn-del:hover{background:#fbd9d2}
+.ic-btn-del:hover{background:#fbd9d2;background:color-mix(in srgb, var(--danger) 20%, transparent)}
 .ic-btn-del:active{transform:scale(.92)}
 .ic-btn-del svg{width:12px;height:12px}
+/* r1532/r1533：全站有底色删除键统一按 --danger 变量 + 11% 透明度生成配色（hover 20%）；浅色合成 ≈ #fcecea（与原 #fdecea 几乎同色），深色自动跟随；不支持 color-mix 时回退写死 #fdecea/#e0533d */
 /* 备课笔记-全屏编辑页（r116：替代原弹窗，转入独立全屏页面） */
 .note-edit-page{position:relative;display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--surface)}
 /* r116f：进度记录全屏编辑页复用笔记页骨架（bar 沿用 .note-edit-bar/.ne-back/.ne-done） */
@@ -1462,7 +1463,7 @@ svg{display:block;width:100%}
 .rec .rc-date{font-size:12px;color:var(--text-2);white-space:nowrap;flex:none;align-self:center;margin-left:auto}
 /* r1455：全部记录时间线——日期右缘对齐成一列；删除键固定 24px 槽位（手动放键、系统留空占位） */
 .timeline .rec .tl-slot{width:24px;flex:none;display:inline-flex;align-items:center;justify-content:flex-end;margin-left:6px}
-.timeline .rec .tl-slot .tl-del{width:18px;height:18px;border-radius:50%;padding:0;border:0;background:#fdecea;color:#e0533d;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;line-height:0;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;box-sizing:border-box;outline:0}
+.timeline .rec .tl-slot .tl-del{width:18px;height:18px;border-radius:50%;padding:0;border:0;background:#fdecea;background:color-mix(in srgb, var(--danger) 11%, transparent);color:var(--danger);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;line-height:0;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;box-sizing:border-box;outline:0}
 .timeline .rec .tl-slot .tl-del svg{width:12px;height:12px;display:block}
 .bulk-bar{display:flex;align-items:center;gap:0;padding:8px 0 8px 14px;margin-bottom:6px;position:relative;border-bottom:1px dashed var(--border)}
 .bulk-bar > *{margin-left:10px}
