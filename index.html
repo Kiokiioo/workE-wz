@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1535</title>
+<title>工作E · v20260902-r1536</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -233,10 +233,15 @@ a{color:inherit;text-decoration:none}
 .t-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-left:34px}
 /* 操作按钮移入 meta 行，靠右对齐（与类别/重复/优先级一行） */
 .task .t-meta .row-actions{margin-left:auto;gap:8px}
-.pri{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;white-space:nowrap}
-.pri.高{background:rgba(224,83,61,.13);color:var(--danger)}
-.pri.中{background:rgba(232,163,61,.16);color:var(--warn)}
-.pri.低{background:var(--surface);color:var(--text-2);border:1px solid var(--border)}
+/* r1536：待办优先级标签 F 信号格（去「高/中/低」文字）；色值全部走真机变量，深浅主题自动跟随 */
+.pri{font-size:0;line-height:0;padding:0;border:0;border-radius:0;background:none;display:inline-flex;align-items:center;flex:none;white-space:nowrap}
+.pri::before{content:'';display:block;width:16px;height:10px;flex:none}
+.pri.高{background:none;color:var(--danger)}
+.pri.中{background:none;color:var(--warn)}
+.pri.低{background:none;color:var(--text-2);border:0}
+.pri.高::before{background:linear-gradient(to right,var(--danger) 0 4px,transparent 4px 6px,var(--danger) 6px 10px,transparent 10px 12px,var(--danger) 12px 16px)}
+.pri.中::before{background:linear-gradient(to right,var(--warn) 0 4px,transparent 4px 6px,var(--warn) 6px 10px,transparent 10px 12px,color-mix(in srgb,var(--warn) 22%,transparent) 12px 16px)}
+.pri.低::before{background:linear-gradient(to right,var(--text-2) 0 4px,transparent 4px 6px,color-mix(in srgb,var(--text-2) 22%,transparent) 6px 10px,transparent 10px 12px,color-mix(in srgb,var(--text-2) 22%,transparent) 12px 16px)}
 .row-actions{display:flex;gap:12px;opacity:0;transition:.15s;align-self:center;flex:none}
 .task:hover .row-actions,.item:hover .row-actions{opacity:1}
 /* 任务卡操作按钮：低调样式——透明无边框、淡灰图标；悬停才显眼 */
@@ -248,7 +253,7 @@ a{color:inherit;text-decoration:none}
 #todo_arch_done .task,#todo_arch_ab .task{background:color-mix(in srgb,var(--surface-2) 35%,var(--surface))}
 /* 任务卡内 类别/优先级/截止日 三个标签统一大小与上下内边距 */
 /* r1361：待办标签向进度口径收缩（V1 自适应高） */
-.task .tag,.task .pri,.task .days{font-size:11px;padding:2px 8px;font-weight:600}
+.task .tag,.task .days{font-size:11px;padding:2px 8px;font-weight:600}
 
 .bar{height:8px;border-radius:6px;background:var(--surface-2);overflow:hidden;margin-top:9px}
 .bar>span{display:block;height:100%;background:var(--primary);border-radius:6px}
@@ -696,8 +701,8 @@ tbody tr:hover{background:var(--surface-2)}
   .task .row-actions{opacity:1;flex:none}
   .task .row-actions .btn{height:22px}
   /* r1361：标签取消固定 22px 高，改自适应（向进度口径对齐）；保留 flex 垂直居中 */
-  .task .tag,.task .pri,.task .days,.task .rep{height:auto;display:flex;align-items:center}
-  .task .tag,.task .pri,.task .days,.task .btn.restart{white-space:nowrap}
+  .task .tag,.task .days,.task .rep{height:auto;display:flex;align-items:center}
+  .task .tag,.task .days,.task .btn.restart{white-space:nowrap}
   /* iPhone 端统计卡内边距收紧到 8px（桌面端保持 10px 12px 不变） */
   .stat-card{padding:8px}
 }
