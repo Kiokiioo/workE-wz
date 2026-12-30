@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1534</title>
+<title>工作E · v20260902-r1535</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1644,6 +1644,16 @@ html[data-theme="dark"] .tab-thumb,html[data-theme="dark"] .cl-tab-thumb{box-sha
 html[data-theme="dark"] .rcard{background:var(--surface)!important;box-shadow:0 0 0 1px var(--border)!important}
 html[data-theme="dark"] .rcard .rc-pw i{color:var(--text-3)!important}
 html[data-theme="dark"] .srch-box input,html[data-theme="dark"] .todo-search input,html[data-theme="dark"] .srch-box input:focus,html[data-theme="dark"] .todo-search input:focus{background:var(--surface)!important;color:var(--text)!important}
+/* r1535：成绩-对比深色主题专用覆盖（方案 B，浅色一行不动；色条保持原色，仅标签文字提亮） */
+html[data-theme="dark"] .cmp-bar{background:var(--surface-2)!important}
+html[data-theme="dark"] .cmp-rank.g{background:color-mix(in srgb,#FFB454 14%,transparent)!important;color:#FFB454!important}
+html[data-theme="dark"] .cmp-rank.s{background:color-mix(in srgb,#9AA6B6 14%,transparent)!important;color:#B8C4D6!important}
+html[data-theme="dark"] .cmp-rank.b{background:color-mix(in srgb,#FF9F43 14%,transparent)!important;color:#FF9F43!important}
+@media(max-width:767px){html[data-theme="dark"] .cmp-rank.g,html[data-theme="dark"] .cmp-rank.s,html[data-theme="dark"] .cmp-rank.b{background:none!important}}
+html[data-theme="dark"] .cmp-cards{--bg-2:#262b35}
+html[data-theme="dark"] .cmp-lab .c1{color:#8BA3FF!important}
+html[data-theme="dark"] .cmp-lab .c2{color:#4ADE80!important}
+html[data-theme="dark"] .cmp-lab .c3{color:#FFB454!important}
 
 </style>
 </head>
