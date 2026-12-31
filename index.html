@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1538</title>
+<title>工作E · v20260902-r1539</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -3293,7 +3293,8 @@ function clGradeHtml(cid){
     <div style="font-size:12px;color:var(--text-2);margin-bottom:8px">最近考试 · ${esc(top.name)} · ${esc(top.date)}</div>
     <div style="display:flex;gap:18px;margin-bottom:9px"><div><span style="font-size:12px;color:var(--text-2);margin-right:5px">平均分</span><b style="font-size:17px;font-weight:500">${top.avg==null?'—':top.avg}</b></div><div><span style="font-size:12px;color:var(--text-2);margin-right:5px">优生率</span><b style="font-size:17px;font-weight:500">${top.hiPct}%</b></div><div><span style="font-size:12px;color:var(--text-2);margin-right:5px">及格率</span><b style="font-size:17px;font-weight:500">${top.passPct}%</b></div></div>
     <div style="position:relative;display:flex;height:14px;border-radius:4px;overflow:hidden;min-width:96px">${topSegs}${cursor}</div>${top.total?legend:''}</div>`;
-  const rows=exs.slice(1).map(e=>`<div class="rec" style="align-items:center"><div class="ic" style="background:var(--primary-soft);color:var(--primary)">分</div><div class="rc-body"><div class="rc-title">${esc(e.name)}</div><div class="rc-sub">${esc(e.date)} · ${esc(e.subjNames.join(' / '))}</div><div style="display:flex;align-items:center;gap:6px;margin-top:4px"><i style="display:flex;width:110px;height:6px;border-radius:3px;overflow:hidden;gap:2px;flex:none">${seg(e.hiPct,C.hi,false)}${seg(e.passPct-e.hiPct,C.pass,false)}${seg(e.failPct,C.fail,false)}</i><span style="font-size:11px;color:var(--text-2);white-space:nowrap">优 ${e.hiPct}% · 及 ${e.passPct}%</span></div></div><div style="font-size:15px;font-weight:600">${e.avg==null?'—':e.avg}</div></div>`).join('');
+  /* r1539：考试名·考试时间·考试科目一行，色条+优及+均分一行；字号字重完全沿用现状（14/600、12/400、11/400、15/600） */
+  const rows=exs.slice(1).map(e=>`<div class="rec" style="align-items:flex-start"><div class="ic" style="background:var(--primary-soft);color:var(--primary)">分</div><div class="rc-body" style="flex:1;min-width:0"><div class="rc-title" style="display:flex;align-items:baseline;min-width:0;white-space:nowrap"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none">${esc(e.name)}</span><span class="rc-sub" style="font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"> · ${esc(e.date)} · ${esc(e.subjNames.join(' / '))}</span></div><div style="display:flex;align-items:center;gap:6px;margin-top:4px;min-width:0"><i style="display:flex;width:110px;height:6px;border-radius:3px;overflow:hidden;gap:2px;flex:none">${seg(e.hiPct,C.hi,false)}${seg(e.passPct-e.hiPct,C.pass,false)}${seg(e.failPct,C.fail,false)}</i><span style="font-size:11px;font-weight:400;color:var(--text-2);white-space:nowrap">优 ${e.hiPct}% · 及 ${e.passPct}%</span><span style="font-size:15px;font-weight:600;white-space:nowrap;margin-left:auto">${e.avg==null?'—':e.avg}</span></div></div></div>`).join('');
   return `<div class="card" style="padding:8px 14px">${summary}${rows}${btn}</div>`;
 }
 function clRecordsHtml(cid){
