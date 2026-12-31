@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1536</title>
+<title>工作E · v20260902-r1538</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1660,6 +1660,22 @@ html[data-theme="dark"] .cmp-lab .c1{color:#8BA3FF!important}
 html[data-theme="dark"] .cmp-lab .c2{color:#4ADE80!important}
 html[data-theme="dark"] .cmp-lab .c3{color:#FFB454!important}
 
+/* r1537：待办徽章 CX 前置(5px) + CA 符号内容；完成绿/放弃红/逾期橙整串同色；三态间距统一 6px；逾期仅进行中显示 */
+.task .tag.t-done,.task .tag.t-ab{margin-left:0!important}
+.task .t-meta{gap:6px!important}
+.task .t-meta .pri{order:0}
+.task .t-meta .closed-badge{order:1}
+.task .t-meta .days.over{order:2}
+.task .t-meta .row-actions{order:3}
+.task.done .closed-badge{color:var(--ok)!important}
+.task.abandoned .closed-badge{color:var(--danger)!important}
+.task .days.over{color:var(--warn)!important;background:none!important}
+.task .closed-badge,.task .days.over{background:none!important;border:0!important;border-radius:0!important;padding:0 2px!important;gap:6px!important;font-weight:600!important;align-items:center!important}
+.task .closed-badge .geo,.task .days.over .geo{width:5px;height:10px;background:currentColor;transform:skewX(-20deg);flex:none;display:inline-block}
+.task .closed-badge .sym,.task .days.over .sym{display:inline-flex;align-items:center;justify-content:center;flex:none;font-size:12px;font-weight:800;line-height:1;color:currentColor}
+.task .closed-badge .sym svg,.task .days.over .sym svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* r1537：归档折叠卡展开后标题与列表上间距 8px（折叠态 .collapse-body display:none 不受影响） */
+#todo_arch_done .collapse-body,#todo_arch_ab .collapse-body{padding-top:8px}
 </style>
 </head>
 <body data-page-node-id="pAW3MlPAS92RnXo9GnRjB3">
@@ -2445,7 +2461,7 @@ function homeSchedule(){
         <div class="tl-head"><span class="tl-subj">${esc(t.subject)}</span><span class="tl-meta">${esc(periodLabel(t))} · ${esc(classNameOf(cid))} · ${esc(t.classroom||'')}</span></div>
         ${done.length?`<div class="tl-meta" style="color:var(--ok)">✓ 今日已完成：${esc(done.join('、'))}</div>`:''}
         ${doneNote?`<div class="tl-meta" style="color:var(--text-2)">${noteArrowInline()}备注：${esc(doneNote)}</div>`:''}
-        ${nt?`<div class="tl-meta" style="color:var(--primary)">▶ 当前进度：${esc(nt)}</div>`:''}
+        ${nt?`<div class="tl-meta" style="color:var(--c)">▶ 当前进度：${esc(nt)}</div>`:''}
         ${uf.length?`<div class="tl-meta" style="color:var(--danger)">⚠ 待完成：${esc(uf.join('、'))}</div>`:''}
       </div></div>`;
   }
@@ -2481,8 +2497,9 @@ function goStuStudents(){if(location.hash.slice(1)==='students'){stuTab='stu';vi
 /* ============ todo row (统一：任务 + 截止日) ============ */
 function todoRow(t){const isDl=t.type==='deadline';const isDone=t.status==='done';const isAb=t.status==='abandoned';
   let dueBadge='';
-  if(t.due){const dl=daysLeft(t.due);let cls2='ok',txt='';
-    if(dl<0){cls2='soon';txt='逾期'+(-dl)+'天';}else if(dl===0){cls2='soon';txt='今天';}
+  /* r1537：逾期仅「进行中且已过期」时显示；完成/放弃不显示逾期；逾期档加 over 标记，今天/N天后保持原样 */
+  if(t.due&&!isDone&&!isAb){const dl=daysLeft(t.due);let cls2='ok',txt='';
+    if(dl<0){cls2='soon over';txt='<span class="geo"></span><span class="sym">!</span> 逾期'+(-dl)+'天';}else if(dl===0){cls2='soon';txt='今天';}
     else if(dl<=3){cls2='soon';txt=dl+'天后';}else if(dl<=7){cls2='mid';txt=dl+'天后';}else{cls2='ok';txt=dl+'天后';}
     dueBadge=`<span class="days ${cls2}">${txt}</span>`;}
   const catColor=themeHex({教学:'#4f6bed',作业:'#1faa6b',学生:'#e8a33d',工作:'#e0533d',活动:'#8a5cf6',生活:'#12b5a5',其他:'#8a8f99',自定义:'#8a5cf6'}[t.cat]||'#8a5cf6');
@@ -2499,15 +2516,15 @@ function todoRow(t){const isDl=t.type==='deadline';const isDone=t.status==='done
   // 关闭态时间徽章：完成态显示"完成于"，放弃态显示"放弃于"；进行中（active）不显示
   // 兜底：done/弃置均优先 doneDate/closedAt 任一字段，确保折叠里也能显示时间
   let closedBadge='';
-  if(isDone&&(t.doneDate||t.closedAt))closedBadge=`<span class="tag t-done closed-badge" title="完成时间">✓ 完成于 ${esc(t.doneDate||t.closedAt)}</span>`;
-  else if(isAb&&(t.closedAt||t.doneDate))closedBadge=`<span class="tag t-ab closed-badge" title="放弃时间"><span class="tg-ic">${iconSvg('禁止',10)}</span>放弃于 ${esc(t.closedAt||t.doneDate)}</span>`;
+  if(isDone&&(t.doneDate||t.closedAt))closedBadge=`<span class="tag t-done closed-badge" title="完成时间"><span class="geo"></span><span class="sym">✓</span> 完成于 ${esc(t.doneDate||t.closedAt)}</span>`;
+  else if(isAb&&(t.closedAt||t.doneDate))closedBadge=`<span class="tag t-ab closed-badge" title="放弃时间"><span class="geo"></span><span class="sym">${iconSvg('禁止',10)}</span> 放弃于 ${esc(t.closedAt||t.doneDate)}</span>`;
   // r1355 布局：行1 勾选框+标题(+重复标)；行2 优先级+截止/完成时间+三键最右；类别→全名斜体水印 .t-wm
   return `<div class="task ${isDone?'done':''} ${isAb?'abandoned':''}" data-id="${t.id}" style="--cat:${catColor}">
     <span class="t-bar"></span>
     <span class="t-wm" style="color:${catColor}">${esc(t.cat||'其他')}</span>
     <div class="t-main">
       <div class="t-line1">${left}<div class="t-title">${esc(t.title)}</div>${rep}</div>
-      <div class="t-meta">${priTag(t.pri)}${dueBadge}${closedBadge}<div class="row-actions">${acts}</div></div>
+      <div class="t-meta">${priTag(t.pri)}${closedBadge}${dueBadge}<div class="row-actions">${acts}</div></div>
     </div></div>`;}
 // 首页「教学待办」专用行（方案 F：极简单行密集布局，与教学待办页方案 C 不同格式）
 // 一行 = ☑ · 类别色点 · 标题 · 🔁重复 · 截止 · 优先级；关闭态仍显示时间徽章
