@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1540</title>
+<title>工作E · v20260902-r1541</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1648,6 +1648,21 @@ html[data-theme="dark"] .teach-hub-tabs,html[data-theme="dark"] .grade-tabs{back
 html[data-theme="dark"] .tab-thumb,html[data-theme="dark"] .cl-tab-thumb{box-shadow:0 2px 8px color-mix(in srgb,var(--primary) 28%,transparent)!important}
 html[data-theme="dark"] .rcard{background:var(--surface)!important;box-shadow:0 0 0 1px var(--border)!important}
 html[data-theme="dark"] .rcard .rc-pw i{color:var(--text-3)!important}
+/* r1541：抽中 / 积分奖励弹窗图标圆键与积分框（输入框沿用规则页 .rc-pw 口径，隐藏原生数字箭头以保证数值居中） */
+.dp-ib{width:38px;height:38px;border-radius:50%;border:none;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;cursor:pointer;overflow:hidden}
+.dp-ib-select,.dp-ib-done{background:var(--surface-2)}
+.dp-ib-select{color:var(--text)}
+.dp-ib-done{color:var(--text-2)}
+.dp-ib-wrong{background:#fdecea;background:color-mix(in srgb,var(--danger) 11%,transparent);color:var(--danger)}
+.dp-ib-wrong:hover{background:#fbd9d2;background:color-mix(in srgb,var(--danger) 20%,transparent)}
+.dp-ib-correct{background:color-mix(in srgb,var(--ok) 13%,transparent);color:var(--ok)}
+.dp-ib-ok{background:var(--primary);color:#fff}
+.dp-cancel{background:#fff;border:1px solid var(--border);color:#444441}
+html[data-theme="dark"] .dp-cancel{background:var(--surface-2);color:var(--text)}
+.dp-pts::-webkit-outer-spin-button,.dp-pts::-webkit-inner-spin-button{-webkit-appearance:none;appearance:none;margin:0}
+.dp-pts-unit{font-size:10.5px;color:#A8A8A2;font-style:normal;pointer-events:none}
+html[data-theme="dark"] .dp-pts-unit{color:var(--text-3)!important}
+
 html[data-theme="dark"] .srch-box input,html[data-theme="dark"] .todo-search input,html[data-theme="dark"] .srch-box input:focus,html[data-theme="dark"] .todo-search input:focus{background:var(--surface)!important;color:var(--text)!important}
 /* r1535：成绩-对比深色主题专用覆盖（方案 B，浅色一行不动；色条保持原色，仅标签文字提亮） */
 html[data-theme="dark"] .cmp-bar{background:var(--surface-2)!important}
@@ -3812,6 +3827,9 @@ p['搜索']='<circle cx="10.5" cy="10.5" r="7"/><path d="M10.5 6.6a3.9 3.9 0 0 1
   /* 学期「设为当前/当前」两态定位针（2026-09-06 落库，用户选定方案）：设为当前=灰描边空心针（内空圈）；当前=蓝实心针+白对勾 */
   p['设为当前针']='<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>';
   p['当前针']='<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" fill="#D65C5C" stroke="#D65C5C"/><polyline points="9.8 10 11.4 11.6 14.4 8.2" fill="none" stroke="#FFFFFF" stroke-width="2"/>';
+  /* r1541：抽中弹窗「选择 / 完成」两枚图标（用户选定候选原样落库，禁止加工） */
+  p['选择·圆内下拉']='<circle cx="12" cy="12" r="9.5"/><polyline points="8.5 10.5 12 14 15.5 10.5"/>';
+  p['完成·双环']='<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5"/>';
   /* emoji 自识别：传入 emoji 字符自动解析为 SVG（当前仅试点 📅） */
   var _e2n={'📅':'日历'};
   for(var k in _e2n){if(p[_e2n[k]]&&!p[k])p[k]=p[_e2n[k]];}
@@ -6852,10 +6870,10 @@ function openDrawPick(batch){
     batch.map(p=>`<div style="font-size:46px;font-weight:900;color:var(--primary);line-height:1.3;height:60px;overflow:hidden">${esc(p.name)}</div>`).join('')+
     `</div>`+
     `<div style="display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap">
-      <button class="btn sm ghost" data-kind="select" style="height:25px;border-radius:12px">选择</button>
-      <button class="btn sm" data-kind="wrong" style="height:25px;border-radius:12px">错误</button>
-      <button class="btn sm" data-kind="none" style="height:25px;border-radius:12px">完成</button>
-      <button class="btn primary sm" data-kind="correct" style="height:25px;border-radius:12px">正确</button></div>`;
+      <button type="button" class="dp-ib dp-ib-select" data-kind="select" title="选择" aria-label="选择">${iconSvg('选择·圆内下拉',22)}</button>
+      <button type="button" class="dp-ib dp-ib-wrong" data-kind="wrong" title="错误" aria-label="错误">${iconSvg('x-circle',22)}</button>
+      <button type="button" class="dp-ib dp-ib-done" data-kind="none" title="完成" aria-label="完成">${iconSvg('完成·双环',22)}</button>
+      <button type="button" class="dp-ib dp-ib-correct" data-kind="correct" title="正确" aria-label="正确">${iconSvg('保存勾',20)}</button></div>`;
   el.appendChild(box);document.body.appendChild(el);
   el.onclick=()=>{if(el&&el.parentNode)el.remove();viewReload('students');};
   box.onclick=e=>e.stopPropagation();
@@ -6882,10 +6900,10 @@ function applyDrawOutcome(kind,batch,el,box){
 }
 function drawPickCustom(batch,el,box){
   box.innerHTML=`<div style="font-size:20px;font-weight:900;color:var(--text-1);text-align:center;margin-bottom:12px">积分奖励</div>
-    <input type="number" id="dp_pts" value="1" style="width:80px;text-align:center;font-size:18px;padding:6px 8px;border:1px solid var(--border);border-radius:10px;display:block;margin:0 auto">
+    <div style="display:flex;justify-content:center;align-items:center"><span style="display:inline-block;position:relative"><input type="number" class="dp-pts" id="dp_pts" value="1" style="width:42px;height:auto;box-sizing:content-box;border:0;background:transparent;box-shadow:none;padding:0 0 1px;font-size:20px;font-weight:800;line-height:1.2;text-align:center;color:var(--primary);border-radius:0;font-family:inherit;outline:none;border-bottom:2px solid #4F6BED4D"><i class="dp-pts-unit" style="position:absolute;left:calc(100% + 2px);bottom:1px">分</i></span></div>
     <div style="display:flex;gap:10px;justify-content:center;margin-top:16px">
-      <button class="btn sm" id="dp_ok" style="height:25px;border-radius:12px">确定</button>
-      <button class="btn sm ghost" id="dp_cancel" style="height:25px;border-radius:12px">取消</button></div>`;
+      <button type="button" class="dp-ib dp-cancel" id="dp_cancel" title="取消" aria-label="取消">${iconSvg('取消叉',22)}</button>
+      <button type="button" class="dp-ib dp-ib-ok" id="dp_ok" title="确定" aria-label="确定">${iconSvg('保存勾',20)}</button></div>`;
   box.querySelector('#dp_ok').addEventListener('click',()=>{const e=document.getElementById('dp_pts');applyDrawCustomOutcome(e?(+e.value||0):0,batch,el,box);});
   box.querySelector('#dp_cancel').addEventListener('click',()=>{if(el&&el.parentNode)el.remove();});
 }
