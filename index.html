@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1539</title>
+<title>工作E · v20260902-r1540</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1788,11 +1788,12 @@ function applyMerge(remote){
 const S={};
 /* r103：本地持久化的 UI 会话标记——save()/load() 额外落盘、绝不进云端 payload（bizState 只遍历 DEFAULTS）。
    _planInited 曾为纯内存：每次刷新页面都当「首次」→ r98 自动跳最近班级+学科在每次重开时重触发。 */
-const UI_LOCAL_KEYS=['_planInited','_planLock']; /* r1339：教学进度排序锁=每端本地 UI 状态，不进云 */
+const UI_LOCAL_KEYS=['_planInited','_planLock','_cmpThresh']; /* r1339/r1540：教学进度排序锁、成绩对比阈值=每端本地 UI 状态，不进云 */
 function uiLocalSave(){UI_LOCAL_KEYS.forEach(k=>{if(S[k]!==undefined)store.set(k,S[k]);});}
 function uiLocalLoad(){UI_LOCAL_KEYS.forEach(k=>{const v=store.get(k,undefined);if(v!==undefined&&v!==null)S[k]=v;});}
 function load(){for(const k in DEFAULTS)S[k]=store.get(k,DEFAULTS[k]);uiLocalLoad();S._demoSig=store.get('_demoSig',null);
   S._drawFold=S._drawFold||{};if(S._drawFold.week!==false)S._drawFold.week=true;if(S._drawFold.older!==false)S._drawFold.older=true;
+  S._cmpThresh=Object.assign({pass:70,low:40},S._cmpThresh||{}); /* r1540：恢复本地阈值并补齐默认键 */
   // 迁移：为历史教学任务补上所属学期，便于按学期筛选
   const cs=curSem();if(cs&&S.plan)S.plan.forEach(p=>{if(!p.sem)p.sem=cs.id;});
   /* r73 迁移：为历史考试记录补上 sem（r66 旧版归组不依赖 sem，但 r73 起按 (标题+学期+时间) 归组，
@@ -4799,7 +4800,7 @@ function gradeScoreHtml(ev){
     <th class="c-cls" data-action="grade-score-sort" data-k="cls" style="cursor:pointer${st.key==='cls'?';color:var(--primary);font-weight:700':''}">班级${st.key==='cls'?(st.dir==='asc'?' ▲':' ▼'):''}</th>
     ${subTh}
     <th class="c-total" data-action="grade-score-sort" data-k="total" style="cursor:pointer${st.key==='total'?';color:var(--primary);font-weight:700':''}">总分${st.key==='total'?(st.dir==='asc'?' ▲':' ▼'):''}</th><th class="c-trk" style="color:var(--text-2);font-weight:400;font-size:12px">排名</th></tr>`;
-  const rows=list.map(n=>{const cid0=stuByName(n)?stuByName(n).classId:'';const lpSid=subs[0]||'';const lpEv=`onpointerdown="lpSubjStuStart('${esc(n)}',event,'${esc(lpSid)}')" onpointerup="lpSubjStuCancel()" onpointerleave="lpSubjStuCancel()"`;const lpAttrs=lpEv+` style="cursor:pointer"`;const subCells=subs.map((sid,i)=>{const o=subExams[i];const e=pickSubExam(o,n);let sc=e?e.scores[n]:null;const pe=(prevPickByStu[n]||{})[sid];const ps=pe?pe.scores[n]:null;let ar='';if(ps!=null&&sc!=null){const d=sc-ps;const dim=Math.abs(d)<=5?'opacity:.4':'';if(d>0)ar='<span style="color:var(--ok);font-size:10px;margin-left:2px;'+dim+'">▲</span>';else if(d<0)ar='<span style="color:var(--danger);font-size:10px;margin-left:2px;'+dim+'">▼</span>';}if(sc!=null){const _ca=(belowAvgOn()&&e)?examClassAvgOf(e,cid0):null;const _num=(_ca!=null&&sc<_ca)?'<span style="color:var(--warn)">'+sc+'</span>':''+sc;sc='<b>'+_num+'</b>'+ar;}if(sc==null)return `<td>—</td><td class="c-rk">—</td>`;/* r1205：单科排名按学生自己班级那条 exam 算（原 o.rk 只取 all[0] 一个班的考试，其余班恒 —） */const rkMap=examClassRank(e);const rk=rkMap?rkMap[n]:null;return `<td class="c-sub" ${lpAttrs}>${sc}</td><td class="c-rk" style="color:var(--text-2)">${rkCellHtml(e,n,rk)}</td>`; /* r1479：班/校排名 */}).join('');return `<tr data-name="${esc(n)}"><td class="c-name" style="font-weight:700" ${lpAttrs}>${esc(n)}</td><td class="c-cls">${esc(classNameOf(cid0))}</td>${subCells}<td class="c-total" style="font-weight:700;cursor:pointer" ${lpEv}>${tot[n]}</td><td class="c-trk">${totalRank[n]!=null?totalRank[n]:'—'}</td></tr>`;}).join('');
+  const rows=list.map(n=>{const cid0=stuByName(n)?stuByName(n).classId:'';const lpSid=subs[0]||'';const lpEv=`onclick="lpSubjStuStart('${esc(n)}',event,'${esc(lpSid)}')"`;const lpAttrs=lpEv+` style="cursor:pointer"`;const subCells=subs.map((sid,i)=>{const o=subExams[i];const e=pickSubExam(o,n);let sc=e?e.scores[n]:null;const pe=(prevPickByStu[n]||{})[sid];const ps=pe?pe.scores[n]:null;let ar='';if(ps!=null&&sc!=null){const d=sc-ps;const dim=Math.abs(d)<=5?'opacity:.4':'';if(d>0)ar='<span style="color:var(--ok);font-size:10px;margin-left:2px;'+dim+'">▲</span>';else if(d<0)ar='<span style="color:var(--danger);font-size:10px;margin-left:2px;'+dim+'">▼</span>';}if(sc!=null){const _ca=(belowAvgOn()&&e)?examClassAvgOf(e,cid0):null;const _num=(_ca!=null&&sc<_ca)?'<span style="color:var(--warn)">'+sc+'</span>':''+sc;sc='<b>'+_num+'</b>'+ar;}if(sc==null)return `<td>—</td><td class="c-rk">—</td>`;/* r1205：单科排名按学生自己班级那条 exam 算（原 o.rk 只取 all[0] 一个班的考试，其余班恒 —） */const rkMap=examClassRank(e);const rk=rkMap?rkMap[n]:null;return `<td class="c-sub" ${lpAttrs}>${sc}</td><td class="c-rk" style="color:var(--text-2)">${rkCellHtml(e,n,rk)}</td>`; /* r1479：班/校排名 */}).join('');return `<tr data-name="${esc(n)}"><td class="c-name" style="font-weight:700" ${lpAttrs}>${esc(n)}</td><td class="c-cls">${esc(classNameOf(cid0))}</td>${subCells}<td class="c-total" style="font-weight:700;cursor:pointer" ${lpEv}>${tot[n]}</td><td class="c-trk">${totalRank[n]!=null?totalRank[n]:'—'}</td></tr>`;}).join('');
   const hint='';
   /* r86：长按绑定「姓名 / 分数 / 总分」三处；整行 <tr> 不绑（防左右滑误触）。
      班级/单科排名/总排名 格保持无长按。 */
@@ -4831,10 +4832,9 @@ function renderGradesBodyKeepScroll(){
 let _lpTimer=null;
 function lpStart(e,sid){_lpTimer=setTimeout(()=>{S._gradeSub=sid;S._gradeView='subject';S._gradeFiltered=true;save();viewReload('grades');toast('进入科目：'+(subj(sid)?subj(sid).name:sid));},500);}
 function lpCancel(){if(_lpTimer){clearTimeout(_lpTimer);_lpTimer=null;}}
-/* 成绩分析-科目 / 成绩 学生行 长按 500ms 后打开 历次成绩 弹窗（sid 可由调用方传入，覆盖成绩视图默认值） */
-let _lpSubjStuTimer=null;
-function lpSubjStuStart(name,ev,sid){if(ev&&ev.button!==undefined&&ev.button!==0)return;const useSid=sid||(S._gradeSub||'');_lpSubjStuTimer=setTimeout(()=>{_lpSubjStuTimer=null;openSubjStuHistory(name,useSid);},500);}
-function lpSubjStuCancel(){if(_lpSubjStuTimer){clearTimeout(_lpSubjStuTimer);_lpSubjStuTimer=null;}}
+/* r1540：成绩分析-科目 / 成绩 学生行单击即打开 历次成绩 弹窗（sid 可由调用方传入，覆盖成绩视图默认值） */
+function lpSubjStuStart(name,ev,sid){if(ev&&ev.button!==undefined&&ev.button!==0)return;openSubjStuHistory(name,sid||(S._gradeSub||''));}
+function lpSubjStuCancel(){}
 /* r1193：科目页数据源统一——按事件组（同名同时间归 1 组）返回该科目在当前范围（学期/考试选择）内的全部考试。
    gradeSubjectHtml（表格）与 gradeTopStat（顶部 6 方块）共用，保证口径一致。 */
 function subjScopeGroups(sid){
@@ -4904,7 +4904,7 @@ function gradeSubjectHtml(ev){
   const cols=`<colgroup><col class="c-name"><col class="c-cls">${groupList.map(()=>'<col class="c-ex"><col class="c-jb"><col class="c-rk">').join('')}<col class="c-avg"><col class="c-ark"></colgroup>`; /* r1388：学生首列+班级第二列 */
   const rows=list.map(n=>{
     const cid0=stuByName(n)?stuByName(n).classId:'';
-    const lpEv=`onpointerdown="lpSubjStuStart('${esc(n)}',event)" onpointerup="lpSubjStuCancel()" onpointerleave="lpSubjStuCancel()"`;const lpAttrs=lpEv+` style="cursor:pointer"`;
+    const lpEv=`onclick="lpSubjStuStart('${esc(n)}',event)"`;const lpAttrs=lpEv+` style="cursor:pointer"`;
     /* r86：长按绑定到「姓名 / 分数 / 均分」三处；整行 <tr> 不绑（防左右滑误触）。
        r88：行渲染时按学生所在班级挑对应 exam 取分；进退比上一事件组同 cid 那条；排名按该生班级 exam 算。 */
     const cells=groupList.map((g,i)=>{
@@ -5184,8 +5184,9 @@ function cmpThrPop(k,classId){
     <div class="modal-foot"><button type="button" class="btn" onclick="closeModal()" title="取消" aria-label="取消" style="width:38px;height:38px;border-radius:99px;border:1px solid var(--border);background:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#444441;flex:none">${iconSvg('取消叉',20)}</button><button type="button" onclick="cmpThrApply('${k}',this.form)" title="确定" aria-label="确定" style="width:38px;height:38px;border-radius:99px;border:none;background:var(--primary);color:#fff;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none">${iconSvg('保存勾',22)}</button></div></form>`); /* r1527：取消/确定文字键→38px 图标圆键（取消叉白底描边 + 保存勾实色蓝底，同项目图标键家族） */
 }
 function cmpThrApply(k,form){
-  const v=form&&form.querySelector('[name="thrv"]')?+form.querySelector('[name="thrv"]').value:0;
-  closeModal();cmpThresh(k,v||0);
+  const raw=form&&form.querySelector('[name="thrv"]')?form.querySelector('[name="thrv"]').value:'';
+  if(raw===''||raw==null||!isFinite(+raw)||+raw<0){closeModal();return;} /* r1540：空输入不保存为 0 */
+  closeModal();cmpThresh(k,+raw);
 }
 function cmpClassRow(ev,classId,th){
   const f=new Set(S.students.filter(s=>s.classId===classId&&!s.archived).map(s=>s.name));
@@ -5253,7 +5254,7 @@ document.addEventListener('pointerup',function(){if(__cmpLP){clearTimeout(__cmpL
 document.addEventListener('pointercancel',function(){if(__cmpLP){clearTimeout(__cmpLP);__cmpLP=null;}});
 document.addEventListener('contextmenu',function(e){const el=e.target.closest&&e.target.closest('[data-cmp-detail]');if(el){e.preventDefault();cmpDetailPop({target:el});}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeCmpPop();});
-function cmpThresh(k,v){S._cmpThresh=S._cmpThresh||{pass:70,low:40};S._cmpThresh[k]=+v||0;save();renderGradesBody();}
+function cmpThresh(k,v){S._cmpThresh=Object.assign({pass:70,low:40},S._cmpThresh||{});S._cmpThresh[k]=+v||0;save();uiLocalSave();renderGradesBody();} /* r1540：阈值写本地 UI 键，刷新不被重置 */
 function openCmpAdd(){
   const evs=examEvents();const evOpts=`<option value="all">所有考试（范围）</option>`+evs.map(e=>`<option value="${esc(e.id)}">${esc(evTitle(e))}</option>`).join('');
   openModal('对比添加',`<form data-form="cmp-add-form">
@@ -6667,9 +6668,9 @@ function viewDraw(){
       ${d.cond.type==='score'?`<div class="field row" style="margin-bottom:16px"><div class="field" style="margin-bottom:0"><label>最高分</label><input type="number" id="d_max" value="${d.cond.max}"></div><div class="field" style="margin-bottom:0"><label>最低分</label><input type="number" id="d_min" value="${d.cond.min}"></div></div>`:''}
       ${d.cond.type==='points'?`<div class="field row" style="margin-bottom:16px"><div class="field"><label>最高积分</label><input type="number" id="d_max" value="${d.cond.max}"></div>
         <div class="field"><label>最低积分</label><input type="number" id="d_min" value="${d.cond.min}"></div></div>`:''}
-      <div style="display:flex;gap:10px">
-        <button class="btn ghost" style="flex:1;height:38px;border-radius:99px;font-weight:700;justify-content:center" onclick="resetDraw()">重置</button>
-        <button class="btn primary" style="flex:1;height:38px;border-radius:99px;font-weight:700;justify-content:center" onclick="doDraw()">${iconSvg('骰子·滚动',16)}抽签</button>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button type="button" onclick="resetDraw()" title="重置" aria-label="重置" style="width:48px;height:48px;border-radius:50%;border:none;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;cursor:pointer;background:var(--surface-2);color:var(--text-2)">${iconSvg('restart',18)}</button>
+        <button type="button" onclick="doDraw()" title="抽签" aria-label="抽签" style="width:48px;height:48px;border-radius:50%;border:none;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;cursor:pointer;background:var(--primary);color:#fff">${iconSvg('骰子·滚动',22)}</button>
       </div>
     </div>
     <div>${groupsHtml?`<div class="card" style="margin:0 0 14px"><div class="grid cols-2">${groupsHtml}</div></div>`:''}
