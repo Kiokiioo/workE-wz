@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1545</title>
+<title>工作E · v20260902-r1547</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1726,6 +1726,18 @@ html[data-theme="dark"] .cmp-lab .c3{color:#FFB454!important}
 .grade-pages .tp[data-v="mgmt"] .bk-range-trigger,.grade-pages .tp[data-v="mgmt"] .srch-box input,.grade-pages .tp[data-v="mgmt"] .sq,.grade-pages .tp[data-v="mgmt"] .card,.grade-pages .tp[data-v="mgmt"] .btn{border:0!important;box-shadow:var(--shadow)!important}
 /* 设置：大卡片无边框有阴影 */
 .view-settings>.card,.view-settings .card.collapsible{border:0!important;box-shadow:var(--shadow)!important}
+/* r1546：点名 8 组间距统一 12px（学生-记录 / 成绩-成绩·科目·对比·管理 / 教学-进度·笔记·复盘） */
+.stu-pages .tp[data-v="rec"] > .field.row.stu-act:nth-child(1){margin-top:0!important;margin-bottom:12px!important}
+.stu-pages .tp[data-v="rec"] > .field.row.stu-act:nth-child(2){margin-top:0!important;margin-bottom:0!important}
+.stu-pages .tp[data-v="rec"] #rec_body{margin-top:12px!important}
+.grade-pages .tp[data-v="score"] #grade_head,.grade-pages .tp[data-v="subject"] #grade_head{row-gap:12px!important;margin-bottom:12px!important}
+.grade-pages .tp[data-v="cmp"] #grade_head{margin-bottom:12px!important}
+.grade-pages .tp[data-v="mgmt"] .grade-mgmt-actions{margin-bottom:12px!important}
+.grade-pages .tp[data-v="mgmt"] #grade_body>.card{margin-top:0!important}
+.teach-pages .tp[data-v="courses"] > div:nth-child(2),.teach-pages .tp[data-v="notes"] > div:nth-child(2),.teach-pages .tp[data-v="reviews"] > div:nth-child(1){margin-bottom:12px!important}
+.teach-pages .tp[data-v="reviews"] #rev_older{margin-top:0!important}
+/* r1547：设置-学期设置列表卡片无边框无阴影 + var(--surface-2) 底色（对齐首页今日课表列表色） */
+#set_semester .grid.cols-2>.card{border:0!important;box-shadow:none!important;background:var(--surface-2)!important}
 </style>
 </head>
 <body data-page-node-id="pAW3MlPAS92RnXo9GnRjB3">
