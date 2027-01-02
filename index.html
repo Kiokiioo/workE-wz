@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1544</title>
+<title>工作E · v20260902-r1545</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1692,6 +1692,40 @@ html[data-theme="dark"] .cmp-lab .c3{color:#FFB454!important}
 .task .closed-badge .sym svg,.task .days.over .sym svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 /* r1537：归档折叠卡展开后标题与列表上间距 8px（折叠态 .collapse-body display:none 不受影响） */
 #todo_arch_done .collapse-body,#todo_arch_ab .collapse-body{padding-top:8px}
+/* r1545：全站边框/阴影统一——按页面分组指定无边框有阴影或无边框无阴影；底色/字号/字重/间距全不动 */
+/* 待办：归档两卡无边框无阴影；分类统计卡、搜索框、工具栏按键无边框有阴影 */
+#todo_arch_done,#todo_arch_ab{border:0!important;box-shadow:none!important}
+.stat-row .stat-card,.stat-row .stat-card.active,.stat-row .stat-card:hover{border:0!important;box-shadow:var(--shadow)!important}
+.todo-toolbar .todo-search input,.todo-toolbar .todo-search input:focus{border:0!important;box-shadow:var(--shadow)!important}
+.todo-toolbar .btn,.todo-toolbar .btn:hover{border:0!important;box-shadow:var(--shadow)!important}
+/* 教学-进度：选择框、按键、卡片无边框有阴影 */
+.teach-pages .tp[data-v="courses"] .bk-range-trigger,.teach-pages .tp[data-v="courses"] .course-actions .btn,.teach-pages .tp[data-v="courses"] .card{border:0!important;box-shadow:var(--shadow)!important}
+/* 教学-笔记：筛选选择框、按键、卡片无边框有阴影 */
+.teach-pages .tp[data-v="notes"] .bk-range-trigger,.teach-pages .tp[data-v="notes"] .notes-filter .btn,.teach-pages .tp[data-v="notes"] .notes-grid .card{border:0!important;box-shadow:var(--shadow)!important}
+/* 教学-复盘：按键无边框有阴影；卡片无边框无阴影 */
+.teach-pages .tp[data-v="reviews"] .btn{border:0!important;box-shadow:var(--shadow)!important}
+.teach-pages .tp[data-v="reviews"] .card,.teach-pages .tp[data-v="reviews"] .review-card{border:0!important;box-shadow:none!important}
+/* 学生-学生：选择框与同列按键无边框有阴影；列表无边框无阴影 */
+.stu-pages .tp[data-v="stu"] .bk-range-trigger,.stu-pages .tp[data-v="stu"] .stu-act .btn{border:0!important;box-shadow:var(--shadow)!important}
+.stu-pages .tp[data-v="stu"] #stu_list .card{border:0!important;box-shadow:none!important}
+/* 学生-记录：选择框、按键、搜索框无边框有阴影；列表无边框无阴影 */
+.stu-pages .tp[data-v="rec"] .bk-range-trigger,.stu-pages .tp[data-v="rec"] .stu-act .btn,.stu-pages .tp[data-v="rec"] .srch-box input{border:0!important;box-shadow:var(--shadow)!important}
+.stu-pages .tp[data-v="rec"] .rec-card{border:0!important;box-shadow:none!important}
+/* 学生-抽签：抽签设置、点击抽签开始、结果与分组大卡、抽签记录框无边框有阴影 */
+.stu-pages .tp[data-v="draw"] .view-draw .card,.stu-pages .tp[data-v="draw"] .draw-fold-b{border:0!important;box-shadow:var(--shadow)!important}
+/* 学生-班级：第一行按键与班级归档无边框有阴影（活跃班级卡沿用 r1544） */
+.stu-pages .tp[data-v="class"] .stu-act .btn,.stu-pages .tp[data-v="class"] #hist_classes{border:0!important;box-shadow:var(--shadow)!important}
+/* 学生-规则：大边框卡无边框有阴影 */
+.stu-pages .tp[data-v="rules"]>.card{border:0!important;box-shadow:var(--shadow)!important}
+/* 成绩-趋势：选择框与分数段分布卡无边框有阴影 */
+.grade-pages .tp[data-v="trend"] .bk-range-trigger,.grade-pages .tp[data-v="trend"] .card{border:0!important;box-shadow:var(--shadow)!important}
+/* 成绩-成绩/科目/对比/管理：选择框、搜索框、成绩汇总、卡片、按键无边框有阴影 */
+.grade-pages .tp[data-v="score"] .bk-range-trigger,.grade-pages .tp[data-v="score"] .srch-box input,.grade-pages .tp[data-v="score"] .sq,.grade-pages .tp[data-v="score"] .card,.grade-pages .tp[data-v="score"] .btn{border:0!important;box-shadow:var(--shadow)!important}
+.grade-pages .tp[data-v="subject"] .bk-range-trigger,.grade-pages .tp[data-v="subject"] .srch-box input,.grade-pages .tp[data-v="subject"] .sq,.grade-pages .tp[data-v="subject"] .card,.grade-pages .tp[data-v="subject"] .btn{border:0!important;box-shadow:var(--shadow)!important}
+.grade-pages .tp[data-v="cmp"] .bk-range-trigger,.grade-pages .tp[data-v="cmp"] .srch-box input,.grade-pages .tp[data-v="cmp"] .sq,.grade-pages .tp[data-v="cmp"] .card,.grade-pages .tp[data-v="cmp"] .btn{border:0!important;box-shadow:var(--shadow)!important}
+.grade-pages .tp[data-v="mgmt"] .bk-range-trigger,.grade-pages .tp[data-v="mgmt"] .srch-box input,.grade-pages .tp[data-v="mgmt"] .sq,.grade-pages .tp[data-v="mgmt"] .card,.grade-pages .tp[data-v="mgmt"] .btn{border:0!important;box-shadow:var(--shadow)!important}
+/* 设置：大卡片无边框有阴影 */
+.view-settings>.card,.view-settings .card.collapsible{border:0!important;box-shadow:var(--shadow)!important}
 </style>
 </head>
 <body data-page-node-id="pAW3MlPAS92RnXo9GnRjB3">
