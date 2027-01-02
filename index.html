@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" data-page-node-id="HH2T9uQDlfyym3H3HuMkwA">
 <meta http-equiv="Pragma" content="no-cache" data-page-node-id="qrpGfy6nezyVDbfEPyTGUh">
 <meta http-equiv="Expires" content="0" data-page-node-id="sEvOoLW66fTONwLbnDeKce">
-<title>工作E · v20260902-r1547</title>
+<title>工作E · v20260902-r1548</title>
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="ay7Um0j99Yv18BeVSAprc4">
 <meta name="mobile-web-app-capable" content="yes" data-page-node-id="ZbYHVLxFeO6rUcUqHAt5Dh">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="JK4JLfMCDV3TIuX6wRWFcI">
@@ -1738,6 +1738,8 @@ html[data-theme="dark"] .cmp-lab .c3{color:#FFB454!important}
 .teach-pages .tp[data-v="reviews"] #rev_older{margin-top:0!important}
 /* r1547：设置-学期设置列表卡片无边框无阴影 + var(--surface-2) 底色（对齐首页今日课表列表色） */
 #set_semester .grid.cols-2>.card{border:0!important;box-shadow:none!important;background:var(--surface-2)!important}
+/* r1548：成绩-成绩/科目 搜索框↔列表真正 12px（隐藏空 .field 已占一行 row-gap，故 #grade_head margin-bottom 归零） */
+.grade-pages .tp[data-v="score"] #grade_head,.grade-pages .tp[data-v="subject"] #grade_head{margin-bottom:0!important}
 </style>
 </head>
 <body data-page-node-id="pAW3MlPAS92RnXo9GnRjB3">
